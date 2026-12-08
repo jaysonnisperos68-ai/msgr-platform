@@ -133,7 +133,7 @@ io.on('connection', (socket) => {
             image: data.image || null,
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
-        const saved = const savedMsg = await Message.create(msgData);
+        const saved = const savedMsg = const saved = await Message.create(saved);
         if (targetName === 'global') {
             io.emit("chat message", saved);
         } else {
@@ -147,7 +147,8 @@ io.on('connection', (socket) => {
     const m = await Message.findById(msgId);
     if (m && m.fromUser === u) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); }
   });
-  socket.on('disconnect', async () => {
+  socket.on("delete message", async ({ msgId }) => { const m = await Message.findById(msgId); if (m && m.fromUser === onlineUsers[socket.id]) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); } });
+    socket.on('disconnect', async () => {
         delete onlineUsers[socket.id];
         await broadcastUserDirectory();
     });
