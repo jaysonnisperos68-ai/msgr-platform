@@ -82,7 +82,7 @@
             <button class="logout-btn" onclick="logout()">Log out</button>
         </div>
         <div class="section-label">Rooms & All Users</div>
-        <input id="user-search" placeholder="Search users..." oninput="renderSidebar()" style="margin:6px 8px;padding:8px 12px;border-radius:10px;border:none;background:#2a2a2a;color:#fff;font-size:13px;outline:none;"><div id="user-list"></div>
+        <div id="user-list"></div>
     </div>
 
     <div id="chat-area">
@@ -174,7 +174,7 @@
             globalDiv.onclick = () => selectChat('global');
             listEl.appendChild(globalDiv);
 
-            directory.filter(u => u.username !== currentUser && u.username.toLowerCase().includes((document.getElementById("user-search")?.value||"").toLowerCase())).forEach(u => {
+            directory.filter(u => u.username !== currentUser).forEach(u => {
                 const unread = unreadCounts[u.username] || 0;
                 const item = document.createElement('div');
                 item.className = 'chat-item' + (currentChat === u.username ? ' active' : '');
@@ -224,7 +224,7 @@
                 if (m.image) html += `<img src="${m.image}" onclick="window.open(this.src)">`;
                 html += `<div class="msg-time">${m.time || ''}</div>`;
                 div.innerHTML = html;
-                if (mine && m._id) { const ub = document.createElement("span"); ub.textContent = " • Unsend"; ub.style.cssText = "font-size:10px;cursor:pointer;text-decoration:underline;opacity:0.85;margin-left:4px;"; ub.onclick = () => { if(confirm("Unsend this message?")) socket.emit("delete message", { msgId: m._id }); }; div.querySelector(".msg-time").appendChild(ub); } if (mine && m._id) { const ub = document.createElement("span"); ub.textContent = " • Unsend"; ub.style.cssText = "font-size:10px;cursor:pointer;text-decoration:underline;opacity:0.85;margin-left:4px;"; ub.onclick = () => { if(confirm("Unsend this message?")) socket.emit("delete message", { msgId: m._id }); }; div.querySelector(".msg-time").appendChild(ub); } if (mine) { const ub = document.createElement("span"); ub.textContent = " • Unsend"; ub.style.cssText = "font-size:10px;cursor:pointer;text-decoration:underline;margin-left:5px;"; ub.onclick = () => { if(confirm("Unsend message?")) { if(m._id) socket.emit("delete message", { msgId: m._id }); allMessages = allMessages.filter(x => x !== m); renderMessages(); } }; div.querySelector(".msg-time").appendChild(ub); } box.appendChild(div);
+                box.appendChild(div);
             });
             box.scrollTop = box.scrollHeight;
         }
@@ -242,7 +242,7 @@
             }
         });
 
-        function unsendMsg(id){ if(confirm("Unsend this message?")) socket.emit("delete message",{msgId:id}); } socket.on("message deleted",({msgId})=>{ allMessages=allMessages.filter(m=>m._id!==msgId); renderMessages(); }); function sendMessage(e) {
+        function sendMessage(e) {
             e.preventDefault();
             const input = document.getElementById('msg-input');
             const text = input.value.trim();
