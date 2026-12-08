@@ -1,0 +1,1 @@
+;(function(){var s=document.createElement("style");s.textContent="@media(max-width:700px){body,#chat-area,#sidebar{height:calc(100vh - 56px)!important;max-height:calc(100vh - 56px)!important}}";document.head.appendChild(s);})();
