@@ -113,8 +113,8 @@
             <button type="submit" id="send-btn">Send</button>
         </form>
     </div>
-    <script src="/socket.io/socket.io.js">setInterval(function(){document.querySelectorAll(".msg.mine .msg-time").forEach(function(t){if(t.querySelector(".unsend-btn"))return;const u=document.createElement("span");u.className="unsend-btn";u.textContent=" • Unsend";u.style.cursor="pointer";u.style.textDecoration="underline";u.onclick=function(){if(confirm("Unsend this message?")){const txt=t.parentElement.children0[0]?.textContent;const found=allMessages.find(function(m){return m.fromUser===currentUser&&(m.text===txt||!m.text);});if(found){if(found._id)socket.emit("delete message",{msgId:found._id});allMessages=allMessages.filter(function(x){return x!==found;});renderMessages();}}};t.appendChild(u);});},500);socket.on("message deleted",function(d){allMessages=allMessages.filter(function(m){return m._id!==d.msgId;});renderMessages();});
-	</script>
+    <script src="/socket.io/socket.io.js">setInterval(function(){var ts=document.querySelectorAll(".msg.mine .msg-time");for(var i=0;i<ts.length;i++){var t=ts[i];if(!t.querySelector(".unsend-btn")){var u=document.createElement("span");u.className="unsend-btn";u.textContent=" • Unsend";u.style.cursor="pointer";u.style.textDecoration="underline";u.onclick=(function(tel){return function(){if(confirm("Unsend this message?")){var txt=tel.parentElement.children0[0].textContent;var found=allMessages.find(function(m){return m.fromUser===currentUser&&(m.text===txt||!m.text);});if(found){if(found._id)socket.emit("delete message",{msgId:found._id});allMessages=allMessages.filter(function(x){return x!==found;});renderMessages();}}};})(t);t.appendChild(u);}}},500);socket.on("message deleted",function(d){allMessages=allMessages.filter(function(m){return m._id!==d.msgId;});renderMessages();});
+</script>
     <script>
         const socket = io();
         let currentUser = '';
@@ -175,7 +175,7 @@
             globalDiv.onclick = () => selectChat('global');
             listEl.appendChild(globalDiv);
 
-            directory.filter(u => u.username !== currentUser && u.username.toLowerCase().includes((document.getElementById("user-search")?.value||"").toLowerCase()))).forEach(u => {
+            directory.filter(function(u){var s=document.getElementById("user-search");var q=s?s.value.toLowerCase():"";return u.username!==currentUser&&u.username.toLowerCase().indexOf(q)!==-1;}).forEach(u => {
                 const unread = unreadCounts[u.username] || 0;
                 const item = document.createElement('div');
                 item.className = 'chat-item' + (currentChat === u.username ? ' active' : '');
