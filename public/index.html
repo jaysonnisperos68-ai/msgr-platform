@@ -394,7 +394,7 @@
       await pc.setLocalDescription(offer);
       socket.emit("call-user", { to: activePeer, offer: offer, callType: callType });
     } catch (err) {
-      alert("Payagan ang Microphone/Camera permission sa browser para makatawag.");
+      
       cleanupCall();
     }
   }
@@ -425,7 +425,7 @@
       await pc.setLocalDescription(answer);
       socket.emit("answer-call", { to: activePeer, answer: answer });
     } catch (err) {
-      alert("Hindi ma-access ang microphone/camera.");
+      
       if (activePeer) socket.emit("end-call", { to: activePeer });
       cleanupCall();
     }
