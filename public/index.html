@@ -113,8 +113,8 @@
             <button type="submit" id="send-btn">Send</button>
         </form>
     </div>
-    <script src="/socket.io/socket.io.js">socket.on("message deleted", {msgId})=>{allMessages=allMessages.filter(m=>m._id!==msgId);renderMessages();});
-	</script>
+    <script src="/socket.io/socket.io.js">socket.on("message deleted",function(d){allMessages=allMessages.filter(function(m){return m._id!==d.msgId;});renderMessages();});
+</script>
     <script>
         const socket = io();
         let currentUser = '';
