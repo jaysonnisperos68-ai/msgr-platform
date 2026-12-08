@@ -133,7 +133,7 @@ io.on('connection', (socket) => {
             image: data.image || null,
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
-        const saved = await Message.create(msgData);
+        const saved = const savedMsg = await Message.create(msgData);
         if (targetName === 'global') {
             io.emit("chat message", saved);
         } else {
