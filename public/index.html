@@ -82,7 +82,7 @@
             <button class="logout-btn" onclick="logout()">Log out</button>
         </div>
         <div class="section-label">Rooms & All Users</div>
-        <input id="user-search" placeholder="Search users..." oninput="renderSidebar()" style="margin:6px 8px;padding:8px 12px;border-radius:10px;border:1px solid #333;background:#2a2a2a;color:#fff;font-size:13px;outline:none;"><div id="user-list"></div>
+        <div id="user-list"></div>
     </div>
 
     <div id="chat-area">
@@ -113,8 +113,7 @@
             <button type="submit" id="send-btn">Send</button>
         </form>
     </div>
-    <script src="/socket.io/socket.io.js">setInterval(function(){var ts=document.querySelectorAll(".msg.mine .msg-time");for(var i=0;i<ts.length;i++){var t=ts[i];if(!t.querySelector(".unsend-btn")){var u=document.createElement("span");u.className="unsend-btn";u.textContent=" • Unsend";u.style.cursor="pointer";u.style.textDecoration="underline";u.onclick=(function(tel){return function(){if(confirm("Unsend this message?")){var txt=tel.parentElement.children0[0].textContent;var found=allMessages.find(function(m){return m.fromUser===currentUser&&(m.text===txt||!m.text);});if(found){if(found._id)socket.emit("delete message",{msgId:found._id});allMessages=allMessages.filter(function(x){return x!==found;});renderMessages();}}};})(t);t.appendChild(u);}}},500);socket.on("message deleted",function(d){allMessages=allMessages.filter(function(m){return m._id!==d.msgId;});renderMessages();});
-</script>
+    <script src="/socket.io/socket.io.js"></script>
     <script>
         const socket = io();
         let currentUser = '';
@@ -175,7 +174,7 @@
             globalDiv.onclick = () => selectChat('global');
             listEl.appendChild(globalDiv);
 
-            directory.filter(function(u){var s=document.getElementById("user-search");var q=s?s.value.toLowerCase():"";return u.username!==currentUser&&u.username.toLowerCase().indexOf(q)!==-1;}).forEach(u => {
+            directory.filter(u => u.username !== currentUser).forEach(u => {
                 const unread = unreadCounts[u.username] || 0;
                 const item = document.createElement('div');
                 item.className = 'chat-item' + (currentChat === u.username ? ' active' : '');
@@ -288,3 +287,48 @@
     </script>
 </body>
 </html>
+<script>
+(function(){
+  var ul = document.getElementById("user-list");
+  if (ul && !document.getElementById("user-search")) {
+    var inp = document.createElement("input");
+    inp.id = "user-search";
+    inp.placeholder = "Search users...";
+    inp.style.cssText = "margin:6px 8px;padding:8px 12px;border-radius:10px;border:1px solid #333;background:#2a2a2a;color:#fff;font-size:13px;outline:none;width:calc(100% - 16px);";
+    inp.oninput = function() {
+      var q = inp.value.toLowerCase();
+      document.querySelectorAll("#user-list .chat-item").forEach(function(item, idx) {
+        if (idx === 0) return;
+        item.style.display = item.textContent.toLowerCase().indexOf(q) !== -1 ? "flex" : "none";
+      });
+    };
+    ul.parentNode.insertBefore(inp, ul);
+  }
+  setInterval(function() {
+    document.querySelectorAll(".msg.mine .msg-time").forEach(function(t) {
+      if (t.querySelector(".unsend-btn")) return;
+      var u = document.createElement("span");
+      u.className = "unsend-btn";
+      u.textContent = " • Unsend";
+      u.style.cssText = "cursor:pointer;text-decoration:underline;margin-left:5px;";
+      u.onclick = function() {
+        if (confirm("Unsend this message?")) {
+          var box = t.parentElement;
+          var txt = box.children[0] ? box.children[0].textContent : "";
+          var found = allMessages.find(function(m) { return m.fromUser === currentUser && (m.text === txt || !m.text); });
+          if (found) {
+            if (found._id) socket.emit("delete message", { msgId: found._id });
+            allMessages = allMessages.filter(function(x) { return x !== found; });
+            renderMessages();
+          }
+        }
+      };
+      t.appendChild(u);
+    });
+  }, 500);
+  socket.on("message deleted", function(d) {
+    allMessages = allMessages.filter(function(m) { return m._id !== d.msgId; });
+    renderMessages();
+  });
+})();
+</script>
