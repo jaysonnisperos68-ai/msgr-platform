@@ -148,6 +148,7 @@ io.on('connection', (socket) => {
     if (m && m.fromUser === u) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); }
   });
   socket.on("delete message", async ({ msgId }) => { const m = await Message.findById(msgId); if (m && m.fromUser === onlineUsers[socket.id]) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); } });
+    socket.on("delete message", async ({ msgId }) => { const m = await Message.findById(msgId); if (m && m.fromUser === onlineUsers[socket.id]) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); } });
     socket.on('disconnect', async () => {
         delete onlineUsers[socket.id];
         await broadcastUserDirectory();
