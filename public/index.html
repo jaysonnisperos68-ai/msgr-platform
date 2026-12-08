@@ -62,7 +62,7 @@
             #menu-btn { display: block; }
         }
     </style>
-<style>@media(max-width:700px){body,#chat-area,#sidebar{height:calc(100vh - 56px)!important;max-height:calc(100vh - 56px)!important}}</style></head>
+</head>
 <body>
     <div id="auth-screen">
         <div class="auth-box">
@@ -330,48 +330,5 @@
     allMessages = allMessages.filter(function(m) { return m._id !== d.msgId; });
     renderMessages();
   });
-})();
-</script>
-<script>
-(function(){
-  var hdr = document.getElementById("chat-header");
-  if (!hdr || document.getElementById("call-controls")) return;
-  var ctrls = document.createElement("div");
-  ctrls.id = "call-controls";
-  ctrls.style.cssText = "margin-left:auto;display:none;gap:8px;";
-  ctrls.innerHTML = "<button id=\"btn-audio-call\" style=\"background:#2a2a2a;border:none;color:#fff;padding:8px 12px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;\">Call</button><button id=\"btn-video-call\" style=\"background:#0084ff;border:none;color:#fff;padding:8px 12px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;\">Video</button>";
-  hdr.appendChild(ctrls);
-
-  setInterval(function(){
-    ctrls.style.display = (typeof currentChat !== "undefined" && currentChat !== "global") ? "flex" : "none";
-  }, 300);
-
-  var overlay = document.createElement("div");
-  overlay.id = "call-overlay";
-  overlay.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;";
-  overlay.innerHTML = "<h2 id=\"call-peer-name\" style=\"margin-bottom:6px;font-size:24px;\">Calling...</h2><p id=\"call-state-text\" style=\"color:#aaa;margin-bottom:16px;font-size:14px;\">Connecting...</p><div style=\"position:relative;width:100%;max-width:480px;aspect-ratio:4/3;background:#1e1e1e;border-radius:16px;overflow:hidden;margin-bottom:18px;\"><video id=\"remote-video\" autoplay playsinline style=\"width:100%;height:100%;object-fit:cover;\"></video><video id=\"local-video\" autoplay playsinline muted style=\"position:absolute;bottom:12px;right:12px;width:110px;height:140px;object-fit:cover;border-radius:10px;border:2px solid #0084ff;background:#000;\"></video></div><div id=\"incoming-actions\" style=\"display:none;gap:14px;margin-bottom:12px;\"><button id=\"btn-accept-call\" style=\"background:#31a24c;border:none;color:#fff;padding:12px 24px;border-radius:24px;font-weight:bold;cursor:pointer;font-size:15px;\">Accept</button><button id=\"btn-decline-call\" style=\"background:#ff3b30;border:none;color:#fff;padding:12px 24px;border-radius:24px;font-weight:bold;cursor:pointer;font-size:15px;\">Decline</button></div><div id=\"active-actions\" style=\"display:flex;gap:12px;\"><button id=\"btn-toggle-mic\" style=\"background:#2a2a2a;border:none;color:#fff;padding:12px 18px;border-radius:24px;cursor:pointer;font-weight:bold;\">Mute</button><button id=\"btn-end-call\" style=\"background:#ff3b30;border:none;color:#fff;padding:12px 24px;border-radius:24px;font-weight:bold;cursor:pointer;\">End Call</button></div>";
-  document.body.appendChild(overlay);
-
-  var pc = null, localStream = null, activePeer = null, pendingOffer = null, pendingType = "video";
-  var rtcCfg = { iceServers: [{ urls: "stun:https://google.com" }, { urls: "stun:https://google.com" }] };
-
-  function cleanupCall() {
-    if (pc) { pc.close(); pc = null; }
-    if (localStream) { localStream.getTracks().forEach(function(t){ t.stop(); }); localStream = null; }
-    document.getElementById("remote-video").srcObject = null;
-    document.getElementById("local-video").srcObject = null;
-    overlay.style.display = "none";
-    activePeer = null; pendingOffer = null;
-  }
-
-   function createPeer(peerName,wantVideo){var conn=new RTCPeerConnection(rtcCfg);conn.onicecandidate=function(e){if(e.candidate)socket.emit("ice-candidate",{to:peerName,candidate:e.candidate});};conn.ontrack=function(e){var rv=document.getElementById("remote-video");rv.srcObject=e.streams[0];rv.play().catch(function(){});document.getElementById(call-state-text").textContent="Live Call";};if(localStream){localStream.getTracks().forEach(function(t){conn.addTrack(t,localStream);});}else{conn.addTransceiver("audio",{direction:"recvonly"});if(wantVideo)conn.addTransceiver("video",{direction:"recvonly"});}return conn;}async function getMediaSafe(w){try{return await navigator.mediaDevices.getUserMedia({audio:true,video:w});}catch(e){try{return await navigator.mediaDevices.getUserMedia({audio:true,video:false});}catch(e2){return null;}}}async function startCall(type){if(currentChat==="global")return;activePeer=currentChat;document.getElementById("call-peer-name").textContent=activePeer;document.getElementById("call-state-text").textContent="Ringing...";document.getElementById(incoming-actions").style.display="none";document.getElementById("active-actions").style.display="flex";overlay.style.display="flex";localStream=await getMediaSafe(type==="video");var lv=document.getElementById("local-video");lv.srcObject=localStream;lv.style.display=(localStream&&type==="video")?"block":"none";pc=createPeer(activePeer,type==="video");var offer=await pc.createOffer();await pc.setLocalDescription(offer);socket.emit("call-user",{to:activePeer,offer:offer,callType:type});}document.getElementById("btn-audio-call").onclick=function(){startCall("audio");};document.getElementById("btn-video-call").onclick=function(){startCall("video");};socket.on("incoming-call",function(d){activePeer=d.from;pendingOffer=d.offer;pendingType=d.callType||"video";document.getElementById("call-peer-name").textContent=d.from;document.getElementById("call-state-text").textContent="Incoming "+pendingType+" Call...";document.getElementById("incoming-actions").style.display="flex";document.getElementById("active-actions").style.display="none";overlay.style.display="flex";});document.getElementById(btn-accept-call").onclick=async function(){document.getElementById("incoming-actions").style.display="none";document.getElementById(active-actions").textContent="Connecting...";localStream=await getMediaSafe(pendingType==="video");var lv=document.getElementById("local-video");lv.srcObject=localStream;lv.style.display=(localStream&&pendingType==="video")?"block":"none";pc=createPeer(activePeer,pendingType==="video");await pc.setRemoteDescription(new RTCS�ssionDescription(pendingOffer));var answer=await pc.createAnswer();await pc.setLocalDescription(answer);socket.emit("answer-call",{to:activePeer,answer:answer});document.getElementById("call-state-text").textContent="Live Call";};document.getElementById("btn-decline-call").onclick=function(){if(activePeer)socket.emit("end-call",{to:activePeer});cleanupCall();};document.getElementById("btn-end-call").onclick=function(){if(activePeer)socket.emit("end-call",{to:activePeer});cleanupCall();};document.getElementById("btn-toggle-mic").onclick=function(){if(!localStream)return;var t=localStream.getAudioTracks()[0];if(t){t.enabled=!t.enabled;this.textContent=t.enabled?"Mute":"Unmute";}};socket.on("call-answered", async function(data) {
-    if (pc) await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-  });
-
-  socket.on("ice-candidate", async function(data) {
-    if (pc && data.candidate) { try { await pc.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch(e){} }
-  });
-
-  socket.on("call-ended", function() { cleanupCall(); });
 })();
 </script>
