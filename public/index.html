@@ -82,7 +82,7 @@
             <button class="logout-btn" onclick="logout()">Log out</button>
         </div>
         <div class="section-label">Rooms & All Users</div>
-        <div id="user-list"></div>
+        <input id="user-search" placeholder="Search users..." oninput="renderSidebar()" style="margin:6px 8px;padding:8px 12px;border-radius:10px;border:none;background:#2a2a2a;color:#fff;font-size:13px;outline:none;"><div id="user-list"></div>
     </div>
 
     <div id="chat-area">
@@ -174,7 +174,7 @@
             globalDiv.onclick = () => selectChat('global');
             listEl.appendChild(globalDiv);
 
-            directory.filter(u => u.username !== currentUser).forEach(u => {
+            directory.filter(u => u.username !== currentUser && u.username.toLowerCase().includes((document.getElementById("user-search")?.value||"").toLowerCase())).forEach(u => {
                 const unread = unreadCounts[u.username] || 0;
                 const item = document.createElement('div');
                 item.className = 'chat-item' + (currentChat === u.username ? ' active' : '');
@@ -242,7 +242,7 @@
             }
         });
 
-        function sendMessage(e) {
+        function unsendMsg(id){ if(confirm("Unsend this message?")) socket.emit("delete message",{msgId:id}); } socket.on("message deleted",({msgId})=>{ allMessages=allMessages.filter(m=>m._id!==msgId); renderMessages(); }); function sendMessage(e) {
             e.preventDefault();
             const input = document.getElementById('msg-input');
             const text = input.value.trim();
