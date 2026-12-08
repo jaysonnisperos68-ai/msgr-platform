@@ -133,24 +133,15 @@ io.on('connection', (socket) => {
             image: data.image || null,
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
-        const saved = const savedMsg = const saved = await Message.create(saved);
+        const saved = await Message.create(msgData);
         if (targetName === 'global') {
-            io.emit("chat message", saved);
+            io.emit('chat message', saved);
         } else {
             const targets = new Set([...getSocketsByUsername(targetName), ...getSocketsByUsername(senderName)]);
-            targets.forEach(id => io.to(id).emit("chat message", saved));
+            targets.forEach(id => io.to(id).emit('chat message', msgData));
         }
     });
 
-    socket.on("delete message", async ({ msgId }) => {
-    const u = onlineUsers[socket.id];
-    const m = await Message.findById(msgId);
-    if (m && m.fromUser === u) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); }
-  });
-  socket.on("delete message", async ({ msgId }) => { const m = await Message.findById(msgId); if (m && m.fromUser === onlineUsers[socket.id]) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); } });
-    socket.on("delete message", async ({ msgId }) => { const m = await Message.findById(msgId); if (m && m.fromUser === onlineUsers[socket.id]) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); } });
-    socket.on("delete message", async ({ msgId }) => { const m = await Message.findById(msgId); if (m && m.fromUser === onlineUsers[socket.id]) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); } });
-    socket.on("delete message", async ({ msgId }) => { const m = await Message.findById(msgId); if (m && m.fromUser === onlineUsers[socket.id]) { await Message.findByIdAndDelete(msgId); io.emit("message deleted", { msgId }); } });
     socket.on('delete message', async ({ msgId }) => { const m = await Message.findById(msgId); if (m && m.fromUser === onlineUsers[socket.id]) { await Message.findByIdAndDelete(msgId); io.emit('message deleted', { msgId }); } });
     socket.on('disconnect', async () => {
         delete onlineUsers[socket.id];
