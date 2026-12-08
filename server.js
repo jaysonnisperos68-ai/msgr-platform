@@ -143,6 +143,22 @@ io.on('connection', (socket) => {
     });
 
     socket.on('delete message', async ({ msgId }) => { const m = await Message.findById(msgId); if (m && m.fromUser === onlineUsers[socket.id]) { await Message.findByIdAndDelete(msgId); io.emit('message deleted', { msgId }); } });
+    
+    socket.on("call-user", ({ to, offer, callType }) => {
+        const from = onlineUsers[socket.id];
+        if (!from) return;
+        getSocketsByUsername(to).forEach(id => io.to(id).emit("incoming-call", { from, offer, callType }));
+    });
+    socket.on("answer-call", ({ to, answer }) => {
+        getSocketsByUsername(to).forEach(id => io.to(id).emit("call-answered", { answer }));
+    });
+    socket.on("ice-candidate", ({ to, candidate }) => {
+        getSocketsByUsername(to).forEach(id => io.to(id).emit("ice-candidate", { candidate }));
+    });
+    socket.on("end-call", ({ to }) => {
+        getSocketsByUsername(to).forEach(id => io.to(id).emit("call-ended"));
+    });
+
     socket.on('disconnect', async () => {
         delete onlineUsers[socket.id];
         await broadcastUserDirectory();
