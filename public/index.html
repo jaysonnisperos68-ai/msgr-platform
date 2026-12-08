@@ -19,22 +19,18 @@
         .auth-box button.secondary { background: #2c2c2c; color: #ddd; }
         #auth-error { color: #ff5c5c; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
 
-        #sidebar { width: 280px; background: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; }
-        .sidebar-header { padding: 14px 16px; border-bottom: 1px solid #2b2b2b; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .me-profile { display: flex; align-items: center; gap: 10px; cursor: pointer; overflow: hidden; }
-        .avatar { width: 34px; height: 34px; border-radius: 50%; background: #0084ff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; overflow: hidden; flex-shrink: 0; object-fit: cover; }
-        .avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .me-name { font-size: 15px; font-weight: bold; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .logout-btn { background: #2c2c2c; border: none; color: #ccc; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; flex-shrink: 0; }
+        #sidebar { width: 270px; background: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 16px; border-bottom: 1px solid #2b2b2b; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-header h2 { font-size: 18px; color: #0084ff; }
+        .logout-btn { background: #2c2c2c; border: none; color: #ccc; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
         .section-label { padding: 10px 16px 6px; font-size: 11px; text-transform: uppercase; color: #888; letter-spacing: 0.5px; }
         #user-list { flex: 1; overflow-y: auto; padding: 4px 8px; }
-        .chat-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; cursor: pointer; margin-bottom: 4px; transition: 0.15s; }
+        .chat-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; cursor: pointer; margin-bottom: 4px; transition: 0.15s; }
         .chat-item:hover { background: #252525; }
         .chat-item.active { background: #0084ff22; border: 1px solid #0084ff55; }
-        .chat-left { display: flex; align-items: center; gap: 10px; overflow: hidden; position: relative; }
-        .avatar-wrap { position: relative; flex-shrink: 0; }
-        .dot { width: 10px; height: 10px; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid #181818; }
-        .dot.online { background: #31a24c; }
+        .chat-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .dot.online { background: #31a24c; box-shadow: 0 0 6px #31a24c; }
         .dot.offline { background: #666; }
         .chat-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .badge { background: #ff3b30; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 12px; }
@@ -44,28 +40,19 @@
         #menu-btn { display: none; background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
         #chat-title { font-weight: bold; font-size: 16px; }
         #chat-status { font-size: 12px; color: #888; }
-        #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-        .msg-wrap { display: flex; flex-direction: column; max-width: 75%; position: relative; }
-        .msg-wrap.mine { align-self: flex-end; align-items: flex-end; }
-        .msg-wrap.theirs { align-self: flex-start; align-items: flex-start; }
-        .msg { padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; word-wrap: break-word; cursor: pointer; }
-        .msg.mine { background: #0084ff; color: #fff; border-bottom-right-radius: 4px; }
-        .msg.theirs { background: #262626; color: #eee; border-bottom-left-radius: 4px; }
+        #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+        .msg.mine { align-self: flex-end; background: #0084ff; color: #fff; border-bottom-right-radius: 4px; }
+        .msg.theirs { align-self: flex-start; background: #262626; color: #eee; border-bottom-left-radius: 4px; }
         .msg-sender { font-size: 11px; opacity: 0.75; margin-bottom: 3px; font-weight: 600; }
         .msg-time { font-size: 10px; opacity: 0.65; text-align: right; margin-top: 4px; }
-        .msg img { max-width: 100%; max-height: 260px; border-radius: 10px; margin-top: 5px; display: block; }
-        .msg audio { max-width: 220px; height: 34px; margin-top: 5px; }
-        .reactions-pill { background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 12px; padding: 2px 7px; font-size: 12px; margin-top: -6px; z-index: 2; }
-        #react-picker { display: none; position: fixed; background: #262626; border: 1px solid #3d3d3d; border-radius: 24px; padding: 6px 10px; gap: 8px; z-index: 200; box-shadow: 0 6px 20px rgba(0,0,0,0.6); }
-        #react-picker button { background: none; border: none; font-size: 20px; cursor: pointer; }
+        .msg img { max-width: 100%; max-height: 260px; border-radius: 10px; margin-top: 5px; display: block; cursor: pointer; }
         #typing-indicator { padding: 0 18px 6px; font-size: 12px; color: #888; min-height: 20px; font-style: italic; }
 
         #emoji-bar { display: none; padding: 8px 14px; background: #1e1e1e; border-top: 1px solid #2b2b2b; gap: 8px; flex-wrap: wrap; }
         .emoji-btn { background: none; border: none; font-size: 22px; cursor: pointer; padding: 2px 4px; }
         #input-bar { padding: 12px 14px; background: #181818; border-top: 1px solid #2b2b2b; display: flex; align-items: center; gap: 8px; }
-        .icon-btn { background: #2a2a2a; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 17px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .icon-btn.recording { background: #ff3b30; animation: pulse 1s infinite; }
-        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .icon-btn { background: #2a2a2a; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         #msg-input { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; background: #2a2a2a; color: #fff; font-size: 14px; outline: none; }
         #send-btn { background: #0084ff; border: none; color: #fff; padding: 0 16px; height: 38px; border-radius: 20px; font-weight: bold; cursor: pointer; }
 
@@ -89,24 +76,12 @@
         </div>
     </div>
 
-    <div id="react-picker">
-        <button onclick="sendReaction('❤️')">❤️</button>
-        <button onclick="sendReaction('😂')">😂</button>
-        <button onclick="sendReaction('👍')">👍</button>
-        <button onclick="sendReaction('😮')">😮</button>
-        <button onclick="sendReaction('😢')">😢</button>
-    </div>
-
     <div id="sidebar">
         <div class="sidebar-header">
-            <div class="me-profile" onclick="document.getElementById('avatar-input').click()" title="Click to change profile picture">
-                <div class="avatar" id="me-avatar">?</div>
-                <span class="me-name" id="me-label">MSGR</span>
-            </div>
-            <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="uploadAvatar(event)">
+            <h2 id="me-label">MSGR</h2>
             <button class="logout-btn" onclick="logout()">Log out</button>
         </div>
-        <div class="section-label">Rooms & All Users (Tap photo to edit)</div>
+        <div class="section-label">Rooms & All Users</div>
         <div id="user-list"></div>
     </div>
 
@@ -131,22 +106,27 @@
             <button class="emoji-btn" onclick="addEmoji('😎')">😎</button>
         </div>
         <form id="input-bar" onsubmit="sendMessage(event)">
+            <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="sendPhoto(event)">
+            <button type="button" class="icon-btn" onclick="document.getElementById('photo-input').click()" title="Send Photo">📷</button>
+            <button type="button" class="icon-btn" onclick="toggleEmoji()" title="Emojis">😊</button>
+            <input type="text" id="msg-input" placeholder="Type a message..." oninput="emitTyping()" autocomplete="off">
+            <button type="submit" id="send-btn">Send</button>
+        </form>
+    </div>
     <script src="/socket.io/socket.io.js"></script>
     <script>
         const socket = io();
-        let currentUser = '', currentAvatar = '', currentChat = 'global';
-        let allMessages = [], directory = [], unreadCounts = {};
-        let typingTimeout, selectedMsgId = null, mediaRecorder = null, audioChunks = [];
+        let currentUser = '';
+        let currentChat = 'global';
+        let allMessages = [];
+        let directory = [];
+        let unreadCounts = {};
+        let typingTimeout;
 
         window.addEventListener('DOMContentLoaded', () => {
-            const u = localStorage.getItem('msgr_user'), p = localStorage.getItem('msgr_pass');
-            if (u && p) socket.emit('login account', { username: u, password: p });
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('#react-picker') && !e.target.closest('.msg')) {
-                document.getElementById('react-picker').style.display = 'none';
-            }
+            const savedUser = localStorage.getItem('msgr_user');
+            const savedPass = localStorage.getItem('msgr_pass');
+            if (savedUser && savedPass) socket.emit('login account', { username: savedUser, password: savedPass });
         });
 
         function submitAuth(eventType) {
@@ -162,53 +142,34 @@
             location.reload();
         }
 
-        function renderAvatarHtml(name, avatarUrl) {
-            return avatarUrl ? `<img src="${avatarUrl}">` : (name || '?')[0].toUpperCase();
-        }
-
         socket.on('auth error', (msg) => { document.getElementById('auth-error').textContent = msg; });
 
-        socket.on('login success', ({ username, avatar, history }) => {
+        socket.on('login success', ({ username, history }) => {
             currentUser = username;
-            currentAvatar = avatar || '';
             localStorage.setItem('msgr_user', username);
             const tempPass = localStorage.getItem('msgr_temp_pass');
             if (tempPass) { localStorage.setItem('msgr_pass', tempPass); localStorage.removeItem('msgr_temp_pass'); }
             document.getElementById('auth-screen').style.display = 'none';
-            document.getElementById('me-label').textContent = username;
-            document.getElementById('me-avatar').innerHTML = renderAvatarHtml(username, currentAvatar);
+            document.getElementById('me-label').textContent = '👤 ' + username;
             allMessages = history || [];
             renderSidebar();
             renderMessages();
         });
 
-        function uploadAvatar(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const img = new Image(), reader = new FileReader();
-            reader.onload = () => {
-                img.onload = () => {
-                    const c = document.createElement('canvas');
-                    c.width = 128; c.height = 128;
-                    c.getContext('2d').drawImage(img, 0, 0, 128, 128);
-                    const url = c.toDataURL('image/jpeg', 0.8);
-                    currentAvatar = url;
-                    document.getElementById('me-avatar').innerHTML = renderAvatarHtml(currentUser, url);
-                    socket.emit('update avatar', { avatar: url });
-                };
-                img.src = reader.result;
-            };
-            reader.readAsDataURL(file);
-        }
+        socket.on('user directory', (list) => {
+            directory = list;
+            renderSidebar();
+            updateHeaderStatus();
+        });
 
-        socket.on('user directory', (list) => { directory = list; renderSidebar(); updateHeaderStatus(); });
         function renderSidebar() {
             const listEl = document.getElementById('user-list');
             listEl.innerHTML = '';
+
             const globalUnread = unreadCounts['global'] || 0;
             const globalDiv = document.createElement('div');
             globalDiv.className = 'chat-item' + (currentChat === 'global' ? ' active' : '');
-            globalDiv.innerHTML = `<div class="chat-left"><div class="avatar-wrap"><div class="avatar">🌐</div><span class="dot online"></span></div><span class="chat-name">Global Room</span></div>` +
+            globalDiv.innerHTML = `<div class="chat-left"><span class="dot online"></span><span class="chat-name">🌐 Global Room</span></div>` +
                 (globalUnread ? `<span class="badge">${globalUnread}</span>` : '');
             globalDiv.onclick = () => selectChat('global');
             listEl.appendChild(globalDiv);
@@ -217,7 +178,7 @@
                 const unread = unreadCounts[u.username] || 0;
                 const item = document.createElement('div');
                 item.className = 'chat-item' + (currentChat === u.username ? ' active' : '');
-                item.innerHTML = `<div class="chat-left"><div class="avatar-wrap"><div class="avatar">${renderAvatarHtml(u.username, u.avatar)}</div><span class="dot ${u.online ? 'online' : 'offline'}"></span></div><span class="chat-name">${u.username}</span></div>` +
+                item.innerHTML = `<div class="chat-left"><span class="dot ${u.online ? 'online' : 'offline'}"></span><span class="chat-name">${u.username}</span></div>` +
                     (unread ? `<span class="badge">${unread}</span>` : '');
                 item.onclick = () => selectChat(u.username);
                 listEl.appendChild(item);
@@ -228,7 +189,9 @@
             currentChat = target;
             unreadCounts[target] = 0;
             document.getElementById('typing-indicator').textContent = '';
-            renderSidebar(); updateHeaderStatus(); renderMessages();
+            renderSidebar();
+            updateHeaderStatus();
+            renderMessages();
             document.getElementById('sidebar').classList.remove('open');
         }
 
@@ -247,78 +210,79 @@
         function renderMessages() {
             const box = document.getElementById('messages');
             box.innerHTML = '';
-            const filtered = allMessages.filter(m => currentChat === 'global' ? m.to === 'global' : ((m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser)));
+            const filtered = allMessages.filter(m => {
+                if (currentChat === 'global') return m.to === 'global';
+                return (m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser);
+            });
             filtered.forEach(m => {
                 const mine = m.fromUser === currentUser;
-                const wrap = document.createElement('div');
-                wrap.className = 'msg-wrap ' + (mine ? 'mine' : 'theirs');
                 const div = document.createElement('div');
                 div.className = 'msg ' + (mine ? 'mine' : 'theirs');
-                let html = (!mine && currentChat === 'global') ? `<div class="msg-sender">${m.fromUser}</div>` : '';
+                let html = '';
+                if (!mine && currentChat === 'global') html += `<div class="msg-sender">${m.fromUser}</div>`;
                 if (m.text) html += `<div>${escapeHtml(m.text)}</div>`;
-                if (m.image) html += `<img src="${m.image}" onclick="event.stopPropagation(); window.open(this.src)">`;
-                if (m.audio) html += `<audio controls src="${m.audio}" onclick="event.stopPropagation()"></audio>`;
+                if (m.image) html += `<img src="${m.image}" onclick="window.open(this.src)">`;
                 html += `<div class="msg-time">${m.time || ''}</div>`;
                 div.innerHTML = html;
-                if (m._id) {
-                    div.onclick = (e) => {
-                        selectedMsgId = m._id;
-                        const picker = document.getElementById('react-picker');
-                        picker.style.display = 'flex';
-                        picker.style.left = Math.min(e.clientX, window.innerWidth - 220) + 'px';
-                        picker.style.top = Math.max(e.clientY - 50, 10) + 'px';
-                    };
-                }
-                wrap.appendChild(div);
-                const reacts = m.reactions ? Object.values(m.reactions) : [];
-                if (reacts.length > 0) {
-                    const pill = document.createElement('div');
-                    pill.className = 'reactions-pill';
-                    pill.textContent = [...new Set(reacts)].join(' ') + ' ' + reacts.length;
-                    wrap.appendChild(pill);
-                }
-                box.appendChild(wrap);
+                box.appendChild(div);
             });
             box.scrollTop = box.scrollHeight;
         }
 
-        function sendReaction(emoji) {
-            if (selectedMsgId) socket.emit('react message', { msgId: selectedMsgId, emoji });
-            document.getElementById('react-picker').style.display = 'none';
-        }
-        socket.on('message reacted', ({ msgId, reactions }) => {
-            const msg = allMessages.find(m => m._id === msgId);
-            if (msg) { msg.reactions = reactions; renderMessages(); }
-        });
         socket.on('chat message', (msg) => {
             allMessages.push(msg);
-            const belongs = (currentChat === 'global' && msg.to === 'global') || (currentChat !== 'global' && ((msg.fromUser === currentUser && msg.to === currentChat) || (msg.fromUser === currentChat && msg.to === currentUser)));
-            if (belongs) renderMessages();
-            else { const k = msg.to === 'global' ? 'global' : msg.fromUser; unreadCounts[k] = (unreadCounts[k] || 0) + 1; renderSidebar(); }
+            const belongsHere = (currentChat === 'global' && msg.to === 'global') ||
+                (currentChat !== 'global' && ((msg.fromUser === currentUser && msg.to === currentChat) || (msg.fromUser === currentChat && msg.to === currentUser)));
+            if (belongsHere) {
+                renderMessages();
+            } else {
+                const key = msg.to === 'global' ? 'global' : msg.fromUser;
+                unreadCounts[key] = (unreadCounts[key] || 0) + 1;
+                renderSidebar();
+            }
         });
-        function sendMessage(e) { e.preventDefault(); const i = document.getElementById('msg-input'); if (i.value.trim()) { socket.emit('chat message', { to: currentChat, text: i.value.trim() }); i.value = ''; } }
-        function sendPhoto(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => socket.emit('chat message', { to: currentChat, image: r.result }); r.readAsDataURL(f); e.target.value = ''; }
-        async function toggleVoiceRecord() {
-            const btn = document.getElementById('mic-btn');
-            if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.classList.remove('recording'); return; }
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream); audioChunks = [];
-                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-                mediaRecorder.onstop = () => { const b = new Blob(audioChunks, { type: 'audio/webm' }); const r = new FileReader(); r.onload = () => socket.emit('chat message', { to: currentChat, audio: r.result }); r.readAsDataURL(b); stream.getTracks().forEach(t => t.stop()); };
-                mediaRecorder.start(); btn.classList.add('recording');
-            } catch { alert('Payagan ang microphone access para makapag-send ng voice message.'); }
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('msg-input');
+            const text = input.value.trim();
+            if (!text) return;
+            socket.emit('chat message', { to: currentChat, text });
+            input.value = '';
         }
+
+        function sendPhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => socket.emit('chat message', { to: currentChat, image: reader.result });
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
         function emitTyping() { socket.emit('typing', { to: currentChat }); }
-        socket.on('typing', (d) => {
-            if (!((currentChat === 'global' && d.to === 'global') || (currentChat === d.fromUser && d.to === currentUser))) return;
-            const el = document.getElementById('typing-indicator'); el.textContent = `${d.fromUser} is typing...`;
-            clearTimeout(typingTimeout); typingTimeout = setTimeout(() => { el.textContent = ''; }, 2000);
+        socket.on('typing', (data) => {
+            const match = (currentChat === 'global' && data.to === 'global') || (currentChat === data.fromUser && data.to === currentUser);
+            if (!match) return;
+            const el = document.getElementById('typing-indicator');
+            el.textContent = `${data.fromUser} is typing...`;
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => { el.textContent = ''; }, 2000);
         });
-        function toggleEmoji() { const b = document.getElementById('emoji-bar'); b.style.display = b.style.display === 'flex' ? 'none' : 'flex'; }
-        function addEmoji(em) { const i = document.getElementById('msg-input'); i.value += em; i.focus(); }
+
+        function toggleEmoji() {
+            const bar = document.getElementById('emoji-bar');
+            bar.style.display = bar.style.display === 'flex' ? 'none' : 'flex';
+        }
+        function addEmoji(em) {
+            const inp = document.getElementById('msg-input');
+            inp.value += em;
+            inp.focus();
+        }
         function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-        function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        }
         if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
     </script>
 </body>

@@ -11,6 +11,7 @@ const io = new Server(server, { maxHttpBufferSize: 1e7 });
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Automatic PNG Icons para sa Installable PWA App
 function createPngIcon(size) {
     const rowBytes = size * 4 + 1;
     const raw = Buffer.alloc(rowBytes * size);
@@ -54,8 +55,7 @@ mongoose.connect(process.env.MONGO_URI)
 const User = mongoose.model('User', new mongoose.Schema({
     lowerUser: { type: String, unique: true },
     username: String,
-    password: String,
-    avatar: { type: String, default: '' }
+    password: String
 }));
 
 const Message = mongoose.model('Message', new mongoose.Schema({
@@ -63,20 +63,17 @@ const Message = mongoose.model('Message', new mongoose.Schema({
     to: String,
     text: String,
     image: String,
-    audio: String,
-    reactions: { type: Map, of: String, default: {} },
     time: String,
     createdAt: { type: Date, default: Date.now }
 }));
 
-const onlineUsers = {};
+const onlineUsers = {}; // socket.id -> username
 
 async function broadcastUserDirectory() {
-    const allUsers = await User.find({}, 'username avatar').sort({ username: 1 });
+    const allUsers = await User.find({}, 'username').sort({ username: 1 });
     const onlineSet = new Set(Object.values(onlineUsers));
     const directory = allUsers.map(u => ({
         username: u.username,
-        avatar: u.avatar || '',
         online: onlineSet.has(u.username)
     }));
     io.emit('user directory', directory);
@@ -95,31 +92,24 @@ io.on('connection', (socket) => {
         const exists = await User.findOne({ lowerUser: cleanUser.toLowerCase() });
         if (exists) return socket.emit('auth error', 'May gumagamit na ng username na iyan.');
         await User.create({ lowerUser: cleanUser.toLowerCase(), username: cleanUser, password });
-        await loginSuccess(socket, cleanUser, '');
+        await loginSuccess(socket, cleanUser);
     });
 
     socket.on('login account', async ({ username, password }) => {
         const cleanUser = (username || '').trim();
         const record = await User.findOne({ lowerUser: cleanUser.toLowerCase() });
         if (!record || record.password !== password) return socket.emit('auth error', 'Maling username o password.');
-        await loginSuccess(socket, record.username, record.avatar || '');
+        await loginSuccess(socket, record.username);
     });
 
-    async function loginSuccess(socket, username, avatar) {
+    async function loginSuccess(socket, username) {
         onlineUsers[socket.id] = username;
         const userHistory = await Message.find({
             $or: [{ to: 'global' }, { to: username }, { fromUser: username }]
         }).sort({ createdAt: 1 }).limit(300);
-        socket.emit('login success', { username, avatar, history: userHistory });
+        socket.emit('login success', { username, history: userHistory });
         await broadcastUserDirectory();
     }
-
-    socket.on('update avatar', async ({ avatar }) => {
-        const username = onlineUsers[socket.id];
-        if (!username) return;
-        await User.updateOne({ username }, { avatar });
-        await broadcastUserDirectory();
-    });
 
     socket.on('typing', (data) => {
         const senderName = onlineUsers[socket.id] || 'Someone';
@@ -136,32 +126,20 @@ io.on('connection', (socket) => {
         const senderName = onlineUsers[socket.id];
         if (!senderName) return;
         const targetName = data.to === 'global' ? 'global' : data.to;
-        const saved = await Message.create({
+        const msgData = {
             fromUser: senderName,
             to: targetName,
             text: data.text || '',
             image: data.image || null,
-            audio: data.audio || null,
-            reactions: {},
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        });
+        };
+        await Message.create(msgData);
         if (targetName === 'global') {
-            io.emit('chat message', saved);
+            io.emit('chat message', msgData);
         } else {
             const targets = new Set([...getSocketsByUsername(targetName), ...getSocketsByUsername(senderName)]);
-            targets.forEach(id => io.to(id).emit('chat message', saved));
+            targets.forEach(id => io.to(id).emit('chat message', msgData));
         }
-    });
-
-    socket.on('react message', async ({ msgId, emoji }) => {
-        const username = onlineUsers[socket.id];
-        if (!username || !msgId) return;
-        const msg = await Message.findById(msgId);
-        if (!msg) return;
-        if (msg.reactions.get(username) === emoji) msg.reactions.delete(username);
-        else msg.reactions.set(username, emoji);
-        await msg.save();
-        io.emit('message reacted', { msgId, reactions: Object.fromEntries(msg.reactions) });
     });
 
     socket.on('disconnect', async () => {
@@ -171,4 +149,4 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log('MSGR v7 Cloud Server running on port ' + PORT));
+server.listen(PORT, () => console.log('MSGR v6 Cloud Server running on port ' + PORT));
