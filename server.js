@@ -48,7 +48,6 @@ function createPngIcon(size) {
 app.get('/icon-192.png', (req, res) => res.type('png').send(createPngIcon(192)));
 app.get('/icon-512.png', (req, res) => res.type('png').send(createPngIcon(512)));
 
-// MongoDB Atlas Permanent Database
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('Connected to MongoDB Atlas!'))
     .catch(err => console.error('MongoDB error:', err));
@@ -60,7 +59,6 @@ const User = mongoose.model('User', new mongoose.Schema({
 }));
 
 const Message = mongoose.model('Message', new mongoose.Schema({
-    fromId: String,
     fromUser: String,
     to: String,
     text: String,
@@ -69,7 +67,23 @@ const Message = mongoose.model('Message', new mongoose.Schema({
     createdAt: { type: Date, default: Date.now }
 }));
 
-const onlineUsers = {};
+const onlineUsers = {}; // socket.id -> username
+
+async function broadcastUserDirectory() {
+    const allUsers = await User.find({}, 'username').sort({ username: 1 });
+    const onlineSet = new Set(Object.values(onlineUsers));
+    const directory = allUsers.map(u => ({
+        username: u.username,
+        online: onlineSet.has(u.username)
+    }));
+    io.emit('user directory', directory);
+}
+
+function getSocketsByUsername(targetUsername) {
+    return Object.entries(onlineUsers)
+        .filter(([_, name]) => name === targetUsername)
+        .map(([id]) => id);
+}
 
 io.on('connection', (socket) => {
     socket.on('register account', async ({ username, password }) => {
@@ -92,22 +106,27 @@ io.on('connection', (socket) => {
         onlineUsers[socket.id] = username;
         const userHistory = await Message.find({
             $or: [{ to: 'global' }, { to: username }, { fromUser: username }]
-        }).sort({ createdAt: 1 }).limit(200);
+        }).sort({ createdAt: 1 }).limit(300);
         socket.emit('login success', { username, history: userHistory });
-        io.emit('update users', onlineUsers);
+        await broadcastUserDirectory();
     }
 
     socket.on('typing', (data) => {
         const senderName = onlineUsers[socket.id] || 'Someone';
-        if (data.to === 'global') socket.broadcast.emit('typing', { fromId: socket.id, fromUser: senderName, to: 'global' });
-        else io.to(data.to).emit('typing', { fromId: socket.id, fromUser: senderName, to: data.to });
+        if (data.to === 'global') {
+            socket.broadcast.emit('typing', { fromUser: senderName, to: 'global' });
+        } else {
+            getSocketsByUsername(data.to).forEach(id => {
+                io.to(id).emit('typing', { fromUser: senderName, to: data.to });
+            });
+        }
     });
 
     socket.on('chat message', async (data) => {
-        const senderName = onlineUsers[socket.id] || 'Anonymous';
-        const targetName = data.to === 'global' ? 'global' : (onlineUsers[data.to] || data.to);
+        const senderName = onlineUsers[socket.id];
+        if (!senderName) return;
+        const targetName = data.to === 'global' ? 'global' : data.to;
         const msgData = {
-            fromId: socket.id,
             fromUser: senderName,
             to: targetName,
             text: data.text || '',
@@ -115,12 +134,19 @@ io.on('connection', (socket) => {
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
         await Message.create(msgData);
-        if (data.to === 'global') io.emit('chat message', msgData);
-        else { io.to(data.to).emit('chat message', msgData); socket.emit('chat message', msgData); }
+        if (targetName === 'global') {
+            io.emit('chat message', msgData);
+        } else {
+            const targets = new Set([...getSocketsByUsername(targetName), ...getSocketsByUsername(senderName)]);
+            targets.forEach(id => io.to(id).emit('chat message', msgData));
+        }
     });
 
-    socket.on('disconnect', () => { delete onlineUsers[socket.id]; io.emit('update users', onlineUsers); });
+    socket.on('disconnect', async () => {
+        delete onlineUsers[socket.id];
+        await broadcastUserDirectory();
+    });
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log('MSGR v5 Cloud Server running on port ' + PORT));
+server.listen(PORT, () => console.log('MSGR v6 Cloud Server running on port ' + PORT));
