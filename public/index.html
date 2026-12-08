@@ -82,7 +82,7 @@
             <button class="logout-btn" onclick="logout()">Log out</button>
         </div>
         <div class="section-label">Rooms & All Users</div>
-        <input id="user-search" placeholder="Search users..." oninput="renderSidebar()"><div id="user-list"></div>
+        <div id="user-list"></div>
     </div>
 
     <div id="chat-area">
@@ -113,7 +113,7 @@
             <button type="submit" id="send-btn">Send</button>
         </form>
     </div>
-    <script src="/socket.io/socket.io.js">const _rm=renderMessages;renderMessages=function(){_rm();const ms=document.querySelectorAll(".msg.mine");const list=allMessages.filter(function(m){return currentChat==="global"?m.to==="global":((m.fromUser===currentUser&&m.to===currentChat)||(m.fromUser===currentChat&&m.to===currentUser));}).filter(function(m){return m.fromUser===currentUser;});ms.forEach(function(el,i){const m=list[i];if(!m)return;const ub=document.createElement("span");ub.textContent=" • Unsend";ub.style.cursor="pointer";ub.style.textDecoration="underline";ub.onclick=function(){if(confirm("Unsend message?")){if(m._id)socket.emit("delete message",{msgId:m._id});allMessages=allMessages.filter(function(x){return x!==m;});renderMessages();}};el.querySelector(".msg-time").appendChild(ub);});};socket.on("message deleted",function(d){allMessages=allMessages.filter(function(m){return m._id!==d.msgId;});renderMessages();});</script>
+    <script src="/socket.io/socket.io.js"></script>
     <script>
         const socket = io();
         let currentUser = '';
@@ -174,7 +174,7 @@
             globalDiv.onclick = () => selectChat('global');
             listEl.appendChild(globalDiv);
 
-            directory.filter(u => u.username !== currentUser && u.username.toLowerCase().includes((document.getElementById("user-search")?.value||"").toLowerCase())).forEach(u => {
+            directory.filter(u => u.username !== currentUser).forEach(u => {
                 const unread = unreadCounts[u.username] || 0;
                 const item = document.createElement('div');
                 item.className = 'chat-item' + (currentChat === u.username ? ' active' : '');
