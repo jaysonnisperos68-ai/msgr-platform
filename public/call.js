@@ -124,10 +124,7 @@
         sRing();
       } else if (d.type === "ready") {
         eRing(); document.getElementById("cs-txt").textContent="Sending Offer...";
-        document.getElementById("cs-txt").textContent="Step 2: Sending Offer..."; pc=mkP(pt==="video");
-        var of=await pc.createOffer();
-        await pc.setLocalDescription(of);
-        sendCall({type:"offer",offer:{type:of.type,sdp:of.sdp}});
+        try { document.getElementById("cs-txt").textContent="Step 2: Creating Offer..."; pc=mkP(pt==="video"); var of=await pc.createOffer(); await pc.setLocalDescription(of); sendCall({type:"offer",t:of.type,s:btoa(of.sdp)}); document.getElementById("cs-txt").textContent="Step 2B: Offer Sent!"; } catch(e) { document.getElementById("cs-txt").textContent="ERR2: "+e.message; }
       } else if (d.type === "offer") {
         document.getElementById("cs-txt").textContent="Step 3: Got Offer!"; pc=mkP(pt==="video"); await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
         flushIce();
@@ -137,7 +134,7 @@
         sTime();
       } else if (d.type === "ans") {
         eRing();
-        if(pc){ await pc.setRemoteDescription(new RTCSessionDescription(d.answer)); flushIce(); }
+        if(pc){ await pc.setRemoteDescription(new RTCSessionDescription({type:d.t,sdp:atob(d.s)})); flushIce(); }
         sTime();
       } else if (d.type === "ice") {
         if(d.candidate){
