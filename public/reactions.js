@@ -263,12 +263,13 @@
           var sp = cleanBody.indexOf(" ");
           if (sp > 0 && sp <= 16) {
             var maybeUser = cleanBody.slice(0, sp).replace(/:$/, "");
-            if (!headerPeer || headerPeer.toLowerCase().indexOf("global") !== -1) { if (/^[a-zA-Z0-9_]+$/.test(maybeUser) && maybeUser.toLowerCase() !== "forwarded") { senderName = maybeUser; cleanBody = cleanBody.slice(sp + 1).trim(); } }
+            if ((!headerPeer || headerPeer.toLowerCase().indexOf("global") !== -1) && /^[a-zA-Z0-9_]+$/.test(maybeUser) && maybeUser.toLowerCase() !== "forwarded") {
               senderName = maybeUser;
-                        }
+              cleanBody = cleanBody.slice(sp + 1).trim();
+            }
+          }
         }
         if (!senderName && headerPeer && headerPeer.toLowerCase().indexOf("global") === -1) senderName = headerPeer;
-        }
         el.dataset.rKey = hashMsg(idx + "_" + cleanBody.slice(0, 60));
 
         if (!el.querySelector("img") && cleanBody) {
@@ -294,7 +295,7 @@
           side.style.right = "calc(100% + 8px)";
           side.style.flexDirection = "row-reverse";
         }
-        el.appendChild(side); if (!isSelf && senderName) { el.dataset.senderName = senderName; el.style.marginLeft = "36px"; } 
+        el.appendChild(side); if (!isSelf && senderName) { el.dataset.senderName = senderName; el.style.marginLeft = "36px"; }
 
         el.ondblclick = function() { sendToggle(el.dataset.rKey, "❤️"); };
         var pressTimer = null;
