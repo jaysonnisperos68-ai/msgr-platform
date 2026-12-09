@@ -2,10 +2,22 @@
   var themes = ["Dark", "Ocean Blue", "Midnight Purple"];
   var themeCache = {};
   var lastPairKey = "";
+  var activePrompt = "";
+  var particles = [];
 
   var styleTag = document.createElement("style");
   styleTag.id = "msgr-custom-theme";
   document.head.appendChild(styleTag);
+
+  var canvas = document.createElement("canvas");
+  canvas.id = "ai-theme-canvas";
+  canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none;";
+  document.body.appendChild(canvas);
+  var ctx = canvas.getContext("2d");
+
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
 
   function getMe() {
     if (typeof currentUser !== "undefined" && currentUser) return currentUser.trim().toLowerCase();
@@ -24,47 +36,96 @@
 
   function hashPrompt(str) {
     var h = 2166136261;
-    for (var i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return Math.abs(h);
   }
 
-  function buildAiCss(prompt) {
-    var p = prompt.toLowerCase();
-    var h1 = hashPrompt(p) % 360, h2 = (h1 + 55) % 360, h3 = (h1 + 140) % 360;
-    if (p.includes("sunset") || p.includes("fire") || p.includes("love") || p.includes("rose")) { h1 = 340; h2 = 22; h3 = 280; }
-    else if (p.includes("ocean") || p.includes("beach") || p.includes("water") || p.includes("sky")) { h1 = 195; h2 = 220; h3 = 170; }
-    else if (p.includes("forest") || p.includes("nature") || p.includes("green") || p.includes("mint")) { h1 = 145; h2 = 175; h3 = 110; }
-    else if (p.includes("sakura") || p.includes("pink") || p.includes("cute")) { h1 = 325; h2 = 345; h3 = 290; }
-    else if (p.includes("galaxy") || p.includes("space") || p.includes("neon") || p.includes("cyber")) { h1 = 265; h2 = 310; h3 = 195; }
-    else if (p.includes("gold") || p.includes("coffee") || p.includes("autumn")) { h1 = 32; h2 = 18; h3 = 45; }
+  function spawnFirework() {
+    var cx = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+    var cy = Math.random() * canvas.height * 0.45 + canvas.height * 0.1;
+    var hue = Math.floor(Math.random() * 360);
+    for (var i = 0; i < 28; i++) {
+      var ang = (Math.PI * 2 * i) / 28, spd = 1.5 + Math.random() * 2.8;
+      particles.push({ kind: "spark", x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, decay: 0.016, color: "hsl(" + hue + ",95%,65%)" });
+    }
+  }
 
+  function drawHeart(x, y, size, alpha) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(size, size); ctx.globalAlpha = alpha; ctx.fillStyle = "#ff4d8d";
+    ctx.beginPath(); ctx.moveTo(0, 0.3);
+    ctx.bezierCurveTo(0, -0.3, -1, -0.3, -1, 0.3); ctx.bezierCurveTo(-1, 0.9, 0, 1.3, 0, 1.7);
+    ctx.bezierCurveTo(0, 1.3, 1, 0.9, 1, 0.3); ctx.bezierCurveTo(1, -0.3, 0, -0.3, 0, 0.3);
+    ctx.fill(); ctx.restore();
+  }
+
+  var tick = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    if (canvas.style.display === "none") return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    tick++;
+    var p = activePrompt.toLowerCase();
+    if ((p.includes("firework") || p.includes("spark")) && tick % 45 === 0) spawnFirework();
+    if ((p.includes("heart") || p.includes("love") || p.includes("puso")) && tick % 18 === 0) {
+      particles.push({ kind: "heart", x: Math.random() * canvas.width, y: canvas.height + 20, vy: -(0.9 + Math.random() * 1.1), vx: (Math.random() - 0.5) * 0.6, size: 7 + Math.random() * 6, life: 1, decay: 0.004 });
+    }
+    if ((p.includes("snow") || p.includes("winter")) && tick % 6 === 0) {
+      particles.push({ kind: "snow", x: Math.random() * canvas.width, y: -10, vy: 0.9 + Math.random() * 1.2, vx: (Math.random() - 0.5) * 0.5, size: 2 + Math.random() * 3, life: 1, decay: 0.002 });
+    }
+    if ((p.includes("sakura") || p.includes("petal") || p.includes("flower")) && tick % 10 === 0) {
+      particles.push({ kind: "sakura", x: Math.random() * canvas.width, y: -10, vy: 1 + Math.random() * 1.1, vx: 0.6 + Math.random() * 0.7, size: 5 + Math.random() * 4, life: 1, decay: 0.0025 });
+    }
+    if ((p.includes("rain") || p.includes("ulan")) && tick % 2 === 0) {
+      particles.push({ kind: "rain", x: Math.random() * canvas.width, y: -15, vy: 7 + Math.random() * 4, vx: -1, life: 1, decay: 0.015 });
+    }
+    if ((p.includes("star") || p.includes("galaxy") || p.includes("space")) && tick % 14 === 0) {
+      particles.push({ kind: "star", x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: 1.5 + Math.random() * 2, life: 1, decay: 0.01 });
+    }
+
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var pt = particles[i]; pt.life -= pt.decay;
+      if (pt.life <= 0) { particles.splice(i, 1); continue; }
+      if (pt.kind === "spark") { pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.04; ctx.globalAlpha = pt.life; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2); ctx.fill(); }
+      else if (pt.kind === "heart") { pt.x += pt.vx; pt.y += pt.vy; drawHeart(pt.x, pt.y, pt.size, pt.life * 0.85); }
+      else if (pt.kind === "snow") { pt.x += pt.vx; pt.y += pt.vy; ctx.globalAlpha = pt.life * 0.75; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill(); }
+      else if (pt.kind === "sakura") { pt.x += pt.vx; pt.y += pt.vy; ctx.globalAlpha = pt.life * 0.8; ctx.fillStyle = "#ff9ec7"; ctx.beginPath(); ctx.ellipse(pt.x, pt.y, pt.size, pt.size * 0.5, 0.5, 0, Math.PI * 2); ctx.fill(); }
+      else if (pt.kind === "rain") { pt.x += pt.vx; pt.y += pt.vy; ctx.globalAlpha = pt.life * 0.45; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(pt.x - 2, pt.y + 12); ctx.stroke(); }
+      else if (pt.kind === "star") { ctx.globalAlpha = Math.sin(pt.life * Math.PI) * 0.85; ctx.fillStyle = "#fff8dc"; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  animate();
+
+  function buildAiCss(prompt) {
+    var seed = hashPrompt(prompt) % 99999;
+    var encoded = encodeURIComponent(prompt + ", aesthetic dark atmospheric chat wallpaper, digital art, high quality, no text");
+    var imgUrl = "https://pollinations.ai" + encoded + "?width=1080&height=1920&seed=" + seed + "&nologo=true";
+    var h1 = seed % 360;
     return `
       #main-chat, #messages {
-        background: radial-gradient(circle at 20% 20%, hsla(${h1}, 75%, 24%, 0.95), transparent 60%),
-                    radial-gradient(circle at 80% 75%, hsla(${h2}, 80%, 20%, 0.95), transparent 65%),
-                    linear-gradient(135deg, hsl(${h3}, 60%, 10%), hsl(${h1}, 55%, 12%)) !important;
+        background: linear-gradient(rgba(10,10,16,0.52), rgba(10,10,16,0.62)), url("${imgUrl}") center/cover no-repeat fixed !important;
         color: #ffffff !important;
       }
+      #messages > * { position: relative; z-index: 2; }
       #chat-header, #input-bar, #chat-form {
-        background: hsla(${h1}, 55%, 13%, 0.92) !important;
-        border-color: hsla(${h2}, 65%, 35%, 0.45) !important;
+        background: hsla(${h1}, 45%, 12%, 0.86) !important;
+        border-color: hsla(${h1}, 60%, 40%, 0.4) !important;
+        backdrop-filter: blur(8px);
+        position: relative; z-index: 3;
       }
       #msg-input, #input-bar input {
-        background: hsla(${h2}, 50%, 18%, 0.9) !important;
+        background: rgba(20, 20, 30, 0.85) !important;
         color: #ffffff !important;
-        border-color: hsla(${h1}, 70%, 45%, 0.5) !important;
+        border-color: hsla(${h1}, 65%, 50%, 0.45) !important;
       }
     `;
   }
 
   function applyTheme(name) {
-    if (!name || name === "Dark") styleTag.textContent = "";
-    else if (name === "Ocean Blue") styleTag.textContent = "#main-chat,#messages{background:#071928!important;color:#e6f4ff!important;}#chat-header,#input-bar,#chat-form{background:#0b253a!important;border-color:#163d5c!important;}#msg-input,#input-bar input{background:#10324d!important;color:#fff!important;border-color:#1c4c73!important;}";
-    else if (name === "Midnight Purple") styleTag.textContent = "#main-chat,#messages{background:#130924!important;color:#f3e8ff!important;}#chat-header,#input-bar,#chat-form{background:#1e0f38!important;border-color:#361d63!important;}#msg-input,#input-bar input{background:#29154d!important;color:#fff!important;border-color:#482782!important;}";
-    else if (name.indexOf("AI: ") === 0) styleTag.textContent = buildAiCss(name.slice(4));
+    if (!name || name === "Dark") { activePrompt = ""; particles = []; canvas.style.display = "none"; styleTag.textContent = ""; }
+    else if (name === "Ocean Blue") { activePrompt = ""; particles = []; canvas.style.display = "none"; styleTag.textContent = "#main-chat,#messages{background:#071928!important;color:#e6f4ff!important;}#chat-header,#input-bar,#chat-form{background:#0b253a!important;border-color:#163d5c!important;}#msg-input,#input-bar input{background:#10324d!important;color:#fff!important;border-color:#1c4c73!important;}"; }
+    else if (name === "Midnight Purple") { activePrompt = ""; particles = []; canvas.style.display = "none"; styleTag.textContent = "#main-chat,#messages{background:#130924!important;color:#f3e8ff!important;}#chat-header,#input-bar,#chat-form{background:#1e0f38!important;border-color:#361d63!important;}#msg-input,#input-bar input{background:#29154d!important;color:#fff!important;border-color:#482782!important;}"; }
+    else if (name.indexOf("AI: ") === 0) { activePrompt = name.slice(4); particles = []; canvas.style.display = "block"; styleTag.textContent = buildAiCss(activePrompt); }
   }
 
   window.msgrSetCustomTheme = function(themeName) {
