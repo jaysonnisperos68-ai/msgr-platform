@@ -85,7 +85,8 @@
 
   setInterval(function(){
     var s = getS();
-    if (!s) return; var uMe = me(); if (uMe && s._joined !== uMe) { s._joined = uMe; s.emit('join-call-room', uMe); } if (s._bound) return; s._bound = true;
+    if (!s || s._bound) return;
+    s._bound = true;
     s.on("msgr-call", async function(d) {
       if (!d) return;
       try {
