@@ -253,7 +253,7 @@
         var lines = rawFull.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
         var timeMatch = rawFull.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
         var timeStr = timeMatch ? timeMatch[1] : "";
-        var senderName = "";
+        var senderName = ""; var titleEl = document.getElementById("chat-title"); var headerPeer = titleEl ? titleEl.innerText.split(/\r?\n/)[0].replace(/\s*(online|offline).*$/i, "").trim() : "";
         var cleanBody = rawFull;
         if (lines.length >= 2) {
           senderName = lines[0].replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").replace(/•/g, "").trim();
@@ -263,11 +263,11 @@
           var sp = cleanBody.indexOf(" ");
           if (sp > 0 && sp <= 16) {
             var maybeUser = cleanBody.slice(0, sp).replace(/:$/, "");
-            if (/^[a-zA-Z0-9_]+$/.test(maybeUser) && maybeUser.toLowerCase() !== "forwarded") {
+            if (!headerPeer || headerPeer.toLowerCase().indexOf("global") !== -1) { if (/^[a-zA-Z0-9_]+$/.test(maybeUser) && maybeUser.toLowerCase() !== "forwarded") { senderName = maybeUser; cleanBody = cleanBody.slice(sp + 1).trim(); } }
               senderName = maybeUser;
-              cleanBody = cleanBody.slice(sp + 1).trim();
-            }
-          }
+                        }
+        }
+        if (!senderName && headerPeer && headerPeer.toLowerCase().indexOf("global") === -1) senderName = headerPeer;
         }
         el.dataset.rKey = hashMsg(idx + "_" + cleanBody.slice(0, 60));
 
@@ -294,7 +294,7 @@
           side.style.right = "calc(100% + 8px)";
           side.style.flexDirection = "row-reverse";
         }
-        el.appendChild(side); if (!isSelf && senderName && typeof window.msgrRenderOneLetterAvatar === "function") { var avEl = window.msgrRenderOneLetterAvatar(senderName, 28); avEl.style.position = "absolute"; avEl.style.right = "calc(100% + 8px)"; avEl.style.top = "50%"; avEl.style.transform = "translateY(-50%)"; el.style.marginLeft = "36px"; el.appendChild(avEl); }
+        el.appendChild(side); if (!isSelf && senderName) { el.dataset.senderName = senderName; el.style.marginLeft = "36px"; } 
 
         el.ondblclick = function() { sendToggle(el.dataset.rKey, "❤️"); };
         var pressTimer = null;
@@ -312,6 +312,21 @@
         el.addEventListener("mouseleave", cancelPress);
       }
 
+      if (el.dataset.senderName && typeof window.msgrRenderOneLetterAvatar === "function") {
+        var sName = el.dataset.senderName;
+        var curAv = el.querySelector(".msgr-chat-av");
+        var probe = window.msgrRenderOneLetterAvatar(sName, 28);
+        var wantBg = probe.style.background || "";
+        if (!curAv || curAv.dataset.bgSig !== wantBg) {
+          if (curAv) curAv.remove();
+          probe.dataset.bgSig = wantBg;
+          probe.style.position = "absolute";
+          probe.style.right = "calc(100% + 8px)";
+          probe.style.top = "50%";
+          probe.style.transform = "translateY(-50%)";
+          el.appendChild(probe);
+        }
+      }
       var rKey = el.dataset.rKey;
       var emObj = reactMap[rKey] || {};
       var sig = JSON.stringify(emObj);

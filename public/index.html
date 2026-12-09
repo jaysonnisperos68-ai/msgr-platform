@@ -209,7 +209,7 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
             } else {
                 const userObj = directory.find(u => u.username === currentChat); if(typeof username==='string'&&username.trim())localStorage.setItem('msgr_me',username.trim());
                 document.getElementById('chat-title').textContent = currentChat;
-                document.getElementById('chat-status').textContent = userObj && userObj.online ? '🟢 Online' : '⚫ Offline (Messages saved in cloud)';
+                document.getElementById('chat-status').textContent = userObj && userObj.online ? '🟢 Online' : '⚫ Offline';
             }
         }
 
