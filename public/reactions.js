@@ -320,7 +320,7 @@
         side.className = "msgr-side-meta";
         side.innerHTML = (timeStr ? '<span>' + timeStr + '</span>' : '') + '<button type="button" class="msgr-dots-btn" title="More">&#8942;</button>';
         side.querySelector(".msgr-dots-btn").onclick = function(e) {
-          var isMine = (el.getBoundingClientRect().left > window.innerWidth * 0.45);
+          var isMine = (el.getBoundingClientRect().left > 55);
           dotsMenu.querySelector('[data-act="edit"]').style.display = isMine ? "block" : "none";
           dotsMenu.querySelector('[data-act="delete"]').style.display = isMine ? "block" : "none";
           e.stopPropagation();
