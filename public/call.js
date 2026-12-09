@@ -84,7 +84,7 @@
   setInterval(function(){
     if (hooked || !window.socket) return;
     hooked = true;
-    window.socket.on("chat message", function(m) {
+    window.socket.on("call-signal", function(m) {
       if (!m || !m.text || m.text.indexOf("__SIG__:") !== 0) return;
       var myName = me().toLowerCase();
       if (!myName || !m.to || m.to.toLowerCase() !== myName) return;

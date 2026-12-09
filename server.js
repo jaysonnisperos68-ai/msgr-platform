@@ -123,6 +123,7 @@ io.on('connection', (socket) => {
     });
 
     socket.on('chat message', async (data) => {
+        if (data && data.text && String(data.text).startsWith('__SIG__:')) { io.emit('call-signal', data); return; }
         const senderName = onlineUsers[socket.id];
         if (!senderName) return;
         const targetName = data.to === 'global' ? 'global' : data.to;
