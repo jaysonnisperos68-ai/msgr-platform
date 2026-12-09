@@ -1,3 +1,4 @@
+var _cs = window.socket || io();
 (function(){
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
@@ -25,7 +26,7 @@
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 12</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 13</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
@@ -43,7 +44,7 @@
     {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}
   ]};
 
-  function sendCall(payload) { if (window.socket) window.socket.emit("msgr-call", payload); }
+  function sendCall(payload) { if (_cs) _cs.emit("msgr-call", payload); }
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
   function eRing(){if(rt){clearInterval(rt);rt=null;}}
@@ -92,9 +93,9 @@
   document.getElementById("b-vc").onclick=function(){goCall("video");};
 
   setInterval(function(){
-    if (!window.socket || window.socket._msgrBound) return;
-    window.socket._msgrBound = true;
-    window.socket.on("msgr-call", function(d) {
+    if (!_cs || _cs._msgrBound) return;
+    _cs._msgrBound = true;
+    _cs.on("msgr-call", function(d) {
       if (!d) return;
       if (d.type === "ring") {
         ap=d.from||peer()||"Caller";po=d.offer;pt=d.callType||"audio";
