@@ -47,9 +47,7 @@
     if (raw.length <= 700) { s.emit("msgr-call", payload); return; }
     var mid = Math.random().toString(36).slice(2);
     var total = Math.ceil(raw.length / 700);
-    for (var i = 0; i < total; i++) {
-      s.emit("msgr-call", { type: "chunk", mid: mid, idx: i, total: total, part: raw.slice(i * 700, (i + 1) * 700) });
-    }
+    for (let i = 0; i < total; i++) { setTimeout(function(){ s.emit("msgr-call", { type: "chunk", mid: mid, idx: i, total: total, part: raw.slice(i * 700, (i + 1) * 700) }); }, i * 35); }
   }
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
@@ -72,7 +70,7 @@
       sTime();
     };
     if(ls)ls.getTracks().forEach(function(t){cn.addTrack(t,ls);});
-    else{cn.addTransceiver("audio",{direction:"recvonly"});if(v)cn.addTransceiver("video",{direction:"recvonly"});}
+    
     return cn;
   }
 
@@ -124,8 +122,8 @@
         o.style.display="flex";
         sRing();
       } else if (d.type === "ready") {
-        document.getElementById("cs-txt").textContent="Handshaking...";
-        pc=mkP(pt==="video");
+        eRing(); document.getElementById("cs-txt").textContent="Sending Offer...";
+        document.getElementById("cs-txt").textContent="Got Offer..."; pc=mkP(pt==="video");
         var of=await pc.createOffer();
         await pc.setLocalDescription(of);
         sendCall({type:"offer",offer:{type:of.type,sdp:of.sdp}});
