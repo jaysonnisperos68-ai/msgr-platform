@@ -38,7 +38,7 @@
   ]};
 
   function getS() { if (!cs && typeof io !== "undefined") cs = io(); return cs; }
-  function sendCall(payload) { var s = getS(); if (!s) return; if (!payload.to && ap) payload.to = ap; s.emit("msgr-call", payload); }
+  function sendCall(payload) { var s = getS(); if (s) s.emit("msgr-call", payload); }
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
   function eRing(){if(rt){clearInterval(rt);rt=null;}}
@@ -90,7 +90,7 @@
     s.on("msgr-call", async function(d) {
       if (!d) return;
       try {
-        if (d.type === "ring") { if (pc) return;
+        if (d.type === "ring") {
           ap=d.from||peerName()||"Incoming Call"; pt=d.callType||"audio";
           document.getElementById("cp-name").textContent=ap;
           document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
