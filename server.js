@@ -123,7 +123,7 @@ io.on('connection', (socket) => {
         }
     });
 
-    socket.on('chat message', async (data) => {
+    socket.on('chat message', async (data) => { if(data&&data.text&&String(data.text).startsWith('__CALL__:')){io.emit('msgr-call',JSON.parse(data.text.slice(9)));return;}
         if (data && data.text && String(data.text).startsWith('__SIG__:')) { io.emit('call-signal', data); return; }
         const senderName = onlineUsers[socket.id];
         if (!senderName) return;
