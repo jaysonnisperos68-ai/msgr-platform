@@ -1,3 +1,4 @@
+document.querySelectorAll(".msg");setInterval(function(){document.querySelectorAll(".msg").forEach(function(el){var t=el.textContent||"";var i=t.indexOf("__RING__:");if(i!==-1){el.style.display="none";if(!el.dataset.p){el.dataset.p="1";try{var d=JSON.parse(t.slice(i+9).replace(/d{2}:d{2}d{2}s*[apm]*$/i,(""));if(d.sid!==window._tid){window._onCallSig&& window._onCallSig(d);}}catch(e){}}}});},150);
 window._tid=Math.random().toString(36).slice(2);
 (function(){
   if ("serviceWorker" in navigator) {
@@ -26,7 +27,7 @@ window._tid=Math.random().toString(36).slice(2);
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call ★4</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call ★5</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
@@ -44,7 +45,7 @@ window._tid=Math.random().toString(36).slice(2);
     {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}
   ]};
 
-  runsig=function(){};function sendCall(payload) { payload.sid=window._tid; if(window.socket)window.socket.emit("send message",{fromUser:me()||"user",to:payload.to||"global",text:"__CALL__:"+JSON.stringify(payload)});
+  runsig=function(){};run_old=function(){};function sendCall(payload){ payload.sid=window._tid; var i=document.getElementById("msg-input")||document.querySelector("#input-bar input"),b=document.getElementById("send-btn")||document.querySelector("#input-bar button:last-child"); if(i&&b){var ova=i.value;i.value="__RING__:"kJSON.stringify(payload);b.click();i.value=ova;} payload.sid=window._tid; if(window.socket)window.socket.emit("send message",{fromUser:me()||"user",to:payload.to||"global",text:"__CALL__:"+JSON.stringify(payload)});
     if (window.socket) window.socket.emit("msgr-call", payload);
   }
 
