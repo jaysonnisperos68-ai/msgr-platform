@@ -17,12 +17,13 @@ window._tid = Math.random().toString(36).slice(2);
     return t.indexOf("Global") !== -1 ? "" : t;
   }
 
+  setInterval(function(){if(window.socket&&!window.socket._ringBound){window.socket._ringBound=true;window.socket.on('msgr-ring',function(raw){try{handleSig(JSON.parse(raw));}catch(e){}});}},200);
   var h = document.getElementById("chat-header");
   if (!h || document.getElementById("call-controls")) return;
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 9</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 10</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
