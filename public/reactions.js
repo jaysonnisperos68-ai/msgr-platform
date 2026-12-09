@@ -10,8 +10,13 @@
       color: #fff; border-radius: 12px; padding: 1px 7px; font-size: 12px; cursor: pointer;
     }
     .msgr-side-meta {
-      display: inline-flex; align-items: center; gap: 4px;
-      margin-left: 8px; vertical-align: middle; font-size: 11px; color: #9ca3af;
+      position: absolute; top: 50%; transform: translateY(-50%);
+      left: calc(100% + 8px); display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; color: #9ca3af; background: transparent !important;
+      white-space: nowrap; pointer-events: auto;
+    }
+    #messages > *.me .msgr-side-meta, #messages > *.self .msgr-side-meta, #messages > *[style*="flex-end"] .msgr-side-meta {
+      left: auto; right: calc(100% + 8px); flex-direction: row-reverse;
     }
     .msgr-dots-btn {
       background: transparent; border: none; color: #9ca3af; cursor: pointer;
@@ -158,7 +163,7 @@
           dotsMenu.style.top = Math.min(window.innerHeight - 130, r.bottom + 4) + "px";
           dotsMenu.style.display = "block";
         };
-        el.appendChild(side);
+        el.style.position = "relative"; el.style.overflow = "visible"; if (el.getBoundingClientRect().left > window.innerWidth * 0.45) { side.style.left = "auto"; side.style.right = "calc(100% + 8px)"; side.style.flexDirection = "row-reverse"; } el.appendChild(side);
 
         el.ondblclick = function() { sendToggle(el.dataset.rKey, "❤️"); };
         var pressTimer = null;
