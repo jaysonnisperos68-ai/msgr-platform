@@ -126,7 +126,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             const savedUser = localStorage.getItem('msgr_user');
             const savedPass = localStorage.getItem('msgr_pass');
-            if (savedUser && savedPass) window._me = u; socket.emit('login account', { username: savedUser, password: savedPass });
+            if (savedUser && savedPass) window._me = document.querySelector('input').value.trim(); socket.emit('login account', { username: savedUser, password: savedPass });
         });
 
         function submitAuth(eventType) {
