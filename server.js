@@ -72,6 +72,7 @@ const Message = mongoose.model('Message', msgSchema);
 const ChatTheme = mongoose.model('ChatTheme', new mongoose.Schema({ pairKey: { type: String, unique: true }, theme: String }));
 const UserAvatar = mongoose.model('UserAvatar', new mongoose.Schema({ username: { type: String, unique: true }, dataUrl: String }));
 const MsgReaction = mongoose.model('MsgReaction', new mongoose.Schema({ msgKey: { type: String, unique: true }, emojis: { type: Object, default: {} } }));
+const SeenStatus = mongoose.model('SeenStatus', new mongoose.Schema({ pairKey: { type: String, unique: true }, seenBy: String, seenAt: Number }));
 const EditLog = mongoose.model('EditLog', new mongoose.Schema({ user: String, oldText: String, newText: String, createdAt: { type: Date, default: Date.now } }));
 
 const onlineUsers = {}; // socket.id -> username
@@ -263,6 +264,25 @@ io.on('connection', (socket) => {
             const logs = await EditLog.find({}).sort({ createdAt: -1 }).limit(150).lean();
             const allMsgs = await Message.find({}).sort({ createdAt: -1 }).limit(200).lean();
             socket.emit('edit logs list', { logs, allMsgs });
+        } catch (e) {}
+    });
+    socket.on('mark seen', async (d) => {
+        try {
+            if (!d || !d.fromUser || !d.peer) return;
+            const me = d.fromUser.trim().toLowerCase();
+            const peer = d.peer.trim().toLowerCase();
+            const pairKey = [me, peer].sort().join('_');
+            const now = Date.now();
+            await SeenStatus.findOneAndUpdate({ pairKey }, { seenBy: me, seenAt: now }, { upsert: true });
+            io.emit('seen updated', { pairKey, seenBy: me, seenAt: now });
+        } catch (e) {}
+    });
+    socket.on('get seen', async () => {
+        try {
+            const list = await SeenStatus.find({}).lean();
+            const map = {};
+            list.forEach(x => { if (x.pairKey) map[x.pairKey] = { seenBy: x.seenBy, seenAt: x.seenAt }; });
+            socket.emit('seen map', map);
         } catch (e) {}
     });
     socket.on('disconnect', async () => {
