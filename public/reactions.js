@@ -256,7 +256,7 @@
         var metaTxt = metaEl ? metaEl.innerText.trim() : "";
         if (metaEl) metaEl.remove();
 
-        var rawFull = (el.innerText || "").trim();
+        var rawFull = (el.innerText || "").replace(/[\uFFFD\u2022\u00B7]/g, " ").replace(/^[^a-zA-Z0-9]+/, "").trim();
         if (!rawFull && !el.querySelector("img")) return;
 
         var timeMatch = (metaTxt || rawFull).match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
@@ -267,7 +267,7 @@
           senderName = metaTxt.split("\u2022")[0].replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/Unsend/i, "").trim();
         }
 
-        var cleanBody = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/\u2022\s*Unsend/i, "").trim();
+        var cleanBody = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/Unsend/i, "").replace(/^[^a-zA-Z0-9]+/, "").trim();
 
         if (!senderName) {
           if (isGlobal) {
