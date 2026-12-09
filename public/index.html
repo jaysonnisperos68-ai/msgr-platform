@@ -130,7 +130,7 @@
         });
 
         function submitAuth(eventType) {
-            const username = document.getElementById('username-input').value.trim();
+            const username = document.getElementById('username-input').value.trim(); if(typeof username==='string'&&username.trim())localStorage.setItem('msgr_me',username.trim());
             const password = document.getElementById('password-input').value;
             localStorage.setItem('msgr_temp_pass', password);
             socket.emit(eventType, { username, password });
@@ -201,7 +201,7 @@
                 const onlineCount = directory.filter(u => u.online).length;
                 document.getElementById('chat-status').textContent = `${onlineCount} online • ${directory.length} total users`;
             } else {
-                const userObj = directory.find(u => u.username === currentChat);
+                const userObj = directory.find(u => u.username === currentChat); if(typeof username==='string'&&username.trim())localStorage.setItem('msgr_me',username.trim());
                 document.getElementById('chat-title').textContent = currentChat;
                 document.getElementById('chat-status').textContent = userObj && userObj.online ? '🟢 Online' : '⚫ Offline (Messages saved in cloud)';
             }
