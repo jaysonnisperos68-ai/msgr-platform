@@ -18,7 +18,7 @@
   function resetInputPlaceholder() {
     clearInterval(animTimer);
     animTimer = null;
-    var inp = document.getElementById("msg-input") || document.querySelector("#input-bar input[type='text'], #chat-form input[type='text']");
+    var inp = document.querySelector("input[placeholder*='Type'], input[placeholder*='typing'], #input-bar input[type='text']");
     if (inp) inp.placeholder = inp.dataset.origPlaceholder || "Type a message...";
   }
 
@@ -26,7 +26,7 @@
     var oldBar = document.getElementById("msgr-typing-bar");
     if (oldBar) oldBar.remove();
 
-    var inp = document.getElementById("msg-input") || document.querySelector("#input-bar input[type='text'], #chat-form input[type='text']");
+    var inp = document.querySelector("input[placeholder*='Type'], input[placeholder*='typing'], #input-bar input[type='text']");
     if (inp && !inp._typingBound) {
       inp._typingBound = true;
       inp.dataset.origPlaceholder = inp.placeholder || "Type a message...";
@@ -70,7 +70,7 @@
         var matchesRoom = (!activePeer && !targetTo) || (activePeer && targetTo === me && sender === activePeer);
         if (!matchesRoom) return;
 
-        var boxInp = document.getElementById("msg-input") || document.querySelector("#input-bar input[type='text'], #chat-form input[type='text']");
+        var boxInp = document.querySelector("input[placeholder*='Type'], input[placeholder*='typing'], #input-bar input[type='text']");
         if (!boxInp) return;
 
         if (d.isTyping) {
