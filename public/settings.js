@@ -63,10 +63,10 @@
       var img = new Image();
       img.onload = function() {
         var c = document.createElement("canvas");
-        c.width = 160; c.height = 160;
+        c.width = 480; c.height = 480;
         var ctx = c.getContext("2d");
         var min = Math.min(img.width, img.height);
-        ctx.drawImage(img, (img.width - min)/2, (img.height - min)/2, min, min, 0, 0, 160, 160);
+        ctx.drawImage(img, (img.width - min)/2, (img.height - min)/2, min, min, 0, 0, 480, 480);
         var dataUrl = c.toDataURL("image/jpeg", 0.78);
         var prev = document.getElementById("set-av-preview");
         prev.src = dataUrl;

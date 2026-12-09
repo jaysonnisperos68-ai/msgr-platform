@@ -1,5 +1,19 @@
 (function(){
   var avatarMap = {};
+
+  var viewer = document.createElement("div");
+  viewer.id = "msgr-avatar-viewer";
+  viewer.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:2147483600;flex-direction:column;align-items:center;justify-content:center;padding:20px;";
+  viewer.innerHTML = '<div style="position:absolute;top:16px;right:18px;"><button id="msgr-av-close" style="background:#2a2a2a;border:1px solid #555;color:#fff;padding:8px 16px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:14px;">&#10005; Close</button></div><img id="msgr-av-full" src="" style="max-width:92vw;max-height:78vh;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.8);object-fit:contain;" /><div id="msgr-av-cap" style="color:#fff;font-size:18px;font-weight:bold;margin-top:14px;font-family:sans-serif;"></div>';
+  document.body.appendChild(viewer);
+  viewer.onclick = function(e){ if (e.target === viewer || e.target.id === "msgr-av-close") viewer.style.display = "none"; };
+  window.msgrOpenAvatar = function(displayName, picUrl) {
+    if (!picUrl) return;
+    document.getElementById("msgr-av-full").src = picUrl;
+    document.getElementById("msgr-av-cap").textContent = displayName;
+    viewer.style.display = "flex";
+  };
+
   var palettes = [
     "linear-gradient(135deg,#0084ff,#00c6ff)",
     "linear-gradient(135deg,#ec4899,#f43f5e)",
@@ -69,7 +83,7 @@
     span.dataset.forUser = key;
     span.dataset.hasPic = pic ? "1" : "0";
     if (pic) {
-      span.style.cssText = "display:inline-block;width:" + size + "px;height:" + size + "px;border-radius:50%;background:url('" + pic + "') center/cover no-repeat;margin-right:9px;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 6px rgba(0,0,0,0.35);";
+      span.style.cssText = "display:inline-block;width:" + size + "px;height:" + size + "px;border-radius:50%;background:url('" + pic + "') center/cover no-repeat;margin-right:9px;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 6px rgba(0,0,0,0.35);cursor:pointer;"; span.title = "View full photo"; span.onclick = function(e){ e.stopPropagation(); window.msgrOpenAvatar(clean, pic); };
     } else {
       span.textContent = clean.slice(0, 2).toUpperCase();
       span.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:" + size + "px;height:" + size + "px;border-radius:50%;background:" + colorFor(key) + ";color:#fff;font-weight:bold;font-size:" + Math.floor(size * 0.42) + "px;margin-right:9px;flex-shrink:0;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,0.35);";
