@@ -23,7 +23,12 @@
       <h2 style="margin:0;font-size:19px;">Settings</h2>
     </div>
     <div class="set-body">
-      <div style="font-size:12px;color:#999;margin-bottom:10px;letter-spacing:0.5px;">PREFERENCES</div>
+      <div style="font-size:12px;color:#999;margin-bottom:10px;letter-spacing:0.5px;">PROFILE &amp; PREFERENCES</div>
+      <div class="set-card" style="cursor:default;">
+        <div><div style="font-weight:bold;">Profile Picture</div><div id="set-av-status" style="font-size:12px;color:#aaa;margin-top:2px;">Upload a custom photo visible to everyone</div></div>
+        <label for="avatar-file-inp" style="background:#0084ff;color:#fff;padding:8px 14px;border-radius:10px;font-weight:bold;font-size:13px;cursor:pointer;">Upload</label>
+        <input id="avatar-file-inp" type="file" accept="image/*" style="display:none;" />
+      </div>
       <button id="set-theme-row" class="set-card">
         <div><div style="font-weight:bold;">Preset Chat Theme</div><div style="font-size:12px;color:#aaa;margin-top:2px;">Cycle Dark, Ocean Blue, or Midnight Purple</div></div>
         <strong id="set-theme-val" style="color:#0084ff;">Dark</strong>
@@ -45,6 +50,26 @@
   document.body.appendChild(screen);
 
   document.getElementById("set-back-btn").onclick = function() { screen.style.display = "none"; };
+  document.getElementById("avatar-file-inp").onchange = function(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var c = document.createElement("canvas");
+        c.width = 160; c.height = 160;
+        var ctx = c.getContext("2d");
+        var min = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - min)/2, (img.height - min)/2, min, min, 0, 0, 160, 160);
+        var dataUrl = c.toDataURL("image/jpeg", 0.78);
+        if (typeof window.msgrUploadAvatar === "function") window.msgrUploadAvatar(dataUrl);
+        document.getElementById("set-av-status").textContent = "Profile picture updated!";
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
   document.getElementById("ai-theme-gen").onclick = function() {
     var inp = document.getElementById("ai-theme-input");
     var prompt = (inp.value || "").trim();

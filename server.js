@@ -70,6 +70,7 @@ msgSchema.index({ to: 1, createdAt: -1 });
 msgSchema.index({ fromUser: 1, createdAt: -1 });
 const Message = mongoose.model('Message', msgSchema);
 const ChatTheme = mongoose.model('ChatTheme', new mongoose.Schema({ pairKey: { type: String, unique: true }, theme: String }));
+const UserAvatar = mongoose.model('UserAvatar', new mongoose.Schema({ username: { type: String, unique: true }, dataUrl: String }));
 
 const onlineUsers = {}; // socket.id -> username
 
@@ -189,6 +190,22 @@ io.on('connection', (socket) => {
             if (!d || !d.pairKey || !d.theme) return;
             await ChatTheme.findOneAndUpdate({ pairKey: d.pairKey }, { theme: d.theme }, { upsert: true });
             io.emit('chat theme updated', { pairKey: d.pairKey, theme: d.theme });
+        } catch (e) {}
+    });
+    socket.on('get avatars', async () => {
+        try {
+            const list = await UserAvatar.find({}).lean();
+            const map = {};
+            list.forEach(a => { if (a.username && a.dataUrl) map[a.username.toLowerCase()] = a.dataUrl; });
+            socket.emit('avatars map', map);
+        } catch (e) {}
+    });
+    socket.on('set avatar', async (d) => {
+        try {
+            if (!d || !d.username || !d.dataUrl) return;
+            const u = d.username.trim().toLowerCase();
+            await UserAvatar.findOneAndUpdate({ username: u }, { dataUrl: d.dataUrl }, { upsert: true });
+            io.emit('avatar updated', { username: u, dataUrl: d.dataUrl });
         } catch (e) {}
     });
     socket.on('disconnect', async () => {
