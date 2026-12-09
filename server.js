@@ -148,6 +148,20 @@ io.on('connection', (socket) => {
     socket.on("answer-call", (d) => { io.emit("call-answered", { from: onlineUsers[socket.id], to: d.to, answer: d.answer }); });
     socket.on("ice-candidate", (d) => { io.emit("ice-candidate", { from: onlineUsers[socket.id], to: d.to, candidate: d.candidate }); });
     socket.on("end-call", (d) => { io.emit("call-ended", { from: onlineUsers[socket.id], to: d.to }); });
+    
+    socket.on("ring-peer", (d) => {
+      io.emit("incoming-call", { from: d.from, to: d.to, offer: d.offer, callType: d.callType });
+    });
+    socket.on("ring-answer", (d) => {
+      io.emit("call-answered", { from: d.from, to: d.to, answer: d.answer });
+    });
+    socket.on("ring-ice", (d) => {
+      io.emit("ice-candidate", { from: d.from, to: d.to, candidate: d.candidate });
+    });
+    socket.on("ring-end", (d) => {
+      io.emit("call-ended", { from: d.from, to: d.to });
+    });
+
     socket.on('disconnect', async () => {
         delete onlineUsers[socket.id];
         await broadcastUserDirectory();
