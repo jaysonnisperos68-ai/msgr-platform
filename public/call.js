@@ -22,7 +22,7 @@ window._tid = Math.random().toString(36).slice(2);
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 6</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 7</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
@@ -45,7 +45,7 @@ window._tid = Math.random().toString(36).slice(2);
     if (inp && btn) {
       var prev = inp.value;
       inp.value = "__RING__:" + JSON.stringify(payload);
-      btn.click();
+      btn.click();inp.closest("form")&&inp.closest("form").dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
       inp.value = prev;
     }
   }
