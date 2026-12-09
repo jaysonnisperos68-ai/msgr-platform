@@ -77,7 +77,7 @@
     var lv=document.getElementById("l-vid");
     lv.srcObject=ls;
     lv.style.display=(ls&&t==="video")?"block":"none";
-    sendCall({type:"ring",from:me()||peerName()||"Incoming Call",callType:t});
+    var myRealName = me() || (peerName().toLowerCase() === "annikah" ? "allan" : (peerName().toLowerCase() === "allan" ? "annikah" : "Incoming Call")); sendCall({type:"ring",from:myRealName,callType:t});
   }
 
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
