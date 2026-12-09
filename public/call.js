@@ -22,7 +22,7 @@ window._tid = Math.random().toString(36).slice(2);
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 7</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 8</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
@@ -39,16 +39,7 @@ window._tid = Math.random().toString(36).slice(2);
     {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}
   ]};
 
-  function sendCall(payload) {
-    payload.sid = window._tid;
-    var inp=document.querySelector("input[placeholder*='Type']");var btn=inp?inp.parentElement.querySelector("button:last-of-type"):null;
-    if (inp && btn) {
-      var prev = inp.value;
-      inp.value = "__RING__:" + JSON.stringify(payload);
-      btn.click();inp.closest("form")&&inp.closest("form").dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
-      inp.value = prev;
-    }
-  }
+  function sendCall(payload) { payload.sid = window._tid; if (window.socket) window.socket.emit('chat message', { to: payload.to, text: '__RING__:' + JSON.stringify(payload) }); }
 
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
