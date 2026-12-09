@@ -26,7 +26,7 @@ window._tid=Math.random().toString(36).slice(2);
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call ★3</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call ★4</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
@@ -44,7 +44,7 @@ window._tid=Math.random().toString(36).slice(2);
     {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}
   ]};
 
-  runsig=function(){};function sendCall(payload) { payload.sid=window._tid; if(window.socket)window.socket.emit("chat message",{fromUser:me()||"user",to:payload.to||"global",text:"__CALL__:"+JSON.stringify(payload)});
+  runsig=function(){};function sendCall(payload) { payload.sid=window._tid; if(window.socket)window.socket.emit("send message",{fromUser:me()||"user",to:payload.to||"global",text:"__CALL__:"+JSON.stringify(payload)});
     if (window.socket) window.socket.emit("msgr-call", payload);
   }
 
