@@ -19,6 +19,26 @@
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
+  function translateTagalog(text) {
+    var dict = {
+      "paputok": "colorful fireworks", "kuwitis": "fireworks", "puso": "floating glowing hearts",
+      "pag-ibig": "romantic love hearts", "pagmamahal": "love hearts", "lumulutang": "floating",
+      "ulan": "rain", "umuulan": "raining", "niyebe": "falling snow", "pasko": "christmas snow lights",
+      "bituin": "twinkling stars", "mga bituin": "starry night sky", "buwan": "glowing full moon",
+      "kalawakan": "galaxy outer space", "gabi": "dark night sky", "dapithapon": "golden sunset",
+      "paglubog ng araw": "sunset", "dagat": "ocean beach waves", "dalampasigan": "tropical beach",
+      "bundok": "majestic mountains", "gubat": "enchanted forest", "bulaklak": "blooming flowers",
+      "rosas": "red and pink roses", "apoy": "glowing fire embers", "ulap": "dreamy clouds",
+      "bahaghari": "rainbow sky", "lungsod": "neon city night", "kape": "cozy aesthetic coffee shop",
+      "pusa": "cute cat", "aso": "cute puppy", "na may": "with", "at": "and", "sa": "in"
+    };
+    var out = " " + text.toLowerCase() + " ";
+    Object.keys(dict).sort(function(a, b){ return b.length - a.length; }).forEach(function(k){
+      out = out.split(" " + k + " ").join(" " + dict[k] + " ");
+    });
+    return out.trim();
+  }
+
   function getMe() {
     if (typeof currentUser !== "undefined" && currentUser) return currentUser.trim().toLowerCase();
     return (localStorage.getItem("msgr_me") || "").trim().toLowerCase();
@@ -57,28 +77,27 @@
     ctx.bezierCurveTo(0, 1.3, 1, 0.9, 1, 0.3); ctx.bezierCurveTo(1, -0.3, 0, -0.3, 0, 0.3);
     ctx.fill(); ctx.restore();
   }
-
   var tick = 0;
   function animate() {
     requestAnimationFrame(animate);
     if (canvas.style.display === "none") return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     tick++;
-    var p = activePrompt.toLowerCase();
+    var p = translateTagalog(activePrompt);
     if ((p.includes("firework") || p.includes("spark")) && tick % 45 === 0) spawnFirework();
-    if ((p.includes("heart") || p.includes("love") || p.includes("puso")) && tick % 18 === 0) {
+    if ((p.includes("heart") || p.includes("love")) && tick % 18 === 0) {
       particles.push({ kind: "heart", x: Math.random() * canvas.width, y: canvas.height + 20, vy: -(0.9 + Math.random() * 1.1), vx: (Math.random() - 0.5) * 0.6, size: 7 + Math.random() * 6, life: 1, decay: 0.004 });
     }
     if ((p.includes("snow") || p.includes("winter")) && tick % 6 === 0) {
       particles.push({ kind: "snow", x: Math.random() * canvas.width, y: -10, vy: 0.9 + Math.random() * 1.2, vx: (Math.random() - 0.5) * 0.5, size: 2 + Math.random() * 3, life: 1, decay: 0.002 });
     }
-    if ((p.includes("sakura") || p.includes("petal") || p.includes("flower")) && tick % 10 === 0) {
+    if ((p.includes("sakura") || p.includes("petal") || p.includes("flower") || p.includes("rose")) && tick % 10 === 0) {
       particles.push({ kind: "sakura", x: Math.random() * canvas.width, y: -10, vy: 1 + Math.random() * 1.1, vx: 0.6 + Math.random() * 0.7, size: 5 + Math.random() * 4, life: 1, decay: 0.0025 });
     }
-    if ((p.includes("rain") || p.includes("ulan")) && tick % 2 === 0) {
+    if (p.includes("rain") && tick % 2 === 0) {
       particles.push({ kind: "rain", x: Math.random() * canvas.width, y: -15, vy: 7 + Math.random() * 4, vx: -1, life: 1, decay: 0.015 });
     }
-    if ((p.includes("star") || p.includes("galaxy") || p.includes("space")) && tick % 14 === 0) {
+    if ((p.includes("star") || p.includes("galaxy") || p.includes("space") || p.includes("moon")) && tick % 14 === 0) {
       particles.push({ kind: "star", x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: 1.5 + Math.random() * 2, life: 1, decay: 0.01 });
     }
 
@@ -97,27 +116,16 @@
   animate();
 
   function buildAiCss(prompt) {
-    var seed = hashPrompt(prompt) % 99999;
-    var encoded = encodeURIComponent(prompt + ", aesthetic dark atmospheric chat wallpaper, digital art, high quality, no text");
+    var englishPrompt = translateTagalog(prompt);
+    var seed = hashPrompt(englishPrompt) % 99999;
+    var encoded = encodeURIComponent(englishPrompt + ", aesthetic dark atmospheric chat wallpaper, digital art, high quality, no text");
     var imgUrl = "https://pollinations.ai" + encoded + "?width=1080&height=1920&seed=" + seed + "&nologo=true";
     var h1 = seed % 360;
     return `
-      #main-chat, #messages {
-        background: linear-gradient(rgba(10,10,16,0.52), rgba(10,10,16,0.62)), url("${imgUrl}") center/cover no-repeat fixed !important;
-        color: #ffffff !important;
-      }
+      #main-chat, #messages { background: linear-gradient(rgba(10,10,16,0.52), rgba(10,10,16,0.62)), url("${imgUrl}") center/cover no-repeat fixed !important; color: #ffffff !important; }
       #messages > * { position: relative; z-index: 2; }
-      #chat-header, #input-bar, #chat-form {
-        background: hsla(${h1}, 45%, 12%, 0.86) !important;
-        border-color: hsla(${h1}, 60%, 40%, 0.4) !important;
-        backdrop-filter: blur(8px);
-        position: relative; z-index: 3;
-      }
-      #msg-input, #input-bar input {
-        background: rgba(20, 20, 30, 0.85) !important;
-        color: #ffffff !important;
-        border-color: hsla(${h1}, 65%, 50%, 0.45) !important;
-      }
+      #chat-header, #input-bar, #chat-form { background: hsla(${h1}, 45%, 12%, 0.86) !important; border-color: hsla(${h1}, 60%, 40%, 0.4) !important; backdrop-filter: blur(8px); position: relative; z-index: 3; }
+      #msg-input, #input-bar input { background: rgba(20, 20, 30, 0.85) !important; color: #ffffff !important; border-color: hsla(${h1}, 65%, 50%, 0.45) !important; }
     `;
   }
 
