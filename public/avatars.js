@@ -15,16 +15,43 @@
     return palettes[Math.abs(h) % palettes.length];
   }
 
-  function getMe() {
-    if (typeof currentUser !== "undefined" && currentUser) return currentUser.trim().toLowerCase();
-    return (localStorage.getItem("msgr_me") || "").trim().toLowerCase();
+  function detectMe() {
+    var saved = (localStorage.getItem("msgr_me") || "").trim().toLowerCase();
+    if (saved) return saved;
+    if (typeof currentUser !== "undefined" && currentUser) {
+      localStorage.setItem("msgr_me", currentUser.trim().toLowerCase());
+      return currentUser.trim().toLowerCase();
+    }
+    var myEl = document.getElementById("my-username") || document.getElementById("current-user");
+    if (myEl && myEl.textContent.trim()) {
+      var u = myEl.textContent.trim().toLowerCase();
+      localStorage.setItem("msgr_me", u);
+      return u;
+    }
+    var authInp = document.querySelector("#auth-screen input[type='text'], #login-username, input[placeholder*='Username' i]");
+    if (authInp && authInp.value.trim()) {
+      var v = authInp.value.trim().toLowerCase();
+      localStorage.setItem("msgr_me", v);
+      return v;
+    }
+    return "";
   }
 
+  document.addEventListener("input", function(e){
+    var t = e.target;
+    if (t && t.tagName === "INPUT" && t.type === "text" && t.closest("#auth-screen, #login-screen, form")) {
+      if (t.value.trim()) localStorage.setItem("msgr_me", t.value.trim().toLowerCase());
+    }
+  });
+
   window.msgrUploadAvatar = function(dataUrl) {
-    var me = getMe();
+    var me = detectMe();
     if (!me) {
-      var el = document.getElementById("my-username");
-      if (el) me = el.textContent.trim().toLowerCase();
+      var ask = prompt("Confirm your username to save profile picture:");
+      if (ask && ask.trim()) {
+        me = ask.trim().toLowerCase();
+        localStorage.setItem("msgr_me", me);
+      }
     }
     if (!me) return;
     avatarMap[me] = dataUrl;
@@ -42,7 +69,7 @@
     span.dataset.forUser = key;
     span.dataset.hasPic = pic ? "1" : "0";
     if (pic) {
-      span.style.cssText = "display:inline-block;width:" + size + "px;height:" + size + "px;border-radius:50%;background:url('" + pic + "') center/cover no-repeat;margin-right:9px;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.25);box-shadow:0 2px 6px rgba(0,0,0,0.35);";
+      span.style.cssText = "display:inline-block;width:" + size + "px;height:" + size + "px;border-radius:50%;background:url('" + pic + "') center/cover no-repeat;margin-right:9px;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 6px rgba(0,0,0,0.35);";
     } else {
       span.textContent = clean.slice(0, 2).toUpperCase();
       span.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:" + size + "px;height:" + size + "px;border-radius:50%;background:" + colorFor(key) + ";color:#fff;font-weight:bold;font-size:" + Math.floor(size * 0.42) + "px;margin-right:9px;flex-shrink:0;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,0.35);";
@@ -50,7 +77,17 @@
     return span;
   }
 
+  function extractCleanName(el) {
+    if (el.dataset.cleanName) return el.dataset.cleanName;
+    var clone = el.cloneNode(true);
+    clone.querySelectorAll(".msgr-avatar-badge").forEach(function(b){ b.remove(); });
+    var raw = clone.innerText.split("\n")[0].trim();
+    if (raw) el.dataset.cleanName = raw;
+    return raw;
+  }
+
   setInterval(function(){
+    detectMe();
     if (typeof socket !== "undefined" && socket && !socket._avBound) {
       socket._avBound = true;
       socket.on("avatars map", function(map){ if (map) avatarMap = Object.assign(avatarMap, map); });
@@ -60,7 +97,7 @@
 
     var items = document.querySelectorAll("#user-list li, .user-item");
     items.forEach(function(el){
-      var raw = el.innerText.split("\n")[0].trim();
+      var raw = extractCleanName(el);
       if (!raw) return;
       var key = raw.toLowerCase();
       var hasPic = avatarMap[key] ? "1" : "0";
@@ -74,7 +111,9 @@
 
     var title = document.getElementById("chat-title");
     if (title) {
-      var name = title.innerText.split("\n")[0].trim();
+      var cloneT = title.cloneNode(true);
+      cloneT.querySelectorAll(".msgr-avatar-badge").forEach(function(b){ b.remove(); });
+      var name = cloneT.innerText.split("\n")[0].trim();
       var key = name.toLowerCase();
       var hasPic = avatarMap[key] ? "1" : "0";
       var existing = title.querySelector(".msgr-avatar-badge");
