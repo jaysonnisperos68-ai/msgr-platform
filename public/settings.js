@@ -67,7 +67,7 @@
         var ctx = c.getContext("2d");
         var min = Math.min(img.width, img.height);
         ctx.drawImage(img, (img.width - min)/2, (img.height - min)/2, min, min, 0, 0, 800, 800);
-        var dataUrl = c.toDataURL("image/jpeg", 0.78);
+        var dataUrl = c.toDataURL("image/jpeg", 0.90);
         var prev = document.getElementById("set-av-preview");
         prev.src = dataUrl;
         prev.style.display = "block";

@@ -4,7 +4,7 @@
   var viewer = document.createElement("div");
   viewer.id = "msgr-avatar-viewer";
   viewer.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:2147483600;flex-direction:column;align-items:center;justify-content:center;padding:20px;";
-  viewer.innerHTML = '<div style="position:absolute;top:16px;right:18px;"><button id="msgr-av-close" style="background:#2a2a2a;border:1px solid #555;color:#fff;padding:8px 16px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:14px;">&#10005; Close</button></div><img id="msgr-av-full" src="" style="width:min(88vw, 76vh);height:min(88vw, 76vh);max-width:720px;max-height:720px;border-radius:20px;box-shadow:0 12px 36px rgba(0,0,0,0.85);object-fit:cover;" /><div id="msgr-av-cap" style="color:#fff;font-size:18px;font-weight:bold;margin-top:14px;font-family:sans-serif;"></div>';
+  viewer.innerHTML = '<div style="position:absolute;top:16px;right:18px;"><button id="msgr-av-close" style="background:#2a2a2a;border:1px solid #555;color:#fff;padding:8px 16px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:14px;">&#10005; Close</button></div><img id="msgr-av-full" src="" style="width:auto;height:auto;max-width:min(88vw, 76vh);max-height:min(88vw, 76vh);border-radius:20px;box-shadow:0 12px 36px rgba(0,0,0,0.85);object-fit:contain;image-rendering:auto;" /><div id="msgr-av-cap" style="color:#fff;font-size:18px;font-weight:bold;margin-top:14px;font-family:sans-serif;"></div>';
   document.body.appendChild(viewer);
   viewer.onclick = function(e){ if (e.target === viewer || e.target.id === "msgr-av-close") viewer.style.display = "none"; };
   window.msgrOpenAvatar = function(displayName, picUrl) {
