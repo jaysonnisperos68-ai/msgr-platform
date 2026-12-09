@@ -41,8 +41,7 @@
 
   var auditModal = document.createElement("div");
   auditModal.id = "msgr-audit-modal";
-  auditModal.style.padding = "0";
-  auditModal.innerHTML = '<div class="msgr-modal-card" style="max-width:100vw;width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:none;"><div style="padding:14px 16px;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;"><strong>&#128274; Creator Master Logs (Private)</strong><button id="msgr-audit-close" style="background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;">&#10005;</button></div><div id="msgr-audit-list" style="overflow-y:auto;padding:12px;font-size:13px;"></div></div>';
+  auditModal.innerHTML = '<div class="msgr-modal-card" style="max-width:100vw;width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:none;"><div style="padding:14px 16px;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;"><strong>&#128274; Creator Edit History (Private)</strong><button id="msgr-audit-close" style="background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;">&#10005;</button></div><div id="msgr-audit-list" style="overflow-y:auto;padding:12px;font-size:13px;"></div></div>';
   document.body.appendChild(auditModal);
   document.getElementById("msgr-audit-close").onclick = function(){ auditModal.style.display = "none"; };
   var activeTargetKey = "", activeEl = null, pickerOpenedAt = 0;
@@ -75,7 +74,9 @@
     var users = [];
     document.querySelectorAll("#user-list li, .user-item").forEach(function(li){
       var clean = (li.dataset.cleanName || li.innerText.split("\n")[0].replace(/\s*(online|offline)$/i, "")).trim();
-      if (clean && clean.toLowerCase() !== me && clean.toLowerCase().indexOf("global") === -1 && users.indexOf(clean) === -1) users.push(clean);
+      if (clean && clean.toLowerCase() !== me && clean.toLowerCase().indexOf("global") === -1 && users.indexOf(clean) === -1) {
+        users.push(clean);
+      }
     });
     if (!users.length) {
       listEl.innerHTML = '<div style="padding:16px;color:#aaa;text-align:center;">No other contacts found.</div>';
@@ -85,7 +86,9 @@
         row.className = "msgr-fwd-item";
         row.innerHTML = '<span>' + recipient + '</span><span style="background:#0084ff;color:#fff;padding:4px 12px;border-radius:14px;font-size:12px;font-weight:bold;">Send</span>';
         row.onclick = function() {
-          if (typeof socket !== "undefined" && socket) socket.emit("chat message", { fromUser: me, to: recipient, text: "Forwarded: " + textToSend });
+          if (typeof socket !== "undefined" && socket) {
+            socket.emit("chat message", { fromUser: me, to: recipient, text: "Forwarded: " + textToSend });
+          }
           fwdModal.style.display = "none";
         };
         listEl.appendChild(row);
@@ -112,7 +115,9 @@
       if (updated && updated.trim()) {
         var cleanNew = updated.trim();
         if (bodySpan) bodySpan.textContent = cleanNew;
-        if (typeof socket !== "undefined" && socket) socket.emit("msg action", { msgKey: rKey, type: "edit", user: getMe(), oldText: oldTxt, newText: cleanNew });
+        if (typeof socket !== "undefined" && socket) {
+          socket.emit("msg action", { msgKey: rKey, type: "edit", user: getMe(), oldText: oldTxt, newText: cleanNew });
+        }
       }
     } else if (act === "forward") {
       openForwardPicker(oldTxt);
@@ -132,3 +137,183 @@
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return "m_" + Math.abs(h);
   }
+
+  setInterval(function(){
+    var me = getMe();
+    if (me === "allan" || me === "jayson") {
+      var setBody = document.querySelector("#settings-screen .set-body");
+      if (setBody && !document.getElementById("creator-audit-btn")) {
+        var cBtn = document.createElement("button");
+        cBtn.id = "creator-audit-btn";
+        cBtn.className = "set-card";
+        cBtn.style.borderColor = "#a855f7";
+        cBtn.innerHTML = '<div><div style="font-weight:bold;color:#d8b4fe;">&#128274; Creator Master Logs (All Convos & Edits)</div><div style="font-size:12px;color:#aaa;margin-top:2px;">View all app conversations, edits, and deleted messages</div></div><strong style="color:#d8b4fe;">Open</strong>';
+        cBtn.onclick = function() {
+          var al = document.getElementById("msgr-audit-list");
+          al.innerHTML = '<div style="padding:18px 10px;text-align:center;">' +
+            '<div style="font-size:28px;margin-bottom:8px;">&#128274;</div>' +
+            '<div style="font-weight:bold;margin-bottom:4px;">Enter Creator Security PIN</div>' +
+            '<div style="font-size:12px;color:#aaa;margin-bottom:14px;">Protected master logs (Creator only)</div>' +
+            '<input id="creator-pin-inp" type="password" inputmode="numeric" placeholder="••••" style="width:160px;text-align:center;letter-spacing:6px;font-size:18px;padding:10px;border-radius:10px;border:1px solid #555;background:#121218;color:#fff;outline:none;" />' +
+            '<div id="creator-pin-err" style="color:#ff5c5c;font-size:12px;margin-top:8px;min-height:16px;"></div>' +
+            '<button id="creator-pin-submit" style="margin-top:10px;background:#a855f7;border:none;color:#fff;padding:9px 22px;border-radius:10px;font-weight:bold;cursor:pointer;">Unlock</button>' +
+          '</div>';
+          auditModal.style.display = "flex";
+          setTimeout(function(){
+            var inp = document.getElementById("creator-pin-inp");
+            var sub = document.getElementById("creator-pin-submit");
+            if (inp) {
+              inp.focus();
+              inp.onkeydown = function(ev){ if (ev.key === "Enter") sub.click(); };
+            }
+            if (sub) sub.onclick = function(){
+              var val = (inp.value || "").trim();
+              if (!val) return;
+              if (typeof socket !== "undefined" && socket) socket.emit("get edit logs", { user: me, pin: val });
+            };
+          }, 50);
+        };
+        setBody.appendChild(cBtn);
+      }
+    }
+
+    if (typeof socket !== "undefined" && socket && !socket._reactBound) {
+      socket._reactBound = true;
+      socket.on("reactions map", function(map){ if (map) reactMap = Object.assign(reactMap, map); });
+      socket.on("reaction updated", function(d){ if (d && d.msgKey) reactMap[d.msgKey] = d.emojis || {}; });
+      socket.on("edit logs denied", function(){
+        var err = document.getElementById("creator-pin-err");
+        if (err) err.textContent = "Incorrect PIN. Access denied.";
+      });
+      socket.on("edit logs list", function(payload){
+        var al = document.getElementById("msgr-audit-list");
+        if (!al) return;
+        var logs = Array.isArray(payload) ? payload : (payload.logs || []);
+        var msgs = (payload && payload.allMsgs) || [];
+        var html = '<div style="display:flex;gap:8px;margin-bottom:12px;">' +
+          '<button id="tab-all-convos" style="flex:1;padding:8px;border-radius:8px;border:none;background:#0084ff;color:#fff;font-weight:bold;cursor:pointer;">All Convos (' + msgs.length + ')</button>' +
+          '<button id="tab-edit-del" style="flex:1;padding:8px;border-radius:8px;border:none;background:#2a2a38;color:#fff;font-weight:bold;cursor:pointer;">Edits/Deletes (' + logs.length + ')</button>' +
+        '</div><div id="audit-tab-content"></div>';
+        al.innerHTML = html;
+
+        function renderConvos() {
+          var box = document.getElementById("audit-tab-content");
+          if (!msgs.length) { box.innerHTML = '<div style="color:#aaa;">No messages found.</div>'; return; }
+          box.innerHTML = msgs.map(function(m){
+            var target = m.to ? (' &rarr; <strong>' + m.to + '</strong>') : ' &rarr; <strong>Global</strong>';
+            var body = m.image ? ' ' + (m.text || '') : (m.text || '');
+            return '<div style="background:#23232f;padding:9px 11px;border-radius:10px;margin-bottom:7px;border-left:3px solid #0084ff;">' +
+              '<div style="font-size:11px;color:#93c5fd;"><strong>' + (m.fromUser || 'user') + '</strong>' + target + ' &bull; ' + new Date(m.createdAt).toLocaleString() + '</div>' +
+              '<div style="color:#fff;margin-top:3px;word-break:break-word;">' + body + '</div></div>';
+          }).join("");
+        }
+
+        function renderEdits() {
+          var box = document.getElementById("audit-tab-content");
+          if (!logs.length) { box.innerHTML = '<div style="color:#aaa;">No edits or deletes recorded yet.</div>'; return; }
+          box.innerHTML = logs.map(function(l){
+            return '<div style="background:#262632;padding:10px;border-radius:10px;margin-bottom:8px;border-left:3px solid #a855f7;">' +
+              '<div style="font-size:11px;color:#d8b4fe;font-weight:bold;">' + (l.user || 'user') + ' &bull; ' + new Date(l.createdAt).toLocaleString() + '</div>' +
+              '<div style="color:#fca5a5;margin-top:4px;">Original: ' + (l.oldText || '') + '</div>' +
+              '<div style="color:#86efac;margin-top:2px;">Updated: ' + (l.newText || '') + '</div></div>';
+          }).join("");
+        }
+
+        renderConvos();
+        document.getElementById("tab-all-convos").onclick = function(){
+          this.style.background = "#0084ff";
+          document.getElementById("tab-edit-del").style.background = "#2a2a38";
+          renderConvos();
+        };
+        document.getElementById("tab-edit-del").onclick = function(){
+          this.style.background = "#a855f7";
+          document.getElementById("tab-all-convos").style.background = "#2a2a38";
+          renderEdits();
+        };
+      });
+      socket.on("msg action sync", function(d){
+        if (!d || !d.msgKey) return;
+        var target = document.querySelector('[data-r-key="' + d.msgKey + '"]');
+        if (!target) return;
+        if (d.type === "delete") target.style.display = "none";
+        if (d.type === "edit" && d.newText) {
+          var bs = target.querySelector(".msgr-msg-text");
+          if (bs) bs.textContent = d.newText;
+        }
+      });
+      socket.emit("get reactions");
+    }
+
+    var box = document.getElementById("messages");
+    if (!box) return;
+    Array.from(box.children).forEach(function(el, idx){
+      if (!el.dataset.rKey) {
+        var rawFull = (el.innerText || "").trim();
+        if (!rawFull && !el.querySelector("img")) return;
+        var timeMatch = rawFull.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
+        var timeStr = timeMatch ? timeMatch[1] : "";
+        var cleanBody = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+        el.dataset.rKey = hashMsg(idx + "_" + cleanBody.slice(0, 60));
+
+        if (!el.querySelector("img") && cleanBody) {
+          el.innerHTML = '<span class="msgr-msg-text"></span>';
+          el.querySelector(".msgr-msg-text").textContent = cleanBody;
+        }
+
+        var side = document.createElement("span");
+        side.className = "msgr-side-meta";
+        side.innerHTML = (timeStr ? '<span>' + timeStr + '</span>' : '') + '<button type="button" class="msgr-dots-btn" title="More">&#8942;</button>';
+        side.querySelector(".msgr-dots-btn").onclick = function(e) {
+          e.stopPropagation();
+          activeEl = el;
+          var r = e.target.getBoundingClientRect();
+          dotsMenu.style.left = Math.min(window.innerWidth - 140, Math.max(10, r.left - 80)) + "px";
+          dotsMenu.style.top = Math.min(window.innerHeight - 130, r.bottom + 4) + "px";
+          dotsMenu.style.display = "block";
+        };
+        el.style.position = "relative";
+        el.style.overflow = "visible";
+        if (el.getBoundingClientRect().left > window.innerWidth * 0.45) {
+          side.style.left = "auto";
+          side.style.right = "calc(100% + 8px)";
+          side.style.flexDirection = "row-reverse";
+        }
+        el.appendChild(side);
+
+        el.ondblclick = function() { sendToggle(el.dataset.rKey, "❤️"); };
+        var pressTimer = null;
+        var startPress = function(ev) {
+          var pt = ev.touches ? ev.touches[0] : ev;
+          var cx = pt.clientX, cy = pt.clientY;
+          pressTimer = setTimeout(function(){ openPickerAt(el, cx, cy); }, 450);
+        };
+        var cancelPress = function() { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
+        el.addEventListener("touchstart", startPress, { passive: true });
+        el.addEventListener("touchend", cancelPress);
+        el.addEventListener("touchmove", cancelPress);
+        el.addEventListener("mousedown", startPress);
+        el.addEventListener("mouseup", cancelPress);
+        el.addEventListener("mouseleave", cancelPress);
+      }
+
+      var rKey = el.dataset.rKey;
+      var emObj = reactMap[rKey] || {};
+      var sig = JSON.stringify(emObj);
+      var bar = el.querySelector(".msgr-react-bar");
+      if (bar && bar.dataset.sig === sig) return;
+      if (!bar) { bar = document.createElement("div"); bar.className = "msgr-react-bar"; el.appendChild(bar); }
+      bar.dataset.sig = sig;
+      bar.innerHTML = "";
+      Object.keys(emObj).forEach(function(em){
+        var count = Array.isArray(emObj[em]) ? emObj[em].length : 0;
+        if (!count) return;
+        var pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "msgr-react-pill";
+        pill.textContent = em + " " + count;
+        pill.onclick = function(e){ e.stopPropagation(); sendToggle(rKey, em); };
+        bar.appendChild(pill);
+      });
+});
+}, 350);
+})();
