@@ -69,6 +69,7 @@ const msgSchema = new mongoose.Schema({
 msgSchema.index({ to: 1, createdAt: -1 });
 msgSchema.index({ fromUser: 1, createdAt: -1 });
 const Message = mongoose.model('Message', msgSchema);
+const ChatTheme = mongoose.model('ChatTheme', new mongoose.Schema({ pairKey: { type: String, unique: true }, theme: String }));
 
 const onlineUsers = {}; // socket.id -> username
 
@@ -176,6 +177,20 @@ io.on('connection', (socket) => {
       io.emit("call-ended", { from: d.from, to: d.to });
     });
 
+    socket.on('get chat theme', async (d) => {
+        try {
+            if (!d || !d.pairKey) return;
+            const doc = await ChatTheme.findOne({ pairKey: d.pairKey }).lean();
+            socket.emit('chat theme updated', { pairKey: d.pairKey, theme: doc ? doc.theme : 'Dark' });
+        } catch (e) {}
+    });
+    socket.on('set chat theme', async (d) => {
+        try {
+            if (!d || !d.pairKey || !d.theme) return;
+            await ChatTheme.findOneAndUpdate({ pairKey: d.pairKey }, { theme: d.theme }, { upsert: true });
+            io.emit('chat theme updated', { pairKey: d.pairKey, theme: d.theme });
+        } catch (e) {}
+    });
     socket.on('disconnect', async () => {
         delete onlineUsers[socket.id];
         broadcastUserDirectory();

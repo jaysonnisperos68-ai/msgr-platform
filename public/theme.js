@@ -1,20 +1,25 @@
 (function(){
   var themes = ["Dark", "Ocean Blue", "Midnight Purple"];
-  var lastChatKey = "";
+  var themeCache = {};
+  var lastPairKey = "";
 
   var styleTag = document.createElement("style");
   styleTag.id = "msgr-custom-theme";
   document.head.appendChild(styleTag);
 
-  function getActiveChatKey() {
-    var el = document.getElementById("chat-title");
-    if (!el) return "msgr_theme_global";
-    var raw = el.innerText.split("\n")[0].trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
-    return "msgr_theme_" + (raw || "global");
+  function getMe() {
+    if (typeof currentUser !== "undefined" && currentUser) return currentUser.trim().toLowerCase();
+    return (localStorage.getItem("msgr_me") || "").trim().toLowerCase();
   }
 
-  function getChatTheme() {
-    return localStorage.getItem(getActiveChatKey()) || "Dark";
+  function getPairKey() {
+    var el = document.getElementById("chat-title");
+    if (!el) return "global";
+    var peer = el.innerText.split("\n")[0].trim().toLowerCase();
+    if (!peer || peer.indexOf("global") !== -1) return "global";
+    var me = getMe();
+    if (!me) return "chat_" + peer.replace(/[^a-z0-9]/g, "_");
+    return [me, peer].sort().join("__");
   }
 
   function applyTheme(name) {
@@ -36,11 +41,27 @@
   }
 
   setInterval(function(){
-    var key = getActiveChatKey();
-    var currentTheme = getChatTheme();
-    if (key !== lastChatKey) {
-      lastChatKey = key;
-      applyTheme(currentTheme);
+    if (typeof socket !== "undefined" && socket && !socket._themeBound) {
+      socket._themeBound = true;
+      socket.on("chat theme updated", function(d){
+        if (!d || !d.pairKey) return;
+        themeCache[d.pairKey] = d.theme || "Dark";
+        if (d.pairKey === getPairKey()) {
+          applyTheme(themeCache[d.pairKey]);
+          var b = document.getElementById("theme-btn");
+          if (b) b.textContent = "Theme: " + themeCache[d.pairKey];
+        }
+      });
+    }
+
+    var pk = getPairKey();
+    var curTheme = themeCache[pk] || "Dark";
+    if (pk !== lastPairKey) {
+      lastPairKey = pk;
+      applyTheme(curTheme);
+      if (typeof socket !== "undefined" && socket) {
+        socket.emit("get chat theme", { pairKey: pk });
+      }
     }
 
     var h = document.getElementById("chat-header");
@@ -49,15 +70,18 @@
     if (!btn) {
       btn = document.createElement("button");
       btn.id = "theme-btn";
-      btn.title = "Change private theme for this chat";
+      btn.title = "Change shared theme for both of you";
       btn.style.cssText = "background:#2a2a2a;border:1px solid #444;color:#fff;padding:6px 10px;border-radius:16px;cursor:pointer;font-size:12px;margin-left:6px;";
       btn.onclick = function() {
-        var activeKey = getActiveChatKey();
-        var cur = localStorage.getItem(activeKey) || "Dark";
+        var activePk = getPairKey();
+        var cur = themeCache[activePk] || "Dark";
         var next = themes[(themes.indexOf(cur) + 1) % themes.length];
-        localStorage.setItem(activeKey, next);
+        themeCache[activePk] = next;
         btn.textContent = "Theme: " + next;
         applyTheme(next);
+        if (typeof socket !== "undefined" && socket) {
+          socket.emit("set chat theme", { pairKey: activePk, theme: next });
+        }
       };
       var toneBtn = document.getElementById("tone-btn");
       var callBox = document.getElementById("call-controls");
@@ -65,6 +89,6 @@
       else if (callBox) h.insertBefore(btn, callBox);
       else h.appendChild(btn);
     }
-    btn.textContent = "Theme: " + currentTheme;
+    btn.textContent = "Theme: " + curTheme;
   }, 300);
 })();
