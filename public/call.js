@@ -41,7 +41,7 @@
   document.body.appendChild(o);
 
   var cs = null, pc = null, ls = null, ap = null, pt = "audio", rt = null, ct = null, sc = 0, iceQ = [];
-  var cfg = { iceServers: [{ urls: "stun:https://google.com" }, { urls: "stun:https://google.com" }] };
+  var cfg = { iceServers: [{ urls: "stun:https://google.com" }, { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" }, { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }, { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }, { urls: "stun:https://google.com" }] };
 
   function getS() { if (!cs && typeof io !== "undefined") cs = io(); return cs; }
   function sendCall(payload) { var s = getS(); if (s) s.emit("msgr-call", payload); }
