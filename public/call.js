@@ -3,16 +3,6 @@
     navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
   }
   function me() {
-    var b = document.querySelectorAll('button');
-    b.forEach(function(btn){
-      if(!btn._hk && (btn.textContent.includes('Log In')||btn.textContent.includes('Register'))){
-        btn._hk=true;
-        btn.addEventListener('click', function(){
-          var inp=document.querySelector('input');
-          if(inp&&inp.value.trim()) localStorage.setItem('msgr_me', inp.value.trim());
-        });
-      }
-    });
     var s = localStorage.getItem("msgr_me");
     if (s) return s;
     var el = document.getElementById("my-username");
@@ -40,19 +30,25 @@
   o.innerHTML = '<h2 id="cp-name" style="margin-bottom:4px;font-size:26px;">Calling...</h2><p id="cs-txt" style="color:#31a24c;margin-bottom:14px;font-size:15px;font-weight:bold;">Ringing...</p><audio id="r-aud" autoplay playsinline></audio><div id="vid-box" style="position:relative;width:100%;max-width:480px;aspect-ratio:4/3;background:#1e1e1e;border-radius:16px;overflow:hidden;margin-bottom:18px;"><video id="r-vid" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video><video id="l-vid" autoplay playsinline muted style="position:absolute;bottom:12px;right:12px;width:105px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #0084ff;background:#000;"></video></div><div id="inc-act" style="display:none;gap:16px;margin-bottom:12px;"><button id="b-acc" style="background:#31a24c;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Accept</button><button id="b-dec" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Decline</button></div><div id="act-act" style="display:flex;gap:14px;"><button id="b-mic" style="background:#2a2a2a;border:none;color:#fff;padding:14px 22px;border-radius:26px;cursor:pointer;font-weight:bold;font-size:15px;">Mute</button><button id="b-end" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:15px;">End Call</button></div>';
   document.body.appendChild(o);
 
-  var cs = null, pc = null, ls = null, ap = null, pt = "audio", rt = null, ct = null, sc = 0, iceQ = [];
-  var cfg = { iceServers: [{ urls: "stun:https://google.com" }, { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" }, { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }, { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }, { urls: "stun:https://google.com" }] };
+  var cs = null, pc = null, ls = null, ap = null, pt = "audio", rt = null, ct = null, sc = 0, iceQ = [], chunksBuf = {};
+  var cfg = { iceServers: [
+    { urls: "stun:https://google.com" },
+    { urls: "stun:https://google.com" },
+    { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+  ]};
 
   function getS() { if (!cs && typeof io !== "undefined") cs = io(); return cs; }
   function sendCall(payload) {
     var s = getS();
     if (!s) return;
     var raw = JSON.stringify(payload);
-    if (raw.length <= 800) { s.emit("msgr-call", payload); return; }
+    if (raw.length <= 700) { s.emit("msgr-call", payload); return; }
     var mid = Math.random().toString(36).slice(2);
-    var total = Math.ceil(raw.length / 800);
+    var total = Math.ceil(raw.length / 700);
     for (var i = 0; i < total; i++) {
-      s.emit("msgr-call", { type: "chunk", mid: mid, idx: i, total: total, part: raw.slice(i * 800, (i + 1) * 800) });
+      s.emit("msgr-call", { type: "chunk", mid: mid, idx: i, total: total, part: raw.slice(i * 700, (i + 1) * 700) });
     }
   }
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
@@ -101,7 +97,6 @@
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
   document.getElementById("b-vc").onclick=function(){goCall("video");};
 
-  var chunksBuf = {};
   setInterval(function(){
     var s = getS();
     if (!s || s._bound) return;
@@ -129,6 +124,7 @@
         o.style.display="flex";
         sRing();
       } else if (d.type === "ready") {
+        document.getElementById("cs-txt").textContent="Handshaking...";
         pc=mkP(pt==="video");
         var of=await pc.createOffer();
         await pc.setLocalDescription(of);
