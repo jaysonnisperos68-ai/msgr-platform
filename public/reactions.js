@@ -254,35 +254,24 @@
 
         var rawFull = (el.innerText || "").trim();
         if (!rawFull && !el.querySelector("img")) return;
-        var lines = rawFull.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
         var timeMatch = rawFull.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
         var timeStr = timeMatch ? timeMatch[1] : "";
+        var stripped = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+
         var senderName = "";
-        var cleanBody = "";
+        var cleanBody = stripped;
 
         if (isGlobal) {
-          var firstChildTxt = (el.firstElementChild && el.firstElementChild.innerText) ? el.firstElementChild.innerText.replace(/[:•]/g, "").trim() : "";
-          var stripped = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
-          if (lines.length >= 2 && lines[0].length <= 24) {
-            senderName = lines[0].replace(/[:•]/g, "").trim();
-            cleanBody = lines.slice(1).join(" ").replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
-          } else if (firstChildTxt && firstChildTxt.length <= 20 && stripped.indexOf(firstChildTxt) === 0 && stripped.length > firstChildTxt.length) {
-            senderName = firstChildTxt;
-            cleanBody = stripped.slice(firstChildTxt.length).replace(/^[:\s]+/, "").trim();
-          } else {
-            var sp = stripped.indexOf(" ");
-            if (sp > 0 && sp <= 20) {
-              senderName = stripped.slice(0, sp).replace(/[:•]/g, "").trim();
-              cleanBody = stripped.slice(sp + 1).trim();
-            } else {
-              cleanBody = stripped;
-            }
+          var firstSp = stripped.search(/\s/);
+          if (firstSp > 0) {
+            senderName = stripped.slice(0, firstSp).replace(/[:•]/g, "").trim();
+            cleanBody = stripped.slice(firstSp).trim();
           }
         } else {
           senderName = headerPeer;
-          cleanBody = lines.filter(function(ln){
-            return !/^(\d{1,2}:\d{2}\s*(?:AM|PM)?)$/i.test(ln) && !/^•\s*Unsend$/i.test(ln) && ln.toLowerCase() !== headerPeer.toLowerCase();
-          }).join(" ").replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+          if (cleanBody.toLowerCase().indexOf(headerPeer.toLowerCase() + " ") === 0) {
+            cleanBody = cleanBody.slice(headerPeer.length).trim();
+          }
         }
 
         el.dataset.rKey = hashMsg(idx + "_" + cleanBody.slice(0, 60));
