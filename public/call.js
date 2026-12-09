@@ -44,7 +44,17 @@
   var cfg = { iceServers: [{ urls: "stun:https://google.com" }, { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" }, { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }, { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }, { urls: "stun:https://google.com" }] };
 
   function getS() { if (!cs && typeof io !== "undefined") cs = io(); return cs; }
-  function sendCall(payload) { var s = getS(); if (s) s.emit("msgr-call", payload); }
+  function sendCall(payload) {
+    var s = getS();
+    if (!s) return;
+    var raw = JSON.stringify(payload);
+    if (raw.length <= 800) { s.emit("msgr-call", payload); return; }
+    var mid = Math.random().toString(36).slice(2);
+    var total = Math.ceil(raw.length / 800);
+    for (var i = 0; i < total; i++) {
+      s.emit("msgr-call", { type: "chunk", mid: mid, idx: i, total: total, part: raw.slice(i * 800, (i + 1) * 800) });
+    }
+  }
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
   function eRing(){if(rt){clearInterval(rt);rt=null;}}
@@ -91,12 +101,24 @@
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
   document.getElementById("b-vc").onclick=function(){goCall("video");};
 
+  var chunksBuf = {};
   setInterval(function(){
     var s = getS();
     if (!s || s._bound) return;
     s._bound = true;
     s.on("msgr-call", async function(d) {
       if (!d) return;
+      if (d.type === "chunk") {
+        if (!chunksBuf[d.mid]) chunksBuf[d.mid] = [];
+        chunksBuf[d.mid][d.idx] = d.part;
+        var count = 0;
+        for (var k = 0; k < d.total; k++) if (chunksBuf[d.mid][k] !== undefined) count++;
+        if (count === d.total) {
+          var full = JSON.parse(chunksBuf[d.mid].join(""));
+          delete chunksBuf[d.mid];
+          d = full;
+        } else { return; }
+      }
       if (d.type === "ring") {
         ap=d.from||peerName()||"Incoming Call"; pt=d.callType||"audio";
         document.getElementById("cp-name").textContent=ap;
