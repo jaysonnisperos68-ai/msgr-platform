@@ -20,6 +20,18 @@
     .msgr-fwd-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid #2b2b36; cursor: pointer; }
     .msgr-fwd-item:hover { background: #292936; }
     #messages > * { user-select: none; -webkit-user-select: none; }
+
+    #messages { overflow-x: hidden !important; box-sizing: border-box !important; }
+    #messages > * { max-width: min(65%, 560px) !important; word-break: break-word !important; overflow-wrap: anywhere !important; box-sizing: border-box !important; }
+    @media (max-width: 600px) {
+      #messages { padding-left: 10px !important; padding-right: 10px !important; }
+      #messages > * { max-width: calc(100vw - 118px) !important; font-size: 14px !important; }
+      .msgr-side-meta { font-size: 10px !important; gap: 2px !important; }
+    }
+    @media (min-width: 601px) and (max-width: 1024px) {
+      #messages > * { max-width: min(70%, 480px) !important; }
+    }
+
   `;
   document.head.appendChild(style);
 
