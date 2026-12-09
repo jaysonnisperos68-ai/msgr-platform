@@ -4,13 +4,6 @@
 
   var style = document.createElement("style");
   style.textContent = `
-    .msgr-react-trigger {
-      display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-      color: #ccc; border-radius: 12px; padding: 1px 6px; font-size: 11px;
-      cursor: pointer; margin-left: 6px; vertical-align: middle;
-    }
-    .msgr-react-trigger:hover { background: rgba(255,255,255,0.2); color: #fff; }
     .msgr-react-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
     .msgr-react-pill {
       background: rgba(30,30,40,0.88); border: 1px solid rgba(255,255,255,0.2);
@@ -18,11 +11,12 @@
     }
     #msgr-react-picker {
       display: none; position: fixed; background: #1e1e26; border: 1px solid #444;
-      border-radius: 24px; padding: 6px 10px; gap: 8px; z-index: 2147483500;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.65); font-size: 20px;
+      border-radius: 24px; padding: 8px 12px; gap: 10px; z-index: 2147483500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.75); font-size: 22px; user-select: none;
     }
     #msgr-react-picker span { cursor: pointer; transition: transform 0.12s; }
     #msgr-react-picker span:hover { transform: scale(1.3); }
+    #messages > * { user-select: none; -webkit-user-select: none; }
   `;
   document.head.appendChild(style);
 
@@ -46,6 +40,16 @@
     }
   }
 
+  function openPickerAt(el, clientX, clientY) {
+    activeTargetKey = el.dataset.rKey;
+    var rect = el.getBoundingClientRect();
+    var x = clientX || rect.left;
+    var y = clientY || rect.top;
+    picker.style.left = Math.min(window.innerWidth - 250, Math.max(12, x - 90)) + "px";
+    picker.style.top = Math.max(12, y - 56) + "px";
+    picker.style.display = "flex";
+  }
+
   picker.onclick = function(e) {
     var em = e.target && e.target.dataset && e.target.dataset.em;
     if (em && activeTargetKey) {
@@ -55,7 +59,7 @@
   };
 
   document.addEventListener("click", function(e){
-    if (picker.style.display === "flex" && !picker.contains(e.target) && !e.target.classList.contains("msgr-react-trigger")) {
+    if (picker.style.display === "flex" && !picker.contains(e.target)) {
       picker.style.display = "none";
     }
   });
@@ -82,24 +86,25 @@
         if (!cleanTxt && !el.querySelector("img")) return;
         el.dataset.rKey = hashMsg(idx + "_" + cleanTxt);
         el.ondblclick = function() { sendToggle(el.dataset.rKey, "❤️"); };
-      }
-      var rKey = el.dataset.rKey;
-      if (!el.querySelector(".msgr-react-trigger")) {
-        var trig = document.createElement("button");
-        trig.className = "msgr-react-trigger";
-        trig.type = "button";
-        trig.textContent = "😊+";
-        trig.onclick = function(e) {
-          e.stopPropagation();
-          activeTargetKey = rKey;
-          var rect = trig.getBoundingClientRect();
-          picker.style.left = Math.min(window.innerWidth - 230, Math.max(10, rect.left - 60)) + "px";
-          picker.style.top = Math.max(10, rect.top - 48) + "px";
-          picker.style.display = "flex";
+
+        var pressTimer = null;
+        var startPress = function(ev) {
+          var pt = ev.touches ? ev.touches[0] : ev;
+          var cx = pt.clientX, cy = pt.clientY;
+          pressTimer = setTimeout(function(){ openPickerAt(el, cx, cy); }, 450);
         };
-        el.appendChild(trig);
+        var cancelPress = function() { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
+
+        el.addEventListener("touchstart", startPress, { passive: true });
+        el.addEventListener("touchend", cancelPress);
+        el.addEventListener("touchmove", cancelPress);
+        el.addEventListener("mousedown", startPress);
+        el.addEventListener("mouseup", cancelPress);
+        el.addEventListener("mouseleave", cancelPress);
+        el.oncontextmenu = function(e) { e.preventDefault(); openPickerAt(el, e.clientX, e.clientY); };
       }
 
+      var rKey = el.dataset.rKey;
       var emObj = reactMap[rKey] || {};
       var sig = JSON.stringify(emObj);
       var bar = el.querySelector(".msgr-react-bar");
