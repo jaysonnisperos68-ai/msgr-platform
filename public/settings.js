@@ -16,7 +16,7 @@
       padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold;
     }
     .set-body {
-      padding: 20px 18px; max-width: 520px; width: 100%; margin: 0 auto; box-sizing: border-box;
+      padding: 20px 18px; max-width: 520px; width: 100%; margin: 0; box-sizing: border-box;
     }
     .set-card {
       width: 100%; background: #1e1e1e; border: 1px solid #333; color: #fff;
