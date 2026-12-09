@@ -1,14 +1,8 @@
-var _cs=null;function getS(){if(!_cs&&typeof io!=="undefined")_cs=window.socket||io();return _cs;}
 (function(){
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
   }
-  var st = document.createElement("style");
-  st.textContent = "@media(max-width:700px){html,body{height:100%!important;overflow:hidden!important}#app,#chat-area,#sidebar{height:100%!important;max-height:100%!important}}";
-  document.head.appendChild(st);
-
   function me() {
-    if (window._me) return window._me;
     var s = localStorage.getItem("msgr_me");
     if (s) return s;
     var el = document.getElementById("my-username");
@@ -26,7 +20,7 @@ var _cs=null;function getS(){if(!_cs&&typeof io!=="undefined")_cs=window.socket|
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 14</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
@@ -36,15 +30,23 @@ var _cs=null;function getS(){if(!_cs&&typeof io!=="undefined")_cs=window.socket|
   o.innerHTML = '<h2 id="cp-name" style="margin-bottom:4px;font-size:26px;">Calling...</h2><p id="cs-txt" style="color:#31a24c;margin-bottom:14px;font-size:15px;font-weight:bold;">Ringing...</p><audio id="r-aud" autoplay playsinline></audio><div id="vid-box" style="position:relative;width:100%;max-width:480px;aspect-ratio:4/3;background:#1e1e1e;border-radius:16px;overflow:hidden;margin-bottom:18px;"><video id="r-vid" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video><video id="l-vid" autoplay playsinline muted style="position:absolute;bottom:12px;right:12px;width:105px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #0084ff;background:#000;"></video></div><div id="inc-act" style="display:none;gap:16px;margin-bottom:12px;"><button id="b-acc" style="background:#31a24c;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Accept</button><button id="b-dec" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Decline</button></div><div id="act-act" style="display:flex;gap:14px;"><button id="b-mic" style="background:#2a2a2a;border:none;color:#fff;padding:14px 22px;border-radius:26px;cursor:pointer;font-weight:bold;font-size:15px;">Mute</button><button id="b-end" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:15px;">End Call</button></div>';
   document.body.appendChild(o);
 
+  var cs = null;
+  function getS() {
+    if (!cs && typeof io !== "undefined") cs = io();
+    return cs;
+  }
+
   var pc=null, ls=null, ap=null, po=null, pt="audio", rt=null, ct=null, sc=0;
   var cfg={iceServers:[
-    {urls:"stun:https://google.com"},
     {urls:"stun:https://google.com"},
     {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
     {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}
   ]};
 
-  function sendCall(payload) { if(getS())getS().emit("msgr-call", payload); }
+  function sendCall(payload) {
+    var s = getS();
+    if (s) s.emit("msgr-call", payload);
+  }
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
   function eRing(){if(rt){clearInterval(rt);rt=null;}}
@@ -93,8 +95,9 @@ var _cs=null;function getS(){if(!_cs&&typeof io!=="undefined")_cs=window.socket|
   document.getElementById("b-vc").onclick=function(){goCall("video");};
 
   setInterval(function(){
-    var s=getS();if(!s||s._msgrBound)return;
-    s._msgrBound = true;
+    var s = getS();
+    if (!s || s._bound) return;
+    s._bound = true;
     s.on("msgr-call", function(d) {
       if (!d) return;
       if (d.type === "ring") {
