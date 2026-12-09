@@ -256,7 +256,7 @@
         var metaTxt = metaEl ? metaEl.innerText.trim() : "";
         if (metaEl) metaEl.remove();
 
-        var rawFull = (el.innerText || "").replace(/[\uFFFD\u2022\u00B7]/g, " ").replace(/^[^a-zA-Z0-9]+/, "").trim();
+        var rawFull = (el.innerText || "").replace(/[^\x20-\x7E\r\n]/g, " ").trim();
         if (!rawFull && !el.querySelector("img")) return;
 
         var timeMatch = (metaTxt || rawFull).match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
