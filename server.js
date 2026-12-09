@@ -58,7 +58,7 @@ const User = mongoose.model('User', new mongoose.Schema({
     password: String
 }));
 
-const Message = mongoose.model('Message', new mongoose.Schema({
+const msgSchema = new mongoose.Schema({
     fromUser: String,
     to: String,
     text: String,
