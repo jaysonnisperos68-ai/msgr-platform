@@ -58,6 +58,23 @@
     }
   });
 
+  window.msgrRenderOneLetterAvatar = function(name, size) {
+    var clean = (name || "?").trim();
+    var key = clean.toLowerCase();
+    var pic = avatarMap[key];
+    var s = size || 28;
+    var span = document.createElement("span");
+    span.className = "msgr-chat-av";
+    span.title = clean;
+    if (pic) {
+      span.style.cssText = "display:inline-block;width:" + s + "px;height:" + s + "px;border-radius:50%;background:url('" + pic + "') center/cover no-repeat;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.25);cursor:pointer;";
+      span.onclick = function(e){ e.stopPropagation(); if (window.msgrOpenAvatar) window.msgrOpenAvatar(clean, pic); };
+    } else {
+      span.textContent = clean.charAt(0).toUpperCase();
+      span.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:" + s + "px;height:" + s + "px;border-radius:50%;background:" + colorFor(key) + ";color:#fff;font-weight:bold;font-size:" + Math.floor(s * 0.46) + "px;flex-shrink:0;text-transform:uppercase;";
+    }
+    return span;
+  };
   window.msgrUploadAvatar = function(dataUrl) {
     var me = detectMe();
     if (!me) {

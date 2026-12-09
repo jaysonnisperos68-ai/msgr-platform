@@ -250,9 +250,25 @@
       if (!el.dataset.rKey) {
         var rawFull = (el.innerText || "").trim();
         if (!rawFull && !el.querySelector("img")) return;
+        var lines = rawFull.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
         var timeMatch = rawFull.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
         var timeStr = timeMatch ? timeMatch[1] : "";
-        var cleanBody = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+        var senderName = "";
+        var cleanBody = rawFull;
+        if (lines.length >= 2) {
+          senderName = lines[0].replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").replace(/•/g, "").trim();
+          cleanBody = lines.slice(1).join(" ").replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+        } else {
+          cleanBody = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+          var sp = cleanBody.indexOf(" ");
+          if (sp > 0 && sp <= 16) {
+            var maybeUser = cleanBody.slice(0, sp).replace(/:$/, "");
+            if (/^[a-zA-Z0-9_]+$/.test(maybeUser) && maybeUser.toLowerCase() !== "forwarded") {
+              senderName = maybeUser;
+              cleanBody = cleanBody.slice(sp + 1).trim();
+            }
+          }
+        }
         el.dataset.rKey = hashMsg(idx + "_" + cleanBody.slice(0, 60));
 
         if (!el.querySelector("img") && cleanBody) {
@@ -273,12 +289,12 @@
         };
         el.style.position = "relative";
         el.style.overflow = "visible";
-        if (el.getBoundingClientRect().left > window.innerWidth * 0.45) {
+        var cs = window.getComputedStyle(el); var isSelf = (cs.alignSelf === "flex-end" || cs.marginLeft === "auto" || (el.className && /me|self|sent|right/i.test(el.className)) || el.getBoundingClientRect().right > window.innerWidth - 70); if (isSelf) {
           side.style.left = "auto";
           side.style.right = "calc(100% + 8px)";
           side.style.flexDirection = "row-reverse";
         }
-        el.appendChild(side);
+        el.appendChild(side); if (!isSelf && senderName && typeof window.msgrRenderOneLetterAvatar === "function") { var avEl = window.msgrRenderOneLetterAvatar(senderName, 28); avEl.style.position = "absolute"; avEl.style.right = "calc(100% + 8px)"; avEl.style.top = "50%"; avEl.style.transform = "translateY(-50%)"; el.style.marginLeft = "36px"; el.appendChild(avEl); }
 
         el.ondblclick = function() { sendToggle(el.dataset.rKey, "❤️"); };
         var pressTimer = null;
