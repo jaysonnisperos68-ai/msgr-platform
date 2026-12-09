@@ -259,31 +259,33 @@
     
     var hdr = document.getElementById("chat-header");
     var tEl = document.getElementById("chat-title");
-    if (hdr && tEl) {
+    var box = document.getElementById("messages");
+    if (hdr && tEl && box) {
       var isGlobHeader = tEl.innerText.toLowerCase().indexOf("global") !== -1;
+      var barEl = document.getElementById("msgr-global-banner");
       if (isGlobHeader) {
-        hdr.style.position = "relative";
-        tEl.style.position = "absolute";
-        tEl.style.top = "66px";
-        tEl.style.zIndex = "20";
-        tEl.style.left = "50%";
-        tEl.style.transform = "translateX(-50%)";
-        tEl.style.justifyContent = "center";
-        tEl.style.textAlign = "center";
-        tEl.style.pointerEvents = "none";
+        if (!barEl) {
+          barEl = document.createElement("div");
+          barEl.id = "msgr-global-banner";
+          barEl.style.cssText = "width:100%;padding:8px 14px;background:rgba(24,24,32,0.92);border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:bold;font-size:15px;color:#fff;box-sizing:border-box;flex-shrink:0;";
+          barEl.innerHTML = "<span>&#127760; Global Room</span>";
+          box.parentNode.insertBefore(barEl, box);
+        }
+        barEl.style.display = "flex";
+        tEl.style.display = "none";
       } else {
-        tEl.style.top = "";
-        tEl.style.zIndex = "";
+        if (barEl) barEl.style.display = "none";
+        tEl.style.display = "flex";
         tEl.style.position = "";
+        tEl.style.top = "";
         tEl.style.left = "";
         tEl.style.transform = "";
         tEl.style.justifyContent = "";
         tEl.style.textAlign = "";
         tEl.style.pointerEvents = "";
+        tEl.style.zIndex = "";
       }
     }
-
-    var box = document.getElementById("messages");
     if (!box) return;
     Array.from(box.children).forEach(function(el, idx){
       if (!el.dataset.rKey) {
