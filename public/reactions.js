@@ -261,15 +261,21 @@
         var cleanBody = "";
 
         if (isGlobal) {
-          if (lines.length >= 2) {
-            senderName = lines[0].replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").replace(/•/g, "").trim();
+          var firstChildTxt = (el.firstElementChild && el.firstElementChild.innerText) ? el.firstElementChild.innerText.replace(/[:•]/g, "").trim() : "";
+          var stripped = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+          if (lines.length >= 2 && lines[0].length <= 24) {
+            senderName = lines[0].replace(/[:•]/g, "").trim();
             cleanBody = lines.slice(1).join(" ").replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+          } else if (firstChildTxt && firstChildTxt.length <= 20 && stripped.indexOf(firstChildTxt) === 0 && stripped.length > firstChildTxt.length) {
+            senderName = firstChildTxt;
+            cleanBody = stripped.slice(firstChildTxt.length).replace(/^[:\s]+/, "").trim();
           } else {
-            cleanBody = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
-            var sp = cleanBody.indexOf(" ");
-            if (sp > 0 && sp <= 16) {
-              senderName = cleanBody.slice(0, sp).replace(/:$/, "");
-              cleanBody = cleanBody.slice(sp + 1).trim();
+            var sp = stripped.indexOf(" ");
+            if (sp > 0 && sp <= 20) {
+              senderName = stripped.slice(0, sp).replace(/[:•]/g, "").trim();
+              cleanBody = stripped.slice(sp + 1).trim();
+            } else {
+              cleanBody = stripped;
             }
           }
         } else {
