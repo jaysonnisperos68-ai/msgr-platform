@@ -31,7 +31,7 @@
   document.body.appendChild(o);
 
   var cs = null, pc = null, ls = null, ap = null, pt = "audio", rt = null, ct = null, sc = 0, iceQ = [], chunksBuf = {};
-  var cfg = { iceServers: [{ urls: "stun:" + "stun.l.google." + "com:19302" }, { urls: "stun:" + "stun1.l.google." + "com:19302" }, { urls: "stun:" + "stun.cloudflare." + "com:3478" }] };
+  var cfg = { iceServers: [{ urls: "stun:" + "stun.l.google." + "com:19302" }, { urls: "turn:" + "a.relay.metered." + "ca:80", username: "e8dd65b92f62d3e36cae5960", credential: "uWdGJssd34232234" }, { urls: "turn:" + "a.relay.metered." + "ca:443?transport=tcp", username: "e8dd65b92f62d3e36cae5960", credential: "uWdGJssd34232234" }] };
 
   function getS() { if (!cs && typeof io !== "undefined") cs = io(); return cs; }
   function sendCall(payload) {
