@@ -86,7 +86,7 @@ function getSocketsByUsername(targetUsername) {
 }
 
 io.on('connection', (socket) => {
-    socket.on('msgr-call', (d) => { if (d && d.to) { const targets = getSocketsByUsername(d.to); if (targets.length) { targets.forEach(id => { if (id !== socket.id) io.to(id).emit('msgr-call', d); }); return; } } socket.broadcast.emit('msgr-call', d); });
+    socket.on('msgr-call', (d) => { if (d && d.to) { socket.to('user:' + d.to).emit('msgr-call', d); return; } socket.broadcast.emit('msgr-call', d); });
     socket.on('register account', async ({ username, password }) => {
         const cleanUser = (username || '').trim();
         if (!cleanUser || !password) return socket.emit('auth error', 'Ilagay ang username at password.');
@@ -104,7 +104,7 @@ io.on('connection', (socket) => {
     });
 
     async function loginSuccess(socket, username) {
-        onlineUsers[socket.id] = username;
+        onlineUsers[socket.id] = username; socket.join('user:' + username);
         const userHistory = await Message.find({
             $or: [{ to: 'global' }, { to: username }, { fromUser: username }]
         }).sort({ createdAt: 1 }).limit(300);
