@@ -248,28 +248,37 @@
     if (!box) return;
     Array.from(box.children).forEach(function(el, idx){
       if (!el.dataset.rKey) {
+        var titleEl = document.getElementById("chat-title");
+        var headerPeer = titleEl ? titleEl.innerText.split(/\r?\n/)[0].replace(/\s*(online|offline).*$/i, "").trim() : "";
+        var isGlobal = (!headerPeer || headerPeer.toLowerCase().indexOf("global") !== -1);
+
         var rawFull = (el.innerText || "").trim();
         if (!rawFull && !el.querySelector("img")) return;
         var lines = rawFull.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
         var timeMatch = rawFull.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
         var timeStr = timeMatch ? timeMatch[1] : "";
-        var senderName = ""; var titleEl = document.getElementById("chat-title"); var headerPeer = titleEl ? titleEl.innerText.split(/\r?\n/)[0].replace(/\s*(online|offline).*$/i, "").trim() : "";
-        var cleanBody = rawFull;
-        if (lines.length >= 2) {
-          senderName = lines[0].replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").replace(/•/g, "").trim();
-          cleanBody = lines.slice(1).join(" ").replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
-        } else {
-          cleanBody = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
-          var sp = cleanBody.indexOf(" ");
-          if (sp > 0 && sp <= 16) {
-            var maybeUser = cleanBody.slice(0, sp).replace(/:$/, "");
-            if ((!headerPeer || headerPeer.toLowerCase().indexOf("global") !== -1) && /^[a-zA-Z0-9_]+$/.test(maybeUser) && maybeUser.toLowerCase() !== "forwarded") {
-              senderName = maybeUser;
+        var senderName = "";
+        var cleanBody = "";
+
+        if (isGlobal) {
+          if (lines.length >= 2) {
+            senderName = lines[0].replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").replace(/•/g, "").trim();
+            cleanBody = lines.slice(1).join(" ").replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+          } else {
+            cleanBody = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
+            var sp = cleanBody.indexOf(" ");
+            if (sp > 0 && sp <= 16) {
+              senderName = cleanBody.slice(0, sp).replace(/:$/, "");
               cleanBody = cleanBody.slice(sp + 1).trim();
             }
           }
+        } else {
+          senderName = headerPeer;
+          cleanBody = lines.filter(function(ln){
+            return !/^(\d{1,2}:\d{2}\s*(?:AM|PM)?)$/i.test(ln) && !/^•\s*Unsend$/i.test(ln) && ln.toLowerCase() !== headerPeer.toLowerCase();
+          }).join(" ").replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
         }
-        if (!senderName && headerPeer && headerPeer.toLowerCase().indexOf("global") === -1) senderName = headerPeer;
+
         el.dataset.rKey = hashMsg(idx + "_" + cleanBody.slice(0, 60));
 
         if (!el.querySelector("img") && cleanBody) {
@@ -283,17 +292,22 @@
         side.querySelector(".msgr-dots-btn").onclick = function(e) {
           e.stopPropagation();
           activeEl = el;
-          var r = e.target.getBoundingClientRect();
-          dotsMenu.style.left = Math.min(window.innerWidth - 140, Math.max(10, r.left - 80)) + "px";
-          dotsMenu.style.top = Math.min(window.innerHeight - 130, r.bottom + 4) + "px";
+          var rect = e.target.getBoundingClientRect();
+          dotsMenu.style.left = Math.min(window.innerWidth - 140, Math.max(10, rect.left - 80)) + "px";
+          dotsMenu.style.top = Math.min(window.innerHeight - 130, rect.bottom + 4) + "px";
           dotsMenu.style.display = "block";
         };
         el.style.position = "relative";
         el.style.overflow = "visible";
-        var cs = window.getComputedStyle(el); var isSelf = (cs.alignSelf === "flex-end" || cs.marginLeft === "auto" || (el.className && /me|self|sent|right/i.test(el.className)) || el.getBoundingClientRect().right > window.innerWidth - 70); if (isSelf) {
+        var cs = window.getComputedStyle(el);
+        var isSelf = (cs.alignSelf === "flex-end" || cs.marginLeft === "auto" || (el.className && /me|self|sent|right/i.test(el.className)) || el.getBoundingClientRect().right > window.innerWidth - 70);
+        if (isSelf) {
           side.style.left = "auto";
           side.style.right = "calc(100% + 8px)";
           side.style.flexDirection = "row-reverse";
+        } else if (senderName) {
+          el.dataset.senderName = senderName;
+          el.style.marginLeft = "36px";
         }
         el.appendChild(side); if (!isSelf && senderName) { el.dataset.senderName = senderName; el.style.marginLeft = "36px"; }
 
