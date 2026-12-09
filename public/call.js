@@ -34,9 +34,10 @@
   var cfg = { iceServers: [
     { urls: "stun:https://google.com" },
     { urls: "stun:https://google.com" },
-    { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
-    { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
-    { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+    { urls: "turn:a.relay.metered.ca:80", username: "e8dd65b92f62d3e36cae5960", credential: "uWdGJssd34232234" },
+    { urls: "turn:a.relay.metered.ca:80?transport=tcp", username: "e8dd65b92f62d3e36cae5960", credential: "uWdGJssd34232234" },
+    { urls: "turn:a.relay.metered.ca:443", username: "e8dd65b92f62d3e36cae5960", credential: "uWdGJssd34232234" },
+    { urls: "turns:a.relay.metered.ca:443?transport=tcp", username: "e8dd65b92f62d3e36cae5960", credential: "uWdGJssd34232234" }
   ]};
 
   function getS() { if (!cs && typeof io !== "undefined") cs = io(); return cs; }
@@ -59,7 +60,7 @@
   function flushIce(){while(iceQ.length&&pc&&pc.remoteDescription){pc.addIceCandidate(new RTCIceCandidate(iceQ.shift())).catch(function(){});}}
 
   function mkP(v){
-    var cn=new RTCPeerConnection(cfg);
+    var cn=new RTCPeerConnection(cfg); cn.oniceconnectionstatechange=function(){ var st=cn.iceConnectionState; if(st==="connected"||st==="completed") sTime(); else document.getElementById("cs-txt").textContent="ICE: "+st; };
     cn.onicecandidate=function(e){if(e.candidate)sendCall({type:"ice",candidate:e.candidate.toJSON?e.candidate.toJSON():e.candidate});};
     cn.ontrack=function(e){
       eRing();
