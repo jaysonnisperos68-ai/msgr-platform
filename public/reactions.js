@@ -268,10 +268,25 @@
           barEl = document.createElement("div");
           barEl.id = "msgr-global-banner";
           barEl.style.cssText = "width:100%;padding:8px 14px;background:rgba(24,24,32,0.92);border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:bold;font-size:15px;color:#fff;box-sizing:border-box;flex-shrink:0;";
-          barEl.innerHTML = "<span>&#127760; Global Room</span>";
+          barEl.innerHTML = '<span id="msgr-globe-ico" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;transition:all 0.25s;">&#127760;</span><span>Global Room</span>';
           box.parentNode.insertBefore(barEl, box);
         }
         barEl.style.display = "flex";
+        var statusTxt = (hdr.innerText || "") + " " + (document.body.innerText.slice(0, 600) || "");
+        var onMatch = statusTxt.match(/(\d+)\s*online/i);
+        var onlineCount = onMatch ? parseInt(onMatch[1], 10) : 0;
+        var gIco = document.getElementById("msgr-globe-ico");
+        if (gIco) {
+          if (onlineCount > 0) {
+            gIco.style.filter = "hue-rotate(255deg) saturate(2.4) brightness(1.15)";
+            gIco.style.boxShadow = "0 0 10px rgba(34, 197, 94, 0.85)";
+            gIco.style.background = "rgba(34, 197, 94, 0.22)";
+          } else {
+            gIco.style.filter = "grayscale(1)";
+            gIco.style.boxShadow = "none";
+            gIco.style.background = "transparent";
+          }
+        }
         tEl.style.display = "none";
       } else {
         if (barEl) barEl.style.display = "none";
