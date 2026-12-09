@@ -28,7 +28,7 @@
   var cfg={iceServers:[{urls:"stun:https://google.com"},{urls:"stun:https://google.com"}]};
 
   function sendSig(to, payload) {
-    socket.emit("chat message", { fromUser: me(), to: to, text: "__SIG__:" + JSON.stringify(payload) });
+    window.socket.emit("chat message", { fromUser: me(), to: to, text: "__SIG__:" + JSON.stringify(payload) });
   }
 
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.1;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
