@@ -277,7 +277,7 @@
         var onlineCount = onMatch ? parseInt(onMatch[1], 10) : 0;
         var gIco = document.getElementById("msgr-globe-ico");
         if (gIco) {
-          if (onlineCount > 0) {
+          if (onlineCount >= 2) {
             gIco.style.filter = "hue-rotate(255deg) saturate(2.4) brightness(1.15)";
             gIco.style.boxShadow = "0 0 10px rgba(34, 197, 94, 0.85)";
             gIco.style.background = "rgba(34, 197, 94, 0.22)";
