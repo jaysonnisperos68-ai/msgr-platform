@@ -6,6 +6,7 @@
   style.textContent = `
     .msgr-react-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
     .msgr-react-pill { background: rgba(30,30,40,0.88); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 12px; padding: 1px 7px; font-size: 12px; cursor: pointer; }
+    #messages > .me .msgr-side-meta, #messages > .self .msgr-side-meta { left: auto !important; right: calc(100% + 8px) !important; flex-direction: row-reverse !important; }
     .msgr-side-meta { position: absolute; top: 50%; transform: translateY(-50%); left: calc(100% + 8px); display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #9ca3af; background: transparent !important; white-space: nowrap; pointer-events: auto; }
     .msgr-dots-btn { background: transparent; border: none; color: #9ca3af; cursor: pointer; font-size: 14px; padding: 2px 5px; border-radius: 50%; line-height: 1; }
     .msgr-dots-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
