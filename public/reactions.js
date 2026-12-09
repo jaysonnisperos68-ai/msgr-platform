@@ -252,27 +252,32 @@
         var headerPeer = titleEl ? titleEl.innerText.split(/\r?\n/)[0].replace(/\s*(online|offline).*$/i, "").trim() : "";
         var isGlobal = (!headerPeer || headerPeer.toLowerCase().indexOf("global") !== -1);
 
+        var metaEl = el.querySelector(".meta");
+        var metaTxt = metaEl ? metaEl.innerText.trim() : "";
+        if (metaEl) metaEl.remove();
+
         var rawFull = (el.innerText || "").trim();
         if (!rawFull && !el.querySelector("img")) return;
-        var timeMatch = rawFull.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
+
+        var timeMatch = (metaTxt || rawFull).match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
         var timeStr = timeMatch ? timeMatch[1] : "";
-        var stripped = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/•\s*Unsend/i, "").trim();
 
         var senderName = "";
-        var cleanBody = stripped;
+        if (metaTxt) {
+          senderName = metaTxt.split("\u2022")[0].replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/Unsend/i, "").trim();
+        }
 
-        if (isGlobal) {
-          var firstSp = stripped.search(/\s/);
-          if (firstSp > 0) {
-            senderName = stripped.slice(0, firstSp).replace(/[:•]/g, "").trim();
-            cleanBody = stripped.slice(firstSp).trim();
-          }
-        } else {
-          senderName = headerPeer;
-          if (cleanBody.toLowerCase().indexOf(headerPeer.toLowerCase() + " ") === 0) {
-            cleanBody = cleanBody.slice(headerPeer.length).trim();
+        var cleanBody = rawFull.replace(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i, "").replace(/\u2022\s*Unsend/i, "").trim();
+
+        if (!senderName) {
+          if (isGlobal) {
+            var m = cleanBody.match(/^([a-zA-Z0-9_]+)\s+([\s\S]+)$/);
+            if (m) { senderName = m[1]; cleanBody = m[2].trim(); }
+          } else {
+            senderName = headerPeer;
           }
         }
+        if (!isGlobal && headerPeer) senderName = headerPeer;
 
         el.dataset.rKey = hashMsg(idx + "_" + cleanBody.slice(0, 60));
 
