@@ -86,7 +86,7 @@ function getSocketsByUsername(targetUsername) {
 }
 
 io.on('connection', (socket) => {
-    socket.on('msgr-call', (d) => { io.emit('msgr-call', d); });
+    socket.on('msgr-call', (d) => { socket.broadcast.emit('msgr-call', d); });
     socket.on('register account', async ({ username, password }) => {
         const cleanUser = (username || '').trim();
         if (!cleanUser || !password) return socket.emit('auth error', 'Ilagay ang username at password.');
@@ -124,7 +124,7 @@ io.on('connection', (socket) => {
     });
 
     socket.on('chat message', async (data) => {
-    if (data && data.text && String(data.text).startsWith('__RING__:')) { io.emit('msgr-ring', data.text.slice(9)); return; } if(data&&data.text&&String(data.text).startsWith('__RING__:')){io.emit('msgr-ring',data.text.slice(9));return;} if(data&&data.text&&String(data.text).startsWith('__CALL__:')){io.emit('msgr-call',JSON.parse(data.text.slice(9)));return;}
+     if(data&&data.text&&String(data.text).startsWith('__RING__:')){io.emit('msgr-ring',data.text.slice(9));return;} if(data&&data.text&&String(data.text).startsWith('__CALL__:')){io.emit('msgr-call',JSON.parse(data.text.slice(9)));return;}
         if (data && data.text && String(data.text).startsWith('__SIG__:')) { io.emit('call-signal', data); return; }
         const senderName = onlineUsers[socket.id];
         if (!senderName) return;

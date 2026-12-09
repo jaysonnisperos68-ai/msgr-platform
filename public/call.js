@@ -1,8 +1,11 @@
-window._tid = Math.random().toString(36).slice(2);
 (function(){
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
   }
+  var st = document.createElement("style");
+  st.textContent = "@media(max-width:700px){html,body{height:100%!important;overflow:hidden!important}#app,#chat-area,#sidebar{height:100%!important;max-height:100%!important}}";
+  document.head.appendChild(st);
+
   function me() {
     if (window._me) return window._me;
     var s = localStorage.getItem("msgr_me");
@@ -17,13 +20,12 @@ window._tid = Math.random().toString(36).slice(2);
     return t.indexOf("Global") !== -1 ? "" : t;
   }
 
-  setInterval(function(){if(window.socket&&!window.socket._ringBound){window.socket._ringBound=true;window.socket.on('msgr-ring',function(raw){try{handleSig(JSON.parse(raw));}catch(e){}});}},200);
   var h = document.getElementById("chat-header");
   if (!h || document.getElementById("call-controls")) return;
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 11</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
@@ -36,12 +38,12 @@ window._tid = Math.random().toString(36).slice(2);
   var pc=null, ls=null, ap=null, po=null, pt="audio", rt=null, ct=null, sc=0;
   var cfg={iceServers:[
     {urls:"stun:https://google.com"},
+    {urls:"stun:https://google.com"},
     {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
     {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}
   ]};
 
-  function sendCall(payload) { payload.sid = window._tid; if (window.socket) window.socket.emit('chat message', { to: payload.to, text: '__RING__:' + JSON.stringify(payload) }); }
-
+  function sendCall(payload) { if (window.socket) window.socket.emit("msgr-call", payload); }
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
   function eRing(){if(rt){clearInterval(rt);rt=null;}}
@@ -89,42 +91,29 @@ window._tid = Math.random().toString(36).slice(2);
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
   document.getElementById("b-vc").onclick=function(){goCall("video");};
 
-  function handleSig(d) {
-    if (!d || d.sid === window._tid) return;
-    if (d.type === "ring") {
-      ap=d.from||peer();po=d.offer;pt=d.callType||"audio";
-      document.getElementById("cp-name").textContent=ap;
-      document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
-      document.getElementById("inc-act").style.display="flex";
-      document.getElementById("act-act").style.display="none";
-      document.getElementById("vid-box").style.display=(pt==="video")?"block":"none";
-      o.style.display="flex";
-      sRing();
-    } else if (d.type === "ans") {
-      eRing(); if(pc) pc.setRemoteDescription(new RTCSessionDescription(d.answer)); sTime();
-    } else if (d.type === "ice") {
-      if(pc && d.candidate) pc.addIceCandidate(new RTCIceCandidate(d.candidate)).catch(function(){});
-    } else if (d.type === "end") {
-      clean();
-    }
-  }
-
   setInterval(function(){
-    document.querySelectorAll("#messages > div, .message, .msg, .bubble").forEach(function(el){
-      var txt = el.textContent || "";
-      var idx = txt.indexOf("__RING__:");
-      if (idx !== -1) {
-        el.style.display = "none";
-        if (!el.dataset.handled) {
-          el.dataset.handled = "1";
-          try {
-            var jsonPart = txt.slice(idx + 9).replace(/\d{1,2}:\d{2}\s*[AP]M\s*(•\s*Unsend)?$/i, "").trim();
-            handleSig(JSON.parse(jsonPart));
-          } catch(e) {}
-        }
+    if (!window.socket || window.socket._msgrBound) return;
+    window.socket._msgrBound = true;
+    window.socket.on("msgr-call", function(d) {
+      if (!d) return;
+      if (d.type === "ring") {
+        ap=d.from||peer()||"Caller";po=d.offer;pt=d.callType||"audio";
+        document.getElementById("cp-name").textContent=ap;
+        document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
+        document.getElementById("inc-act").style.display="flex";
+        document.getElementById("act-act").style.display="none";
+        document.getElementById("vid-box").style.display=(pt==="video")?"block":"none";
+        o.style.display="flex";
+        sRing();
+      } else if (d.type === "ans") {
+        eRing(); if(pc) pc.setRemoteDescription(new RTCSessionDescription(d.answer)); sTime();
+      } else if (d.type === "ice") {
+        if(pc && d.candidate) pc.addIceCandidate(new RTCIceCandidate(d.candidate)).catch(function(){});
+      } else if (d.type === "end") {
+        clean();
       }
     });
-  }, 150);
+  }, 200);
 
   document.getElementById("b-acc").onclick=async function(){
     eRing();
