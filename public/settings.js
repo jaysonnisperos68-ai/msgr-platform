@@ -2,28 +2,16 @@
   var style = document.createElement("style");
   style.textContent = `
     #theme-btn, #tone-btn { display: none !important; }
-    #settings-screen {
-      display: none; position: fixed; inset: 0;
-      background: #121212; z-index: 2147483000;
-      flex-direction: column; color: #fff; font-family: sans-serif;
-    }
-    .set-top {
-      display: flex; align-items: center; gap: 12px;
-      padding: 16px 18px; background: #1c1c1c; border-bottom: 1px solid #2e2e2e;
-    }
-    .set-back {
-      background: #2a2a2a; border: 1px solid #444; color: #fff;
-      padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold;
-    }
-    .set-body {
-      padding: 20px 18px; max-width: 520px; width: 100%; margin: 0; box-sizing: border-box;
-    }
-    .set-card {
-      width: 100%; background: #1e1e1e; border: 1px solid #333; color: #fff;
-      padding: 16px 18px; border-radius: 14px; cursor: pointer; font-size: 15px;
-      text-align: left; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
-    }
+    #settings-screen { display: none; position: fixed; inset: 0; background: #121212; z-index: 2147483000; flex-direction: column; color: #fff; font-family: sans-serif; }
+    .set-top { display: flex; align-items: center; gap: 12px; padding: 16px 18px; background: #1c1c1c; border-bottom: 1px solid #2e2e2e; }
+    .set-back { background: #2a2a2a; border: 1px solid #444; color: #fff; padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold; }
+    .set-body { padding: 20px 18px; max-width: 520px; width: 100%; margin: 0; box-sizing: border-box; }
+    .set-card { width: 100%; background: #1e1e1e; border: 1px solid #333; color: #fff; padding: 16px 18px; border-radius: 14px; cursor: pointer; font-size: 15px; text-align: left; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
     .set-card:hover { background: #292929; }
+    .ai-box { width: 100%; background: #1e1e1e; border: 1px solid #3a2d5c; color: #fff; padding: 16px 18px; border-radius: 14px; margin-bottom: 12px; box-sizing: border-box; }
+    .ai-row { display: flex; gap: 8px; margin-top: 10px; }
+    .ai-inp { flex: 1; background: #121212; border: 1px solid #444; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none; }
+    .ai-btn { background: linear-gradient(135deg, #0084ff, #a855f7); border: none; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; }
   `;
   document.head.appendChild(style);
 
@@ -37,9 +25,17 @@
     <div class="set-body">
       <div style="font-size:12px;color:#999;margin-bottom:10px;letter-spacing:0.5px;">PREFERENCES</div>
       <button id="set-theme-row" class="set-card">
-        <div><div style="font-weight:bold;">Chat Theme</div><div style="font-size:12px;color:#aaa;margin-top:2px;">Synced with your current conversation</div></div>
+        <div><div style="font-weight:bold;">Preset Chat Theme</div><div style="font-size:12px;color:#aaa;margin-top:2px;">Cycle Dark, Ocean Blue, or Midnight Purple</div></div>
         <strong id="set-theme-val" style="color:#0084ff;">Dark</strong>
       </button>
+      <div class="ai-box">
+        <div style="font-weight:bold;font-size:15px;">&#10024; AI Theme Generator</div>
+        <div style="font-size:12px;color:#aaa;margin-top:2px;">Type any mood or vibe (e.g. "sunset beach", "sakura", "cyberpunk neon")</div>
+        <div class="ai-row">
+          <input id="ai-theme-input" class="ai-inp" type="text" placeholder="Describe a theme..." />
+          <button id="ai-theme-gen" class="ai-btn">Generate</button>
+        </div>
+      </div>
       <button id="set-tone-row" class="set-card">
         <div><div style="font-weight:bold;">Notification Tone</div><div style="font-size:12px;color:#aaa;margin-top:2px;">Incoming message alert sound</div></div>
         <strong id="set-tone-val" style="color:#31a24c;">Chime</strong>
@@ -48,7 +44,15 @@
   `;
   document.body.appendChild(screen);
 
-  document.getElementById("set-back-btn").onclick = function() {
+  document.getElementById("set-back-btn").onclick = function() { screen.style.display = "none"; };
+  document.getElementById("ai-theme-gen").onclick = function() {
+    var inp = document.getElementById("ai-theme-input");
+    var prompt = (inp.value || "").trim();
+    if (!prompt) return;
+    var label = "AI: " + prompt;
+    if (typeof window.msgrSetCustomTheme === "function") window.msgrSetCustomTheme(label);
+    document.getElementById("set-theme-val").textContent = label;
+    inp.value = "";
     screen.style.display = "none";
   };
 
@@ -62,26 +66,16 @@
       btn.title = "Settings";
       btn.style.cssText = "background:#2a2a2a;border:1px solid #444;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;";
       btn.innerHTML = "&#9881;";
-      btn.onclick = function() {
-        screen.style.display = "flex";
-      };
+      btn.onclick = function() { screen.style.display = "flex"; };
       var callBox = document.getElementById("call-controls");
       if (callBox) h.insertBefore(btn, callBox);
       else h.appendChild(btn);
     }
-
-    var tb = document.getElementById("theme-btn");
-    var nb = document.getElementById("tone-btn");
+    var tb = document.getElementById("theme-btn"), nb = document.getElementById("tone-btn");
     if (tb) document.getElementById("set-theme-val").textContent = tb.textContent.replace("Theme: ", "");
     if (nb) document.getElementById("set-tone-val").textContent = nb.textContent.replace("Tone: ", "");
   }, 300);
 
-  document.getElementById("set-theme-row").onclick = function(){
-    var tb = document.getElementById("theme-btn");
-    if (tb) tb.click();
-  };
-  document.getElementById("set-tone-row").onclick = function(){
-    var nb = document.getElementById("tone-btn");
-    if (nb) nb.click();
-  };
+  document.getElementById("set-theme-row").onclick = function(){ var tb = document.getElementById("theme-btn"); if (tb) tb.click(); };
+  document.getElementById("set-tone-row").onclick = function(){ var nb = document.getElementById("tone-btn"); if (nb) nb.click(); };
 })();
