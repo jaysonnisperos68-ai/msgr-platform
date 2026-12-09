@@ -1,19 +1,29 @@
 (function(){
-  var unread = 0;
+  var unread = 0, audioCtx = null;
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+  document.addEventListener("click", unlockAudio);
+  document.addEventListener("touchstart", unlockAudio);
+
   function playPop() {
     try {
-      var ctx = new (window.AudioContext || window.webkitAudioContext)();
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
+      unlockAudio();
+      if (!audioCtx) return;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(660, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.08);
-      gain.gain.setValueAtTime(0.15, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+      osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(980, audioCtx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(audioCtx.destination);
       osc.start();
-      setTimeout(function(){ osc.stop(); ctx.close(); }, 160);
+      setTimeout(function(){ osc.stop(); }, 180);
     } catch (e) {}
   }
 
@@ -28,8 +38,9 @@
     if (typeof socket === "undefined" || !socket || socket._notifyBound) return;
     socket._notifyBound = true;
     socket.on("chat message", function(msg){
-      var me = localStorage.getItem("msgr_me") || "";
-      if (msg && msg.fromUser && msg.fromUser !== me) {
+      var sender = (msg && (msg.fromUser || msg.user || "")).trim();
+      var me = (typeof currentUser !== "undefined" && currentUser) ? currentUser.trim() : (localStorage.getItem("msgr_me") || "").trim();
+      if (sender && sender !== me) {
         playPop();
         if (document.hidden) {
           unread++;
