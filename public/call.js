@@ -28,7 +28,9 @@
   var cfg={iceServers:[{urls:"stun:https://google.com"},{urls:"stun:https://google.com"}]};
 
   function sendSig(to, payload) {
-    window.socket.emit("chat message", { fromUser: me(), to: to, text: "__SIG__:" + JSON.stringify(payload) });
+    if (window.socket) {
+      window.socket.emit("chat message", { fromUser: me(), to: to, text: "__SIG__:" + JSON.stringify(payload) });
+    }
   }
 
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.1;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
@@ -78,39 +80,42 @@
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
   document.getElementById("b-vc").onclick=function(){goCall("video");};
 
+  var hooked = false;
   setInterval(function(){
-    if (typeof allMessages === "undefined") return;
-    var myName = me().toLowerCase();
-    for (var i = allMessages.length - 1; i >= 0; i--) {
-      var m = allMessages[i];
-      if (m && m.text && m.text.indexOf("__SIG__:") === 0) {
-        var raw = m.text.slice(8);
-        allMessages.splice(i, 1);
-        if (typeof renderMessages === "function") renderMessages();
-        if (m.to && m.to.toLowerCase() === myName && m.fromUser.toLowerCase() !== myName) {
-          try {
-            var d = JSON.parse(raw);
-            if (d.type === "ring") {
-              ap=m.fromUser;po=d.offer;pt=d.callType||"audio";
-              document.getElementById("cp-name").textContent=ap;
-              document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
-              document.getElementById("inc-act").style.display="flex";
-              document.getElementById("act-act").style.display="none";
-              document.getElementById("vid-box").style.display=(pt==="video")?"block":"none";
-              o.style.display="flex";
-              sRing();
-            } else if (d.type === "ans") {
-              eRing(); if(pc) pc.setRemoteDescription(new RTCSessionDescription(d.answer)); sTime();
-            } else if (d.type === "ice") {
-              if(pc && d.candidate) pc.addIceCandidate(new RTCIceCandidate(d.candidate)).catch(function(){});
-            } else if (d.type === "end") {
-              clean();
-            }
-          } catch(e){}
+    if (hooked || !window.socket) return;
+    hooked = true;
+    window.socket.on("chat message", function(m) {
+      if (!m || !m.text || m.text.indexOf("__SIG__:") !== 0) return;
+      var myName = me().toLowerCase();
+      if (!myName || !m.to || m.to.toLowerCase() !== myName) return;
+      if (m.fromUser && m.fromUser.toLowerCase() === myName) return;
+      try {
+        var d = JSON.parse(m.text.slice(8));
+        if (d.type === "ring") {
+          ap=m.fromUser;po=d.offer;pt=d.callType||"audio";
+          document.getElementById("cp-name").textContent=ap;
+          document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
+          document.getElementById("inc-act").style.display="flex";
+          document.getElementById("act-act").style.display="none";
+          document.getElementById("vid-box").style.display=(pt==="video")?"block":"none";
+          o.style.display="flex";
+          sRing();
+        } else if (d.type === "ans") {
+          eRing(); if(pc) pc.setRemoteDescription(new RTCSessionDescription(d.answer)); sTime();
+        } else if (d.type === "ice") {
+          if(pc && d.candidate) pc.addIceCandidate(new RTCIceCandidate(d.candidate)).catch(function(){});
+        } else if (d.type === "end") {
+          clean();
         }
-      }
-    }
+      } catch(e){}
+    });
   }, 200);
+
+  setInterval(function(){
+    document.querySelectorAll(".msg").forEach(function(el){
+      if (el.textContent.indexOf("__SIG__:") !== -1) el.style.display = "none";
+    });
+  }, 150);
 
   document.getElementById("b-acc").onclick=async function(){
     eRing();
