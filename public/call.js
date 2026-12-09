@@ -26,7 +26,7 @@ window._tid=Math.random().toString(36).slice(2);
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call ✓</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call ★</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
@@ -57,7 +57,7 @@ window._tid=Math.random().toString(36).slice(2);
   async function getM(v){try{return await navigator.mediaDevices.getUserMedia({audio:true,video:v});}catch(e){try{return await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){return null;}}}
   function mkP(p,v){
     var cn=new RTCPeerConnection(cfg);
-    cn.onicecandidate=function(e){if(e.candidate)sendCall({type:"ice",from:me(),to:p,candidate:e.candidate});};
+    cn.onicecandidate=function(e){if(e.candidate)sendCall({sid:window._tid,type:"ice",from:me(),to:p,candidate:e.candidate});};
     cn.ontrack=function(e){
       eRing();
       var stream=e.streams[0];
@@ -89,7 +89,7 @@ window._tid=Math.random().toString(36).slice(2);
     pc=mkP(ap,t==="video");
     var of=await pc.createOffer();
     await pc.setLocalDescription(of);
-    sendCall({type:"ring",from:me(),to:ap,offer:of,callType:t});
+    sendCall({sid:window._tid,type:"ring",from:me(),to:ap,offer:of,callType:t});
   }
 
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
@@ -137,11 +137,11 @@ window._tid=Math.random().toString(36).slice(2);
     await pc.setRemoteDescription(new RTCSessionDescription(po));
     var an=await pc.createAnswer();
     await pc.setLocalDescription(an);
-    sendCall({type:"ans",from:me(),to:ap,answer:an});
+    sendCall({sid:window._tid,type:"ans",from:me(),to:ap,answer:an});
     sTime();
   };
 
-  document.getElementById("b-dec").onclick=function(){if(ap)sendCall({type:"end",from:me(),to:ap});clean();};
-  document.getElementById("b-end").onclick=function(){if(ap)sendCall({type:"end",from:me(),to:ap});clean();};
+  document.getElementById("b-dec").onclick=function(){if(ap)sendCall({sid:window._tid,type:"end",from:me(),to:ap});clean();};
+  document.getElementById("b-end").onclick=function(){if(ap)sendCall({sid:window._tid,type:"end",from:me(),to:ap});clean();};
   document.getElementById("b-mic").onclick=function(){if(!ls)return;var t=ls.getAudioTracks()[0];if(t){t.enabled=!t.enabled;this.textContent=t.enabled?"Mute":"Unmute";}};
 })();
