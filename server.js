@@ -247,8 +247,6 @@ io.on('connection', (socket) => {
     socket.on('msg action', (d) => {
         if (d && d.msgKey && d.type) io.emit('msg action sync', d);
     });
-        } catch (e) {}
-    });
     socket.on('disconnect', async () => {
         delete onlineUsers[socket.id];
         broadcastUserDirectory();
