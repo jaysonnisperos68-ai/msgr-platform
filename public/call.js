@@ -25,7 +25,7 @@
   var c = document.createElement("div");
   c.id = "call-controls";
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
-  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
+  c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call 12</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
   setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
@@ -85,7 +85,7 @@
     pc=mkP(ap,t==="video");
     var of=await pc.createOffer();
     await pc.setLocalDescription(of);
-    sendCall({type:"ring",from:me()||"Caller",to:ap,offer:of,callType:t});
+    sendCall({type:"ring",from:me()||"Caller",to:ap,offer:{type:of.type,sdp:of.sdp},callType:t});
   }
 
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
@@ -128,7 +128,7 @@
     await pc.setRemoteDescription(new RTCSessionDescription(po));
     var an=await pc.createAnswer();
     await pc.setLocalDescription(an);
-    sendCall({type:"ans",from:me(),to:ap,answer:an});
+    sendCall({type:"ans",from:me(),to:ap,answer:{type:an.type,sdp:an.sdp}});
     sTime();
   };
 
