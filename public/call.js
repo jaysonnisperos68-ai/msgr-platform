@@ -5,7 +5,7 @@
   function cleanId(name) {
     return "msgr_v1_" + String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
-  function me() {
+  function me() { if (typeof currentUser !== 'undefined' && currentUser) return currentUser; var inp = document.querySelector('#auth-screen input'); if (inp && inp.value.trim()) localStorage.setItem('msgr_me', inp.value.trim());
     var s = localStorage.getItem("msgr_me");
     if (s) return s;
     var el = document.getElementById("my-username");
@@ -107,7 +107,7 @@
 
   async function goCall(t) {
     var target = peerName();
-    if (!target || !pjs) return;
+    if (!target) return; if (!pjs) { initPeerJS(); alert('Connecting call service... tap again in 2 seconds.'); return; }
     var isVid = (t === "video");
     document.getElementById("cp-name").textContent = target;
     document.getElementById("cs-txt").textContent = "Ringing " + target + "...";
