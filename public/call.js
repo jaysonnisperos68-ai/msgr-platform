@@ -2,13 +2,16 @@
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
   }
+  function cleanId(name) {
+    return "msgr_v1_" + String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
   function me() {
     var s = localStorage.getItem("msgr_me");
     if (s) return s;
     var el = document.getElementById("my-username");
     return el ? el.textContent.trim() : "";
   }
-  function peer() {
+  function peerName() {
     var el = document.getElementById("chat-title");
     if (!el) return "";
     var t = el.innerText.split("\n")[0].trim();
@@ -22,7 +25,7 @@
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
   c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
-  setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
+  setInterval(function(){ c.style.display = peerName() ? "flex" : "none"; }, 300);
 
   var o = document.createElement("div");
   o.id = "call-overlay";
@@ -30,113 +33,121 @@
   o.innerHTML = '<h2 id="cp-name" style="margin-bottom:4px;font-size:26px;">Calling...</h2><p id="cs-txt" style="color:#31a24c;margin-bottom:14px;font-size:15px;font-weight:bold;">Ringing...</p><audio id="r-aud" autoplay playsinline></audio><div id="vid-box" style="position:relative;width:100%;max-width:480px;aspect-ratio:4/3;background:#1e1e1e;border-radius:16px;overflow:hidden;margin-bottom:18px;"><video id="r-vid" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video><video id="l-vid" autoplay playsinline muted style="position:absolute;bottom:12px;right:12px;width:105px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #0084ff;background:#000;"></video></div><div id="inc-act" style="display:none;gap:16px;margin-bottom:12px;"><button id="b-acc" style="background:#31a24c;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Accept</button><button id="b-dec" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Decline</button></div><div id="act-act" style="display:flex;gap:14px;"><button id="b-mic" style="background:#2a2a2a;border:none;color:#fff;padding:14px 22px;border-radius:26px;cursor:pointer;font-weight:bold;font-size:15px;">Mute</button><button id="b-end" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:15px;">End Call</button></div>';
   document.body.appendChild(o);
 
-  var cs = null;
-  function getS() {
-    if (!cs && typeof io !== "undefined") cs = io();
-    return cs;
-  }
+  var pjs = null, activeCall = null, incomingCall = null, ls = null, rt = null, ct = null, sc = 0, myPeerId = "";
 
-  var pc=null, ls=null, ap=null, po=null, pt="audio", rt=null, ct=null, sc=0;
-  var cfg={iceServers:[
-    {urls:"stun:https://google.com"},
-    {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
-    {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}
-  ]};
-
-  function sendCall(payload) {
-    var s = getS();
-    if (s) s.emit("msgr-call", payload);
-  }
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
   function eRing(){if(rt){clearInterval(rt);rt=null;}}
   function sTime(){eTime();sc=0;ct=setInterval(function(){sc++;document.getElementById("cs-txt").textContent="Live Call • "+String(Math.floor(sc/60)).padStart(2,"0")+":"+String(sc%60).padStart(2,"0");},1000);}
   function eTime(){if(ct){clearInterval(ct);ct=null;}}
-  function clean(){eRing();eTime();if(pc){pc.close();pc=null;}if(ls){ls.getTracks().forEach(function(t){t.stop();});ls=null;}document.getElementById("r-vid").srcObject=null;document.getElementById("r-aud").srcObject=null;document.getElementById("l-vid").srcObject=null;o.style.display="none";ap=null;po=null;}
+  function clean(){
+    eRing();eTime();
+    if(activeCall){try{activeCall.close();}catch(e){}activeCall=null;}
+    if(incomingCall){try{incomingCall.close();}catch(e){}incomingCall=null;}
+    if(ls){ls.getTracks().forEach(function(t){t.stop();});ls=null;}
+    document.getElementById("r-vid").srcObject=null;
+    document.getElementById("r-aud").srcObject=null;
+    document.getElementById("l-vid").srcObject=null;
+    o.style.display="none";
+  }
   async function getM(v){try{return await navigator.mediaDevices.getUserMedia({audio:true,video:v});}catch(e){try{return await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){return null;}}}
-  function mkP(p,v){
-    var cn=new RTCPeerConnection(cfg);
-    cn.onicecandidate=function(e){if(e.candidate)sendCall({type:"ice",from:me(),to:p,candidate:e.candidate});};
-    cn.ontrack=function(e){
+
+  function attachStream(call, isVideo) {
+    activeCall = call;
+    call.on("stream", function(remoteStream) {
       eRing();
-      var stream=e.streams[0];
-      var rv=document.getElementById("r-vid"), ra=document.getElementById("r-aud");
-      rv.srcObject=stream; rv.play().catch(function(){});
-      ra.srcObject=stream; ra.play().catch(function(){});
+      var rv = document.getElementById("r-vid"), ra = document.getElementById("r-aud");
+      rv.srcObject = remoteStream; rv.muted = false; rv.play().catch(function(){});
+      ra.srcObject = remoteStream; ra.muted = false; ra.play().catch(function(){});
+      if (remoteStream.getVideoTracks().length > 0 || isVideo) {
+        document.getElementById("vid-box").style.display = "block";
+      }
       sTime();
-    };
-    if(ls)ls.getTracks().forEach(function(t){cn.addTrack(t,ls);});
-    else{cn.addTransceiver("audio",{direction:"recvonly"});if(v)cn.addTransceiver("video",{direction:"recvonly"});}
-    return cn;
+    });
+    call.on("close", clean);
+    call.on("error", clean);
   }
 
-  async function goCall(t){
-    var target=peer();
-    if(!target)return;
-    ap=target;
-    document.getElementById("cp-name").textContent=ap;
-    document.getElementById("cs-txt").textContent="Ringing "+ap+"...";
-    document.getElementById("inc-act").style.display="none";
-    document.getElementById("act-act").style.display="flex";
-    document.getElementById("vid-box").style.display=(t==="video")?"block":"none";
-    o.style.display="flex";
-    sRing();
-    ls=await getM(t==="video");
-    var lv=document.getElementById("l-vid");
-    lv.srcObject=ls;
-    lv.style.display=(ls&&t==="video")?"block":"none";
-    pc=mkP(ap,t==="video");
-    var of=await pc.createOffer();
-    await pc.setLocalDescription(of);
-    sendCall({type:"ring",from:me()||"Caller",to:ap,offer:{type:of.type,sdp:of.sdp},callType:t});
-  }
-
-  document.getElementById("b-ac").onclick=function(){goCall("audio");};
-  document.getElementById("b-vc").onclick=function(){goCall("video");};
-
-  setInterval(function(){
-    var s = getS();
-    if (!s || s._bound) return;
-    s._bound = true;
-    s.on("msgr-call", function(d) {
-      if (!d) return;
-      if (d.type === "ring") {
-        ap=d.from||peer()||"Caller";po=d.offer;pt=d.callType||"audio";
-        document.getElementById("cp-name").textContent=ap;
-        document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
-        document.getElementById("inc-act").style.display="flex";
-        document.getElementById("act-act").style.display="none";
-        document.getElementById("vid-box").style.display=(pt==="video")?"block":"none";
-        o.style.display="flex";
-        sRing();
-      } else if (d.type === "ans") {
-        eRing(); if(pc) pc.setRemoteDescription(new RTCSessionDescription(d.answer)); sTime();
-      } else if (d.type === "ice") {
-        if(pc && d.candidate) pc.addIceCandidate(new RTCIceCandidate(d.candidate)).catch(function(){});
-      } else if (d.type === "end") {
-        clean();
+  function initPeerJS() {
+    var u = me();
+    if (!u || typeof Peer === "undefined") return;
+    var id = cleanId(u);
+    if (pjs && myPeerId === id) return;
+    if (pjs) { try { pjs.destroy(); } catch(e) {} }
+    myPeerId = id;
+    pjs = new Peer(id, {
+      config: {
+        iceServers: [
+          { urls: "stun:https://google.com" },
+          { urls: "stun:https://google.com" }
+        ]
       }
     });
-  }, 200);
+    pjs.on("call", function(call) {
+      incomingCall = call;
+      var callerName = (call.metadata && call.metadata.from) ? call.metadata.from : (peerName() || "Incoming Caller");
+      var isVid = call.metadata && call.metadata.callType === "video";
+      document.getElementById("cp-name").textContent = callerName;
+      document.getElementById("cs-txt").textContent = "Incoming " + (isVid ? "Video" : "Voice") + " Call...";
+      document.getElementById("inc-act").style.display = "flex";
+      document.getElementById("act-act").style.display = "none";
+      document.getElementById("vid-box").style.display = isVid ? "block" : "none";
+      o.style.display = "flex";
+      sRing();
+    });
+  }
 
-  document.getElementById("b-acc").onclick=async function(){
+  var scTag = document.createElement("script");
+  scTag.src = "https://unpkg.com";
+  scTag.onload = function() {
+    initPeerJS();
+    setInterval(initPeerJS, 1500);
+  };
+  document.head.appendChild(scTag);
+
+  async function goCall(t) {
+    var target = peerName();
+    if (!target || !pjs) return;
+    var isVid = (t === "video");
+    document.getElementById("cp-name").textContent = target;
+    document.getElementById("cs-txt").textContent = "Ringing " + target + "...";
+    document.getElementById("inc-act").style.display = "none";
+    document.getElementById("act-act").style.display = "flex";
+    document.getElementById("vid-box").style.display = isVid ? "block" : "none";
+    o.style.display = "flex";
+    sRing();
+    ls = await getM(isVid);
+    var lv = document.getElementById("l-vid");
+    lv.srcObject = ls;
+    lv.style.display = (ls && isVid) ? "block" : "none";
+    var call = pjs.call(cleanId(target), ls || new MediaStream(), { metadata: { from: me() || "Caller", callType: t } });
+    if (call) attachStream(call, isVid);
+  }
+
+  document.getElementById("b-ac").onclick = function() { goCall("audio"); };
+  document.getElementById("b-vc").onclick = function() { goCall("video"); };
+
+  document.getElementById("b-acc").onclick = async function() {
+    if (!incomingCall) return;
     eRing();
-    document.getElementById("inc-act").style.display="none";
-    document.getElementById("act-act").style.display="flex";
-    document.getElementById("cs-txt").textContent="Connecting...";
-    ls=await getM(pt==="video");
-    var lv=document.getElementById("l-vid");
-    lv.srcObject=ls;
-    lv.style.display=(ls&&pt==="video")?"block":"none";
-    pc=mkP(ap,pt==="video");
-    await pc.setRemoteDescription(new RTCSessionDescription(po));
-    var an=await pc.createAnswer();
-    await pc.setLocalDescription(an);
-    sendCall({type:"ans",from:me(),to:ap,answer:{type:an.type,sdp:an.sdp}});
-    sTime();
+    var isVid = incomingCall.metadata && incomingCall.metadata.callType === "video";
+    document.getElementById("inc-act").style.display = "none";
+    document.getElementById("act-act").style.display = "flex";
+    document.getElementById("cs-txt").textContent = "Connecting...";
+    ls = await getM(isVid);
+    var lv = document.getElementById("l-vid");
+    lv.srcObject = ls;
+    lv.style.display = (ls && isVid) ? "block" : "none";
+    incomingCall.answer(ls || undefined);
+    attachStream(incomingCall, isVid);
+    incomingCall = null;
   };
 
-  document.getElementById("b-dec").onclick=function(){if(ap)sendCall({type:"end",from:me(),to:ap});clean();};
-  document.getElementById("b-end").onclick=function(){if(ap)sendCall({type:"end",from:me(),to:ap});clean();};
-  document.getElementById("b-mic").onclick=function(){if(!ls)return;var t=ls.getAudioTracks()[0];if(t){t.enabled=!t.enabled;this.textContent=t.enabled?"Mute":"Unmute";}};
+  document.getElementById("b-dec").onclick = clean;
+  document.getElementById("b-end").onclick = clean;
+  document.getElementById("b-mic").onclick = function() {
+    if (!ls) return;
+    var t = ls.getAudioTracks()[0];
+    if (t) { t.enabled = !t.enabled; this.textContent = t.enabled ? "Mute" : "Unmute"; }
+  };
 })();
