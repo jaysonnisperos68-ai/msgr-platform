@@ -45,7 +45,7 @@
     var s = getS();
     if (!s) return;
     var raw = JSON.stringify(payload);
-    if (raw.length <= 700) { s.emit("msgr-call", payload); return; }
+    s.emit("msgr-call", payload); return;
     var mid = Math.random().toString(36).slice(2);
     var total = Math.ceil(raw.length / 700);
     for (let i = 0; i < total; i++) { setTimeout(function(){ s.emit("msgr-call", { type: "chunk", mid: mid, idx: i, total: total, part: raw.slice(i * 700, (i + 1) * 700) }); }, i * 35); }
@@ -124,13 +124,12 @@
         sRing();
       } else if (d.type === "ready") {
         eRing(); document.getElementById("cs-txt").textContent="Sending Offer...";
-        document.getElementById("cs-txt").textContent="Got Offer..."; pc=mkP(pt==="video");
+        document.getElementById("cs-txt").textContent="Step 2: Sending Offer..."; pc=mkP(pt==="video");
         var of=await pc.createOffer();
         await pc.setLocalDescription(of);
         sendCall({type:"offer",offer:{type:of.type,sdp:of.sdp}});
       } else if (d.type === "offer") {
-        pc=mkP(pt==="video");
-        await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
+        document.getElementById("cs-txt").textContent="Step 3: Got Offer!"; pc=mkP(pt==="video"); await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
         flushIce();
         var an=await pc.createAnswer();
         await pc.setLocalDescription(an);
