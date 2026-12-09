@@ -62,6 +62,12 @@
             #menu-btn { display: block; }
         }
     </style>
+<style>
+html, body { height: 100dvh !important; max-height: 100dvh !important; overflow: hidden !important; }
+#app, #chat-screen, #main-chat { height: 100dvh !important; max-height: 100dvh !important; }
+#messages { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; }
+#input-bar, #chat-form { flex-shrink: 0 !important; position: sticky !important; bottom: 0 !important; z-index: 50 !important; }
+</style>
 </head>
 <body>
     <div id="auth-screen">
