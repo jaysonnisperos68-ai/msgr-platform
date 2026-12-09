@@ -256,6 +256,29 @@
       socket.emit("get reactions");
     }
 
+    
+    var hdr = document.getElementById("chat-header");
+    var tEl = document.getElementById("chat-title");
+    if (hdr && tEl) {
+      var isGlobHeader = tEl.innerText.toLowerCase().indexOf("global") !== -1;
+      if (isGlobHeader) {
+        hdr.style.position = "relative";
+        tEl.style.position = "absolute";
+        tEl.style.left = "50%";
+        tEl.style.transform = "translateX(-50%)";
+        tEl.style.justifyContent = "center";
+        tEl.style.textAlign = "center";
+        tEl.style.pointerEvents = "none";
+      } else {
+        tEl.style.position = "";
+        tEl.style.left = "";
+        tEl.style.transform = "";
+        tEl.style.justifyContent = "";
+        tEl.style.textAlign = "";
+        tEl.style.pointerEvents = "";
+      }
+    }
+
     var box = document.getElementById("messages");
     if (!box) return;
     Array.from(box.children).forEach(function(el, idx){
