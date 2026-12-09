@@ -6,8 +6,19 @@
   s.textContent = "@media(max-width:700px){html,body{height:100%!important;overflow:hidden!important}#app,#chat-area,#sidebar{height:100%!important;max-height:100%!important}}";
   document.head.appendChild(s);
 
-  function me() { var el = document.getElementById("my-username"); return el ? el.textContent.trim() : ""; }
-  function peer() { var el = document.getElementById("chat-title"); if (!el) return ""; var t = el.textContent.trim(); return t.indexOf("Global") !== -1 ? "" : t; }
+  function cleanName(str) {
+    return String(str || "").replace(/[^\w.-]/g, "").toLowerCase();
+  }
+  function me() {
+    var el = document.getElementById("my-username");
+    return el ? el.textContent.trim() : "";
+  }
+  function peer() {
+    var el = document.getElementById("chat-title");
+    if (!el) return "";
+    var t = el.textContent.trim();
+    return t.indexOf("Global") !== -1 ? "" : t;
+  }
 
   var h = document.getElementById("chat-header");
   if (!h || document.getElementById("call-controls")) return;
@@ -20,29 +31,32 @@
 
   var o = document.createElement("div");
   o.id = "call-overlay";
-  o.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:999999;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;";
+  o.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.96);z-index:999999;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;";
   o.innerHTML = '<h2 id="cp-name" style="margin-bottom:4px;font-size:26px;">Calling...</h2><p id="cs-txt" style="color:#31a24c;margin-bottom:14px;font-size:15px;font-weight:bold;">Ringing...</p><audio id="r-aud" autoplay playsinline></audio><div id="vid-box" style="position:relative;width:100%;max-width:480px;aspect-ratio:4/3;background:#1e1e1e;border-radius:16px;overflow:hidden;margin-bottom:18px;"><video id="r-vid" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video><video id="l-vid" autoplay playsinline muted style="position:absolute;bottom:12px;right:12px;width:105px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #0084ff;background:#000;"></video></div><div id="inc-act" style="display:none;gap:16px;margin-bottom:12px;"><button id="b-acc" style="background:#31a24c;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Accept</button><button id="b-dec" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Decline</button></div><div id="act-act" style="display:flex;gap:14px;"><button id="b-mic" style="background:#2a2a2a;border:none;color:#fff;padding:14px 22px;border-radius:26px;cursor:pointer;font-weight:bold;font-size:15px;">Mute</button><button id="b-end" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:15px;">End Call</button></div>';
   document.body.appendChild(o);
 
   var pc=null, ls=null, ap=null, po=null, pt="audio", rt=null, ct=null, sc=0;
-  var cfg={iceServers:[{urls:"stun:https://google.com"},{urls:"stun:https://google.com"}]};
+  var cfg={iceServers:[
+    {urls:"stun:https://google.com"},
+    {urls:"stun:https://google.com"},
+    {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
+    {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}
+  ]};
 
-  function sendSig(to, payload) {
-    if (window.socket) {
-      window.socket.emit("chat message", { fromUser: me(), to: to, text: "__SIG__:" + JSON.stringify(payload) });
-    }
+  function sendCall(payload) {
+    if (window.socket) window.socket.emit("msgr-call", payload);
   }
 
-  function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.1;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
+  function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.12;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
   function eRing(){if(rt){clearInterval(rt);rt=null;}}
-  function sTime(){eTime();sc=0;ct=setInterval(function(){sc++;document.getElementById("cs-txt").textContent="Connected • "+String(Math.floor(sc/60)).padStart(2,"0")+":"+String(sc%60).padStart(2,"0");},1000);}
+  function sTime(){eTime();sc=0;ct=setInterval(function(){sc++;document.getElementById("cs-txt").textContent="Live Call • "+String(Math.floor(sc/60)).padStart(2,"0")+":"+String(sc%60).padStart(2,"0");},1000);}
   function eTime(){if(ct){clearInterval(ct);ct=null;}}
   function clean(){eRing();eTime();if(pc){pc.close();pc=null;}if(ls){ls.getTracks().forEach(function(t){t.stop();});ls=null;}document.getElementById("r-vid").srcObject=null;document.getElementById("r-aud").srcObject=null;document.getElementById("l-vid").srcObject=null;o.style.display="none";ap=null;po=null;}
   async function getM(v){try{return await navigator.mediaDevices.getUserMedia({audio:true,video:v});}catch(e){try{return await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){return null;}}}
   function mkP(p,v){
     var cn=new RTCPeerConnection(cfg);
-    cn.onicecandidate=function(e){if(e.candidate)sendSig(p,{type:"ice",candidate:e.candidate});};
+    cn.onicecandidate=function(e){if(e.candidate)sendCall({type:"ice",from:me(),to:p,candidate:e.candidate});};
     cn.ontrack=function(e){
       eRing();
       var stream=e.streams[0];
@@ -74,48 +88,40 @@
     pc=mkP(ap,t==="video");
     var of=await pc.createOffer();
     await pc.setLocalDescription(of);
-    sendSig(ap,{type:"ring",offer:of,callType:t});
+    sendCall({type:"ring",from:me(),to:ap,offer:of,callType:t});
   }
 
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
   document.getElementById("b-vc").onclick=function(){goCall("video");};
 
-  var hooked = false;
+  var bound = false;
   setInterval(function(){
-    if (hooked || !window.socket) return;
-    hooked = true;
-    window.socket.on("call-signal", function(m) {
-      if (!m || !m.text || m.text.indexOf("__SIG__:") !== 0) return;
-      var myName = me().toLowerCase();
-      if (!myName || !m.to || m.to.toLowerCase() !== myName) return;
-      if (m.fromUser && m.fromUser.toLowerCase() === myName) return;
-      try {
-        var d = JSON.parse(m.text.slice(8));
-        if (d.type === "ring") {
-          ap=m.fromUser;po=d.offer;pt=d.callType||"audio";
-          document.getElementById("cp-name").textContent=ap;
-          document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
-          document.getElementById("inc-act").style.display="flex";
-          document.getElementById("act-act").style.display="none";
-          document.getElementById("vid-box").style.display=(pt==="video")?"block":"none";
-          o.style.display="flex";
-          sRing();
-        } else if (d.type === "ans") {
-          eRing(); if(pc) pc.setRemoteDescription(new RTCSessionDescription(d.answer)); sTime();
-        } else if (d.type === "ice") {
-          if(pc && d.candidate) pc.addIceCandidate(new RTCIceCandidate(d.candidate)).catch(function(){});
-        } else if (d.type === "end") {
-          clean();
-        }
-      } catch(e){}
+    if (bound || !window.socket) return;
+    bound = true;
+    window.socket.on("msgr-call", function(d) {
+      if (!d || !d.to) return;
+      var myClean = cleanName(me());
+      var toClean = cleanName(d.to);
+      var fromClean = cleanName(d.from);
+      if (!myClean || toClean !== myClean || fromClean === myClean) return;
+      if (d.type === "ring") {
+        ap=d.from;po=d.offer;pt=d.callType||"audio";
+        document.getElementById("cp-name").textContent=ap;
+        document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
+        document.getElementById("inc-act").style.display="flex";
+        document.getElementById("act-act").style.display="none";
+        document.getElementById("vid-box").style.display=(pt==="video")?"block":"none";
+        o.style.display="flex";
+        sRing();
+      } else if (d.type === "ans") {
+        eRing(); if(pc) pc.setRemoteDescription(new RTCSessionDescription(d.answer)); sTime();
+      } else if (d.type === "ice") {
+        if(pc && d.candidate) pc.addIceCandidate(new RTCIceCandidate(d.candidate)).catch(function(){});
+      } else if (d.type === "end") {
+        clean();
+      }
     });
   }, 200);
-
-  setInterval(function(){
-    document.querySelectorAll(".msg").forEach(function(el){
-      if (el.textContent.indexOf("__SIG__:") !== -1) el.style.display = "none";
-    });
-  }, 150);
 
   document.getElementById("b-acc").onclick=async function(){
     eRing();
@@ -130,11 +136,11 @@
     await pc.setRemoteDescription(new RTCSessionDescription(po));
     var an=await pc.createAnswer();
     await pc.setLocalDescription(an);
-    sendSig(ap,{type:"ans",answer:an});
+    sendCall({type:"ans",from:me(),to:ap,answer:an});
     sTime();
   };
 
-  document.getElementById("b-dec").onclick=function(){if(ap)sendSig(ap,{type:"end"});clean();};
-  document.getElementById("b-end").onclick=function(){if(ap)sendSig(ap,{type:"end"});clean();};
+  document.getElementById("b-dec").onclick=function(){if(ap)sendCall({type:"end",from:me(),to:ap});clean();};
+  document.getElementById("b-end").onclick=function(){if(ap)sendCall({type:"end",from:me(),to:ap});clean();};
   document.getElementById("b-mic").onclick=function(){if(!ls)return;var t=ls.getAudioTracks()[0];if(t){t.enabled=!t.enabled;this.textContent=t.enabled?"Mute":"Unmute";}};
 })();

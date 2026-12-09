@@ -86,6 +86,7 @@ function getSocketsByUsername(targetUsername) {
 }
 
 io.on('connection', (socket) => {
+    socket.on('msgr-call', (d) => { io.emit('msgr-call', d); });
     socket.on('register account', async ({ username, password }) => {
         const cleanUser = (username || '').trim();
         if (!cleanUser || !password) return socket.emit('auth error', 'Ilagay ang username at password.');
