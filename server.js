@@ -205,7 +205,7 @@ io.on('connection', (socket) => {
             if (!d || !d.username || !d.dataUrl) return;
             const u = d.username.trim().toLowerCase();
             await UserAvatar.findOneAndUpdate({ username: u }, { dataUrl: d.dataUrl }, { upsert: true });
-            io.emit('avatar updated', { username: u, dataUrl: d.dataUrl });
+            io.emit('avatar updated', { username: u, dataUrl: d.dataUrl }); socket.emit('avatar saved', { ok: true, username: u });
         } catch (e) {}
     });
     socket.on('disconnect', async () => {
