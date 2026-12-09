@@ -1,7 +1,28 @@
 (function(){
   var s = document.createElement("style");
-  s.textContent = "@media(max-width:700px){body,#chat-area,#sidebar{height:calc(100vh - 60px)!important;max-height:calc(100vh - 60px)!important}}";
+  s.textContent = "@media(max-width:700px){html,body{height:100%!important;overflow:hidden!important}#app,#chat-area,#sidebar{height:100%!important;max-height:100%!important}}";
   document.head.appendChild(s);
+
+  var inp = document.getElementById("photo-input");
+  if (inp) {
+    inp.onchange = function(e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function(ev) {
+        var img = new Image();
+        img.onload = function() {
+          var c = document.createElement("canvas"), max = 1024, w = img.width, h = img.height;
+          if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
+          c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+          socket.emit("chat message", { fromUser: currentUser, to: currentChat, text: "", image: c.toDataURL("image/jpeg", 0.8) });
+          inp.value = "";
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    };
+  }
 
   var h = document.getElementById("chat-header");
   if (!h || document.getElementById("call-controls")) return;
@@ -49,13 +70,14 @@
     pc=mkP(ap,t==="video");
     var of=await pc.createOffer();
     await pc.setLocalDescription(of);
-    socket.emit("call-user",{to:ap,offer:of,callType:t});
+    socket.emit("call-user",{from:currentUser,to:ap,offer:of,callType:t});
   }
 
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
   document.getElementById("b-vc").onclick=function(){goCall("video");};
 
   socket.on("incoming-call",function(d){
+    if(!d.to || d.to.toLowerCase()!==currentUser.toLowerCase()) return;
     ap=d.from;po=d.offer;pt=d.callType||"video";
     document.getElementById("cp-name").textContent=d.from;
     document.getElementById("cs-txt").textContent="Incoming "+pt+" call...";
@@ -85,7 +107,7 @@
   document.getElementById("b-dec").onclick=function(){if(ap)socket.emit("end-call",{to:ap});clean();};
   document.getElementById("b-end").onclick=function(){if(ap)socket.emit("end-call",{to:ap});clean();};
   document.getElementById("b-mic").onclick=function(){if(!ls)return;var t=ls.getAudioTracks()[0];if(t){t.enabled=!t.enabled;this.textContent=t.enabled?"Mute":"Unmute";}};
-  socket.on("call-answered",async function(d){eRing();if(pc)await pc.setRemoteDescription(new RTCSessionDescription(d.answer));sTime();});
-  socket.on("ice-candidate",async function(d){if(pc&&d.candidate)try{await pc.addIceCandidate(new RTCIceCandidate(d.candidate));}catch(e){}});
-  socket.on("call-ended",function(){clean();});
+  socket.on("call-answered",async function(d){if(d.to&&d.to.toLowerCase()!==currentUser.toLowerCase())return;eRing();if(pc)await pc.setRemoteDescription(new RTCSessionDescription(d.answer));sTime();});
+  socket.on("ice-candidate",async function(d){if(d.to&&d.to.toLowerCase()!==currentUser.toLowerCase())return;if(pc&&d.candidate)try{await pc.addIceCandidate(new RTCIceCandidate(d.candidate));}catch(e){}});
+  socket.on("call-ended",function(d){if(d&&d.to&&d.to.toLowerCase()!==currentUser.toLowerCase())return;clean();});
 })();
