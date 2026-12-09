@@ -72,14 +72,21 @@ const Message = mongoose.model('Message', msgSchema);
 
 const onlineUsers = {}; // socket.id -> username
 
-async function broadcastUserDirectory() {
-    const allUsers = await User.find({}, 'username').sort({ username: 1 });
-    const onlineSet = new Set(Object.values(onlineUsers));
-    const directory = allUsers.map(u => ({
-        username: u.username,
-        online: onlineSet.has(u.username)
-    }));
-    io.emit('user directory', directory);
+let dirTimer = null;
+function broadcastUserDirectory() {
+    if (dirTimer) return;
+    dirTimer = setTimeout(async () => {
+        dirTimer = null;
+        try {
+            const allUsers = await User.find({}, 'username').sort({ username: 1 }).limit(500).lean();
+            const onlineSet = new Set(Object.values(onlineUsers));
+            const directory = allUsers.map(u => ({
+                username: u.username,
+                online: onlineSet.has(u.username)
+            }));
+            io.emit('user directory', directory);
+        } catch (e) {}
+    }, 4000);
 }
 
 function getSocketsByUsername(targetUsername) {
@@ -107,12 +114,13 @@ io.on('connection', (socket) => {
     });
 
     async function loginSuccess(socket, username) {
-        onlineUsers[socket.id] = username;
+        onlineUsers[socket.id] = username; socket.join('user:' + username);
         const userHistory = await Message.find({
             $or: [{ to: 'global' }, { to: username }, { fromUser: username }]
-        }).sort({ createdAt: 1 }).limit(300);
+        }).sort({ createdAt: -1 }).limit(150).lean();
+        userHistory.reverse();
         socket.emit('login success', { username, history: userHistory });
-        await broadcastUserDirectory();
+        broadcastUserDirectory();
     }
 
     socket.on('typing', (data) => {
@@ -170,7 +178,7 @@ io.on('connection', (socket) => {
 
     socket.on('disconnect', async () => {
         delete onlineUsers[socket.id];
-        await broadcastUserDirectory();
+        broadcastUserDirectory();
     });
 });
 
