@@ -264,12 +264,16 @@
       if (isGlobHeader) {
         hdr.style.position = "relative";
         tEl.style.position = "absolute";
+        tEl.style.top = "66px";
+        tEl.style.zIndex = "20";
         tEl.style.left = "50%";
         tEl.style.transform = "translateX(-50%)";
         tEl.style.justifyContent = "center";
         tEl.style.textAlign = "center";
         tEl.style.pointerEvents = "none";
       } else {
+        tEl.style.top = "";
+        tEl.style.zIndex = "";
         tEl.style.position = "";
         tEl.style.left = "";
         tEl.style.transform = "";
