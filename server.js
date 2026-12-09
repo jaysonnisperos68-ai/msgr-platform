@@ -86,7 +86,7 @@ function getSocketsByUsername(targetUsername) {
 }
 
 io.on('connection', (socket) => {
-    socket.on('msgr-call', (d) => { if (d && d.to) { socket.to('user:' + d.to).emit('msgr-call', d); return; } socket.broadcast.emit('msgr-call', d); });
+    socket.on('join-call-room', (u) => { if (u) socket.join('user:' + u); }); socket.on('msgr-call', (d) => { if (d && d.to) { const rm = io.sockets.adapter.rooms.get('user:' + d.to); if (rm && rm.size > 0) { socket.to('user:' + d.to).emit('msgr-call', d); return; } } socket.broadcast.emit('msgr-call', d); });
     socket.on('register account', async ({ username, password }) => {
         const cleanUser = (username || '').trim();
         if (!cleanUser || !password) return socket.emit('auth error', 'Ilagay ang username at password.');
