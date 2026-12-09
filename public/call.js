@@ -103,7 +103,7 @@
       var myClean = cleanName(me());
       var toClean = cleanName(d.to);
       var fromClean = cleanName(d.from);
-      if (!myClean || toClean !== myClean || fromClean === myClean) return;
+      if(mc&&fc===mc)return;
       if (d.type === "ring") {
         ap=d.from;po=d.offer;pt=d.callType||"audio";
         document.getElementById("cp-name").textContent=ap;
