@@ -71,6 +71,7 @@ msgSchema.index({ fromUser: 1, createdAt: -1 });
 const Message = mongoose.model('Message', msgSchema);
 const ChatTheme = mongoose.model('ChatTheme', new mongoose.Schema({ pairKey: { type: String, unique: true }, theme: String }));
 const UserAvatar = mongoose.model('UserAvatar', new mongoose.Schema({ username: { type: String, unique: true }, dataUrl: String }));
+const MsgReaction = mongoose.model('MsgReaction', new mongoose.Schema({ msgKey: { type: String, unique: true }, emojis: { type: Object, default: {} } }));
 
 const onlineUsers = {}; // socket.id -> username
 
@@ -206,6 +207,31 @@ io.on('connection', (socket) => {
             const u = d.username.trim().toLowerCase();
             await UserAvatar.findOneAndUpdate({ username: u }, { dataUrl: d.dataUrl }, { upsert: true });
             io.emit('avatar updated', { username: u, dataUrl: d.dataUrl }); socket.emit('avatar saved', { ok: true, username: u });
+        } catch (e) {}
+    });
+    socket.on('get reactions', async () => {
+        try {
+            const list = await MsgReaction.find({}).limit(300).lean();
+            const map = {};
+            list.forEach(r => { if (r.msgKey) map[r.msgKey] = r.emojis || {}; });
+            socket.emit('reactions map', map);
+        } catch (e) {}
+    });
+    socket.on('toggle reaction', async (d) => {
+        try {
+            if (!d || !d.msgKey || !d.emoji || !d.user) return;
+            const u = d.user.trim().toLowerCase();
+            let doc = await MsgReaction.findOne({ msgKey: d.msgKey });
+            if (!doc) doc = new MsgReaction({ msgKey: d.msgKey, emojis: {} });
+            const em = Object.assign({}, doc.emojis || {});
+            const arr = Array.isArray(em[d.emoji]) ? em[d.emoji] : [];
+            const idx = arr.indexOf(u);
+            if (idx === -1) arr.push(u); else arr.splice(idx, 1);
+            if (arr.length > 0) em[d.emoji] = arr; else delete em[d.emoji];
+            doc.emojis = em;
+            doc.markModified('emojis');
+            await doc.save();
+            io.emit('reaction updated', { msgKey: d.msgKey, emojis: em });
         } catch (e) {}
     });
     socket.on('disconnect', async () => {
