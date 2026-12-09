@@ -146,7 +146,7 @@
 
         socket.on('login success', ({ username, history }) => {
             currentUser = username;
-            localStorage.setItem('msgr_user', username);
+            localStorage.setItem("msgr_user", username); window._me = username;
             const tempPass = localStorage.getItem('msgr_temp_pass');
             if (tempPass) { localStorage.setItem('msgr_pass', tempPass); localStorage.removeItem('msgr_temp_pass'); }
             document.getElementById('auth-screen').style.display = 'none';
@@ -291,9 +291,20 @@
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
   }
-  function cleanName(str) { return String(str || "").replace(/[^a-zA-Z0-9_.-]/g, "").toLowerCase(); }
-  function me() { var el = document.getElementById("my-username"); return el ? el.textContent.trim() : ""; }
-  function peer() { var el = document.getElementById("chat-title"); if (!el) return ""; var t = el.textContent.trim(); return t.indexOf("Global") !== -1 ? "" : t; }
+  function cleanName(str) { return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function me() {
+    if (window._me) return window._me;
+    var s = localStorage.getItem("msgr_user");
+    if (s) return s;
+    var el = document.getElementById("my-username");
+    return el ? el.textContent.trim() : "";
+  }
+  function peer() {
+    var el = document.getElementById("chat-title");
+    if (!el) return "";
+    var t = el.textContent.split("\n")[0].trim();
+    return t.indexOf("Global") !== -1 ? "" : t;
+  }
 
   var h = document.getElementById("chat-header");
   if (!h || document.getElementById("call-controls")) return;
@@ -306,7 +317,7 @@
 
   var o = document.createElement("div");
   o.id = "call-overlay";
-  o.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.96);z-index:999999;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;";
+  o.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.96);z-index:2147483647;width:100vw;height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;";
   o.innerHTML = '<h2 id="cp-name" style="margin-bottom:4px;font-size:26px;">Calling...</h2><p id="cs-txt" style="color:#31a24c;margin-bottom:14px;font-size:15px;font-weight:bold;">Ringing...</p><audio id="r-aud" autoplay playsinline></audio><div id="vid-box" style="position:relative;width:100%;max-width:480px;aspect-ratio:4/3;background:#1e1e1e;border-radius:16px;overflow:hidden;margin-bottom:18px;"><video id="r-vid" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video><video id="l-vid" autoplay playsinline muted style="position:absolute;bottom:12px;right:12px;width:105px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #0084ff;background:#000;"></video></div><div id="inc-act" style="display:none;gap:16px;margin-bottom:12px;"><button id="b-acc" style="background:#31a24c;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Accept</button><button id="b-dec" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:16px;">Decline</button></div><div id="act-act" style="display:flex;gap:14px;"><button id="b-mic" style="background:#2a2a2a;border:none;color:#fff;padding:14px 22px;border-radius:26px;cursor:pointer;font-weight:bold;font-size:15px;">Mute</button><button id="b-end" style="background:#ff3b30;border:none;color:#fff;padding:14px 28px;border-radius:26px;font-weight:bold;cursor:pointer;font-size:15px;">End Call</button></div>';
   document.body.appendChild(o);
 
@@ -375,7 +386,7 @@
       var myClean = cleanName(me());
       var toClean = cleanName(d.to);
       var fromClean = cleanName(d.from);
-      if (!myClean || toClean !== myClean || fromClean === myClean) return;
+      if (!myClean || (toClean.indexOf(myClean) === -1 && myClean.indexOf(toClean) === -1) || fromClean === myClean) return;
       if (d.type === "ring") {
         ap=d.from;po=d.offer;pt=d.callType||"audio";
         document.getElementById("cp-name").textContent=ap;
