@@ -25,7 +25,7 @@
   picker.innerHTML = palette.map(function(e){ return '<span data-em="' + e + '">' + e + '</span>'; }).join("");
   document.body.appendChild(picker);
 
-  var activeTargetKey = "";
+  var activeTargetKey = "", pickerOpenedAt = 0;
   function getMe() {
     var saved = (localStorage.getItem("msgr_me") || "").trim().toLowerCase();
     if (saved) return saved;
@@ -47,7 +47,7 @@
     var y = clientY || rect.top;
     picker.style.left = Math.min(window.innerWidth - 250, Math.max(12, x - 90)) + "px";
     picker.style.top = Math.max(12, y - 56) + "px";
-    picker.style.display = "flex";
+    picker.style.display = "flex"; pickerOpenedAt = Date.now();
   }
 
   picker.onclick = function(e) {
@@ -59,7 +59,7 @@
   };
 
   document.addEventListener("click", function(e){
-    if (picker.style.display === "flex" && !picker.contains(e.target)) {
+    if (picker.style.display === "flex" && (Date.now() - pickerOpenedAt > 350) && !picker.contains(e.target)) {
       picker.style.display = "none";
     }
   });
