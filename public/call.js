@@ -9,7 +9,7 @@
   function cleanName(str) {
     return String(str || "").replace(/[^\w.-]/g, "").toLowerCase();
   }
-  function me() { if(window._me) return window._me; var s=localStorage.getItem("msgr_me"); if(s) return s;
+  function me() { var inp=document.querySelector("input"); if(inp&&inp.value.trim()) localStorage.setItem("msgr_me",inp.value.trim()); var s=localStorage.getItem("msgr_me"); if(s) return s; if(window._me) return window._me; var s=localStorage.getItem("msgr_me"); if(s) return s;
     var el = document.getElementById("my-username");
     return el ? el.textContent.trim() : "";
   }
