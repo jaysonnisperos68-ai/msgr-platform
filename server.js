@@ -65,7 +65,10 @@ const msgSchema = new mongoose.Schema({
     image: String,
     time: String,
     createdAt: { type: Date, default: Date.now }
-}));
+});
+msgSchema.index({ to: 1, createdAt: -1 });
+msgSchema.index({ fromUser: 1, createdAt: -1 });
+const Message = mongoose.model('Message', msgSchema);
 
 const onlineUsers = {}; // socket.id -> username
 
