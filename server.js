@@ -224,14 +224,29 @@ io.on('connection', (socket) => {
             let doc = await MsgReaction.findOne({ msgKey: d.msgKey });
             if (!doc) doc = new MsgReaction({ msgKey: d.msgKey, emojis: {} });
             const em = Object.assign({}, doc.emojis || {});
-            const arr = Array.isArray(em[d.emoji]) ? em[d.emoji] : [];
-            const idx = arr.indexOf(u);
-            if (idx === -1) arr.push(u); else arr.splice(idx, 1);
-            if (arr.length > 0) em[d.emoji] = arr; else delete em[d.emoji];
+            let hadSame = false;
+            Object.keys(em).forEach(k => {
+                const arr = Array.isArray(em[k]) ? em[k] : [];
+                const idx = arr.indexOf(u);
+                if (idx !== -1) {
+                    if (k === d.emoji) hadSame = true;
+                    arr.splice(idx, 1);
+                }
+                if (arr.length > 0) em[k] = arr; else delete em[k];
+            });
+            if (!hadSame) {
+                em[d.emoji] = em[d.emoji] || [];
+                em[d.emoji].push(u);
+            }
             doc.emojis = em;
             doc.markModified('emojis');
             await doc.save();
             io.emit('reaction updated', { msgKey: d.msgKey, emojis: em });
+        } catch (e) {}
+    });
+    socket.on('msg action', (d) => {
+        if (d && d.msgKey && d.type) io.emit('msg action sync', d);
+    });
         } catch (e) {}
     });
     socket.on('disconnect', async () => {
