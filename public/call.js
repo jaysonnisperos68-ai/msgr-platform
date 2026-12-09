@@ -1,39 +1,13 @@
 (function(){
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
+  }
   var s = document.createElement("style");
   s.textContent = "@media(max-width:700px){html,body{height:100%!important;overflow:hidden!important}#app,#chat-area,#sidebar{height:100%!important;max-height:100%!important}}";
   document.head.appendChild(s);
 
-  function me() {
-    var el = document.getElementById("my-username");
-    return el ? el.textContent.trim() : "";
-  }
-  function peer() {
-    var el = document.getElementById("chat-title");
-    if (!el) return "";
-    var t = el.textContent.trim();
-    return t.indexOf("Global") !== -1 ? "" : t;
-  }
-
-  var inp = document.getElementById("photo-input");
-  if (inp) {
-    inp.onchange = function(e) {
-      var f = e.target.files[0];
-      if (!f) return;
-      var r = new FileReader();
-      r.onload = function(ev) {
-        var img = new Image();
-        img.onload = function() {
-          var c = document.createElement("canvas"), max = 1024, w = img.width, h = img.height;
-          if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
-          c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
-          socket.emit("chat message", { fromUser: me(), to: peer() || "global", text: "", image: c.toDataURL("image/jpeg", 0.8) });
-          inp.value = "";
-        };
-        img.src = ev.target.result;
-      };
-      r.readAsDataURL(f);
-    };
-  }
+  function me() { var el = document.getElementById("my-username"); return el ? el.textContent.trim() : ""; }
+  function peer() { var el = document.getElementById("chat-title"); if (!el) return ""; var t = el.textContent.trim(); return t.indexOf("Global") !== -1 ? "" : t; }
 
   var h = document.getElementById("chat-header");
   if (!h || document.getElementById("call-controls")) return;
@@ -42,10 +16,7 @@
   c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
   c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
-
-  setInterval(function(){
-    c.style.display = peer() ? "flex" : "none";
-  }, 300);
+  setInterval(function(){ c.style.display = peer() ? "flex" : "none"; }, 300);
 
   var o = document.createElement("div");
   o.id = "call-overlay";
@@ -56,6 +27,10 @@
   var pc=null, ls=null, ap=null, po=null, pt="audio", rt=null, ct=null, sc=0;
   var cfg={iceServers:[{urls:"stun:https://google.com"},{urls:"stun:https://google.com"}]};
 
+  function sendSig(to, payload) {
+    socket.emit("chat message", { fromUser: me(), to: to, text: "__SIG__:" + JSON.stringify(payload) });
+  }
+
   function beep(){try{var x=new(window.AudioContext||window.webkitAudioContext)(),q=x.createOscillator(),g=x.createGain();q.frequency.value=520;g.gain.value=0.1;q.connect(g);g.connect(x.destination);q.start();setTimeout(function(){q.stop();x.close();},250);}catch(e){}}
   function sRing(){eRing();beep();rt=setInterval(beep,1400);}
   function eRing(){if(rt){clearInterval(rt);rt=null;}}
@@ -65,7 +40,7 @@
   async function getM(v){try{return await navigator.mediaDevices.getUserMedia({audio:true,video:v});}catch(e){try{return await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){return null;}}}
   function mkP(p,v){
     var cn=new RTCPeerConnection(cfg);
-    cn.onicecandidate=function(e){if(e.candidate)socket.emit("ring-ice",{from:me(),to:p,candidate:e.candidate});};
+    cn.onicecandidate=function(e){if(e.candidate)sendSig(p,{type:"ice",candidate:e.candidate});};
     cn.ontrack=function(e){
       eRing();
       var stream=e.streams[0];
@@ -97,24 +72,45 @@
     pc=mkP(ap,t==="video");
     var of=await pc.createOffer();
     await pc.setLocalDescription(of);
-    socket.emit("ring-peer",{from:me(),to:ap,offer:of,callType:t});
+    sendSig(ap,{type:"ring",offer:of,callType:t});
   }
 
   document.getElementById("b-ac").onclick=function(){goCall("audio");};
   document.getElementById("b-vc").onclick=function(){goCall("video");};
 
-  socket.on("incoming-call",function(d){
-    var myName=me();
-    if(!myName || !d.to || d.to.toLowerCase()!==myName.toLowerCase()) return;
-    ap=d.from;po=d.offer;pt=d.callType||"audio";
-    document.getElementById("cp-name").textContent=d.from;
-    document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
-    document.getElementById("inc-act").style.display="flex";
-    document.getElementById("act-act").style.display="none";
-    document.getElementById("vid-box").style.display=(pt==="video")?"block":"none";
-    o.style.display="flex";
-    sRing();
-  });
+  setInterval(function(){
+    if (typeof allMessages === "undefined") return;
+    var myName = me().toLowerCase();
+    for (var i = allMessages.length - 1; i >= 0; i--) {
+      var m = allMessages[i];
+      if (m && m.text && m.text.indexOf("__SIG__:") === 0) {
+        var raw = m.text.slice(8);
+        allMessages.splice(i, 1);
+        if (typeof renderMessages === "function") renderMessages();
+        if (m.to && m.to.toLowerCase() === myName && m.fromUser.toLowerCase() !== myName) {
+          try {
+            var d = JSON.parse(raw);
+            if (d.type === "ring") {
+              ap=m.fromUser;po=d.offer;pt=d.callType||"audio";
+              document.getElementById("cp-name").textContent=ap;
+              document.getElementById("cs-txt").textContent="Incoming "+(pt==="video"?"Video":"Voice")+" Call...";
+              document.getElementById("inc-act").style.display="flex";
+              document.getElementById("act-act").style.display="none";
+              document.getElementById("vid-box").style.display=(pt==="video")?"block":"none";
+              o.style.display="flex";
+              sRing();
+            } else if (d.type === "ans") {
+              eRing(); if(pc) pc.setRemoteDescription(new RTCSessionDescription(d.answer)); sTime();
+            } else if (d.type === "ice") {
+              if(pc && d.candidate) pc.addIceCandidate(new RTCIceCandidate(d.candidate)).catch(function(){});
+            } else if (d.type === "end") {
+              clean();
+            }
+          } catch(e){}
+        }
+      }
+    }
+  }, 200);
 
   document.getElementById("b-acc").onclick=async function(){
     eRing();
@@ -129,14 +125,11 @@
     await pc.setRemoteDescription(new RTCSessionDescription(po));
     var an=await pc.createAnswer();
     await pc.setLocalDescription(an);
-    socket.emit("ring-answer",{from:me(),to:ap,answer:an});
+    sendSig(ap,{type:"ans",answer:an});
     sTime();
   };
 
-  document.getElementById("b-dec").onclick=function(){if(ap)socket.emit("ring-end",{from:me(),to:ap});clean();};
-  document.getElementById("b-end").onclick=function(){if(ap)socket.emit("ring-end",{from:me(),to:ap});clean();};
+  document.getElementById("b-dec").onclick=function(){if(ap)sendSig(ap,{type:"end"});clean();};
+  document.getElementById("b-end").onclick=function(){if(ap)sendSig(ap,{type:"end"});clean();};
   document.getElementById("b-mic").onclick=function(){if(!ls)return;var t=ls.getAudioTracks()[0];if(t){t.enabled=!t.enabled;this.textContent=t.enabled?"Mute":"Unmute";}};
-  socket.on("call-answered",async function(d){var myName=me();if(!myName||!d.to||d.to.toLowerCase()!==myName.toLowerCase())return;eRing();if(pc)await pc.setRemoteDescription(new RTCSessionDescription(d.answer));sTime();});
-  socket.on("ice-candidate",async function(d){var myName=me();if(!myName||!d.to||d.to.toLowerCase()!==myName.toLowerCase())return;if(pc&&d.candidate)try{await pc.addIceCandidate(new RTCIceCandidate(d.candidate));}catch(e){}});
-  socket.on("call-ended",function(d){var myName=me();if(d&&d.to&&myName&&d.to.toLowerCase()!==myName.toLowerCase())return;clean();});
 })();
