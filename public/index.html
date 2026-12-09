@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSGR</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icon-192.png" type="image/png">
+    <meta name="theme-color" content="#0084ff">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #121212; color: #fff; height: 100vh; display: flex; overflow: hidden; }
+        #auth-screen { position: fixed; inset: 0; background: #121212; display: flex; align-items: center; justify-content: center; z-index: 100; }
+        .auth-box { background: #1e1e1e; padding: 28px; border-radius: 16px; width: 90%; max-width: 360px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
+        .auth-box h1 { color: #0084ff; margin-bottom: 6px; font-size: 28px; }
+        .auth-box p { color: #aaa; font-size: 13px; margin-bottom: 20px; }
+        .auth-box input { width: 100%; padding: 12px 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #333; background: #2a2a2a; color: #fff; font-size: 15px; outline: none; }
+        .auth-box button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #0084ff; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; margin-bottom: 10px; }
+        .auth-box button.secondary { background: #2c2c2c; color: #ddd; }
+        #auth-error { color: #ff5c5c; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+
+        #sidebar { width: 270px; background: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 16px; border-bottom: 1px solid #2b2b2b; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-header h2 { font-size: 18px; color: #0084ff; }
+        .logout-btn { background: #2c2c2c; border: none; color: #ccc; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+        .section-label { padding: 10px 16px 6px; font-size: 11px; text-transform: uppercase; color: #888; letter-spacing: 0.5px; }
+        #user-list { flex: 1; overflow-y: auto; padding: 4px 8px; }
+        .chat-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; cursor: pointer; margin-bottom: 4px; transition: 0.15s; }
+        .chat-item:hover { background: #252525; }
+        .chat-item.active { background: #0084ff22; border: 1px solid #0084ff55; }
+        .chat-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .dot.online { background: #31a24c; box-shadow: 0 0 6px #31a24c; }
+        .dot.offline { background: #666; }
+        .chat-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .badge { background: #ff3b30; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 12px; }
+
+        #chat-area { flex: 1; display: flex; flex-direction: column; background: #121212; position: relative; }
+        #chat-header { padding: 14px 18px; border-bottom: 1px solid #2b2b2b; display: flex; align-items: center; gap: 12px; background: #181818; }
+        #menu-btn { display: none; background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+        #chat-title { font-weight: bold; font-size: 16px; }
+        #chat-status { font-size: 12px; color: #888; }
+        #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+        .msg.mine { align-self: flex-end; background: #0084ff; color: #fff; border-bottom-right-radius: 4px; }
+        .msg.theirs { align-self: flex-start; background: #262626; color: #eee; border-bottom-left-radius: 4px; }
+        .msg-sender { font-size: 11px; opacity: 0.75; margin-bottom: 3px; font-weight: 600; }
+        .msg-time { font-size: 10px; opacity: 0.65; text-align: right; margin-top: 4px; }
+        .msg img { max-width: 100%; max-height: 260px; border-radius: 10px; margin-top: 5px; display: block; cursor: pointer; }
+        #typing-indicator { padding: 0 18px 6px; font-size: 12px; color: #888; min-height: 20px; font-style: italic; }
+
+        #emoji-bar { display: none; padding: 8px 14px; background: #1e1e1e; border-top: 1px solid #2b2b2b; gap: 8px; flex-wrap: wrap; }
+        .emoji-btn { background: none; border: none; font-size: 22px; cursor: pointer; padding: 2px 4px; }
+        #input-bar { padding: 12px 14px; background: #181818; border-top: 1px solid #2b2b2b; display: flex; align-items: center; gap: 8px; }
+        .icon-btn { background: #2a2a2a; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        #msg-input { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; background: #2a2a2a; color: #fff; font-size: 14px; outline: none; }
+        #send-btn { background: #0084ff; border: none; color: #fff; padding: 0 16px; height: 38px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+
+        @media (max-width: 700px) {
+            #sidebar { position: fixed; inset: 0 auto 0 0; z-index: 50; transform: translateX(-100%); transition: 0.25s; }
+            #sidebar.open { transform: translateX(0); }
+            #menu-btn { display: block; }
+        }
+    </style>
+<style>
+html, body { height: 100dvh !important; max-height: 100dvh !important; overflow: hidden !important; }
+#app, #chat-screen, #main-chat { height: 100dvh !important; max-height: 100dvh !important; }
+#messages { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; }
+#input-bar, #chat-form { flex-shrink: 0 !important; position: sticky !important; bottom: 0 !important; z-index: 50 !important; }
+</style>
+</head>
+<body>
+    <div id="auth-screen">
+        <div class="auth-box">
+            <h1>MSGR</h1>
+            <p>Cloud Messaging Platform</p>
+            <div id="auth-error"></div>
+            <input type="text" id="username-input" placeholder="Username" autocomplete="off">
+            <input type="password" id="password-input" placeholder="Password">
+            <button onclick="submitAuth('login account')">Log In</button>
+            <button class="secondary" onclick="submitAuth('register account')">Create Permanent Account</button>
+        </div>
+    </div>
+
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <h2 id="me-label">MSGR</h2>
+            <button class="logout-btn" onclick="logout()">Log out</button>
+        </div>
+        <div class="section-label">Rooms & All Users</div>
+        <div id="user-list"></div>
+    </div>
+
+    <div id="chat-area">
+        <div id="chat-header">
+            <button id="menu-btn" onclick="toggleSidebar()">☰</button>
+            <div>
+                <div id="chat-title">🌐 Global Room</div>
+                <div id="chat-status">Everyone in MSGR</div>
+            </div>
+        </div>
+        <div id="messages"></div>
+        <div id="typing-indicator"></div>
+        <div id="emoji-bar">
+            <button class="emoji-btn" onclick="addEmoji('😀')">😀</button>
+            <button class="emoji-btn" onclick="addEmoji('😂')">😂</button>
+            <button class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
+            <button class="emoji-btn" onclick="addEmoji('👍')">👍</button>
+            <button class="emoji-btn" onclick="addEmoji('🔥')">🔥</button>
+            <button class="emoji-btn" onclick="addEmoji('🎉')">🎉</button>
+            <button class="emoji-btn" onclick="addEmoji('🙏')">🙏</button>
+            <button class="emoji-btn" onclick="addEmoji('😎')">😎</button>
+        </div>
+        <form id="input-bar" onsubmit="sendMessage(event)">
+            <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="sendPhoto(event)">
+            <button type="button" class="icon-btn" onclick="document.getElementById('photo-input').click()" title="Send Photo">📷</button>
+            <button type="button" class="icon-btn" onclick="toggleEmoji()" title="Emojis">😊</button>
+            <input type="text" id="msg-input" placeholder="Type a message..." oninput="emitTyping()" autocomplete="off">
+            <button type="submit" id="send-btn">Send</button>
+        </form>
+    </div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        window.socket=io();const socket=window.socket;
+        let currentUser = '';
+        let currentChat = 'global';
+        let allMessages = [];
+        let directory = [];
+        let unreadCounts = {};
+        let typingTimeout;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUser = localStorage.getItem('msgr_user');
+            const savedPass = localStorage.getItem('msgr_pass');
+            if (savedUser && savedPass) window._me=document.querySelector('input').value.trim();localStorage.setItem('msgr_me',window._me);socket.emit('login account', { username: savedUser, password: savedPass });
+        });
+
+        function submitAuth(eventType) {
+            const username = document.getElementById('username-input').value.trim(); if(typeof username==='string'&&username.trim())localStorage.setItem('msgr_me',username.trim());
+            const password = document.getElementById('password-input').value;
+            localStorage.setItem('msgr_temp_pass', password);
+            socket.emit(eventType, { username, password });
+        }
+
+        function logout() {
+            localStorage.removeItem('msgr_user');
+            localStorage.removeItem('msgr_pass');
+            location.reload();
+        }
+
+        socket.on('auth error', (msg) => { document.getElementById('auth-error').textContent = msg; });
+
+        socket.on('login success', ({ username, history }) => {
+            currentUser = username;
+            localStorage.setItem('msgr_user', username);
+            const tempPass = localStorage.getItem('msgr_temp_pass');
+            if (tempPass) { localStorage.setItem('msgr_pass', tempPass); localStorage.removeItem('msgr_temp_pass'); }
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('me-label').textContent = '👤 ' + username;
+            allMessages = history || [];
+            renderSidebar();
+            renderMessages();
+        });
+
+        socket.on('user directory', (list) => {
+            directory = list;
+            renderSidebar();
+            updateHeaderStatus();
+        });
+
+        function renderSidebar() {
+            const listEl = document.getElementById('user-list');
+            listEl.innerHTML = '';
+
+            const globalUnread = unreadCounts['global'] || 0;
+            const globalDiv = document.createElement('div');
+            globalDiv.className = 'chat-item' + (currentChat === 'global' ? ' active' : '');
+            globalDiv.innerHTML = `<div class="chat-left"><span class="dot online"></span><span class="chat-name">🌐 Global Room</span></div>` +
+                (globalUnread ? `<span class="badge">${globalUnread}</span>` : '');
+            globalDiv.onclick = () => selectChat('global');
+            listEl.appendChild(globalDiv);
+
+            directory.filter(u => u.username !== currentUser).forEach(u => {
+                const unread = unreadCounts[u.username] || 0;
+                const item = document.createElement('div');
+                item.className = 'chat-item' + (currentChat === u.username ? ' active' : '');
+                item.innerHTML = `<div class="chat-left"><span class="dot ${u.online ? 'online' : 'offline'}"></span><span class="chat-name">${u.username}</span></div>` +
+                    (unread ? `<span class="badge">${unread}</span>` : '');
+                item.onclick = () => selectChat(u.username);
+                listEl.appendChild(item);
+            });
+        }
+
+        function selectChat(target) {
+            currentChat = target;
+            unreadCounts[target] = 0;
+            document.getElementById('typing-indicator').textContent = '';
+            renderSidebar();
+            updateHeaderStatus();
+            renderMessages();
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        function updateHeaderStatus() {
+            if (currentChat === 'global') {
+                document.getElementById('chat-title').textContent = '🌐 Global Room';
+                const onlineCount = directory.filter(u => u.online).length;
+                document.getElementById('chat-status').textContent = `${onlineCount} online • ${directory.length} total users`;
+            } else {
+                const userObj = directory.find(u => u.username === currentChat); if(typeof username==='string'&&username.trim())localStorage.setItem('msgr_me',username.trim());
+                document.getElementById('chat-title').textContent = currentChat;
+                document.getElementById('chat-status').textContent = userObj && userObj.online ? '🟢 Online' : '⚫ Offline';
+            }
+        }
+
+        function renderMessages() {
+            const box = document.getElementById('messages');
+            box.innerHTML = '';
+            const filtered = allMessages.filter(m => {
+                if (currentChat === 'global') return m.to === 'global';
+                return (m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser);
+            });
+            filtered.forEach(m => {
+                const mine = m.fromUser === currentUser;
+                const div = document.createElement('div');
+                div.className = 'msg ' + (mine ? 'mine' : 'theirs');
+                let html = '';
+                if (!mine && currentChat === 'global') html += `<div class="msg-sender">${m.fromUser}</div>`;
+                if (m.text) html += `<div>${escapeHtml(m.text)}</div>`;
+                if (m.image) html += `<img src="${m.image}" onclick="window.open(this.src)">`;
+                html += `<div class="msg-time">${m.time || ''}</div>`;
+                div.innerHTML = html;
+                box.appendChild(div);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        socket.on('chat message', (msg) => {
+            allMessages.push(msg);
+            const belongsHere = (currentChat === 'global' && msg.to === 'global') ||
+                (currentChat !== 'global' && ((msg.fromUser === currentUser && msg.to === currentChat) || (msg.fromUser === currentChat && msg.to === currentUser)));
+            if (belongsHere) {
+                renderMessages();
+            } else {
+                const key = msg.to === 'global' ? 'global' : msg.fromUser;
+                unreadCounts[key] = (unreadCounts[key] || 0) + 1;
+                renderSidebar();
+            }
+        });
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('msg-input');
+            const text = input.value.trim();
+            if (!text) return;
+            socket.emit('chat message', { to: currentChat, text });
+            input.value = '';
+        }
+
+        function sendPhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => socket.emit('chat message', { to: currentChat, image: reader.result });
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        function emitTyping() { socket.emit('typing', { to: currentChat }); }
+        socket.on('typing', (data) => {
+            const match = (currentChat === 'global' && data.to === 'global') || (currentChat === data.fromUser && data.to === currentUser);
+            if (!match) return;
+            const el = document.getElementById('typing-indicator');
+            el.textContent = `${data.fromUser} is typing...`;
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => { el.textContent = ''; }, 2000);
+        });
+
+        function toggleEmoji() {
+            const bar = document.getElementById('emoji-bar');
+            bar.style.display = bar.style.display === 'flex' ? 'none' : 'flex';
+        }
+        function addEmoji(em) {
+            const inp = document.getElementById('msg-input');
+            inp.value += em;
+            inp.focus();
+        }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        }
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+    </script>
+<script src='/call.js'></script>
+<script src="/notify.js"></script>
+<script src="/theme.js"></script>
+<script src="/settings.js"></script>
+<script src="/avatars.js"></script>
+<script src="/reactions.js"></script>
+</body>
+</html>
+<script>
+(function(){
+  var ul = document.getElementById("user-list");
+  if (ul && !document.getElementById("user-search")) {
+    var inp = document.createElement("input");
+    inp.id = "user-search";
+    inp.placeholder = "Search users...";
+    inp.style.cssText = "margin:6px 8px;padding:8px 12px;border-radius:10px;border:1px solid #333;background:#2a2a2a;color:#fff;font-size:13px;outline:none;width:calc(100% - 16px);";
+    inp.oninput = function() {
+      var q = inp.value.toLowerCase();
+      document.querySelectorAll("#user-list .chat-item").forEach(function(item, idx) {
+        if (idx === 0) return;
+        item.style.display = item.textContent.toLowerCase().indexOf(q) !== -1 ? "flex" : "none";
+      });
+    };
+    ul.parentNode.insertBefore(inp, ul);
+  }
+  setInterval(function() {
+    document.querySelectorAll(".msg.mine .msg-time").forEach(function(t) {
+      if (t.querySelector(".unsend-btn")) return;
+      var u = document.createElement("span");
+      u.className = "unsend-btn";
+      u.textContent = " • Unsend";
+      u.style.cssText = "cursor:pointer;text-decoration:underline;margin-left:5px;";
+      u.onclick = function() {
+        if (confirm("Unsend this message?")) {
+          var box = t.parentElement;
+          var txt = box.children[0] ? box.children[0].textContent : "";
+          var found = allMessages.find(function(m) { return m.fromUser === currentUser && (m.text === txt || !m.text); });
+          if (found) {
+            if (found._id) socket.emit("delete message", { msgId: found._id });
+            allMessages = allMessages.filter(function(x) { return x !== found; });
+            renderMessages();
+          }
+        }
+      };
+      t.appendChild(u);
+    });
+  }, 500);
+  socket.on("message deleted", function(d) {
+    allMessages = allMessages.filter(function(m) { return m._id !== d.msgId; });
+    renderMessages();
+  });
+})();
+</script>
