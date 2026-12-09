@@ -25,7 +25,7 @@
     #messages > * { max-width: min(65%, 560px) !important; word-break: break-word !important; overflow-wrap: anywhere !important; box-sizing: border-box !important; }
     @media (max-width: 600px) {
       #messages { padding-left: 10px !important; padding-right: 10px !important; }
-      #messages > * { max-width: calc(100vw - 118px) !important; font-size: 14px !important; }
+      #messages > * { max-width: calc(100vw - 124px) !important; font-size: 14px !important; }
       .msgr-side-meta { font-size: 10px !important; gap: 2px !important; }
     }
     @media (min-width: 601px) and (max-width: 1024px) {
@@ -334,7 +334,7 @@
         el.style.overflow = "visible";
         if (el.getBoundingClientRect().left > window.innerWidth * 0.45) {
           side.style.left = "auto";
-          side.style.right = "calc(100% + 8px)";
+          side.style.right = "calc(100% + 8px)"; el.style.marginLeft = "86px";
           side.style.flexDirection = "row-reverse";
         }
         el.appendChild(side);
