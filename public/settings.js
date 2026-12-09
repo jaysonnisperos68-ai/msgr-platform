@@ -2,11 +2,11 @@
   var style = document.createElement("style");
   style.textContent = `
     #theme-btn, #tone-btn { display: none !important; }
-    #settings-screen { display: none; position: fixed; inset: 0; background: #121212; z-index: 2147483000; flex-direction: column; color: #fff; font-family: sans-serif; }
+    #settings-screen { display: none; position: fixed; inset: 0; background: #121212; z-index: 2147483000; flex-direction: column; color: #fff; font-family: sans-serif; overflow-y: auto; }
     .set-top { display: flex; align-items: center; gap: 12px; padding: 16px 18px; background: #1c1c1c; border-bottom: 1px solid #2e2e2e; }
     .set-back { background: #2a2a2a; border: 1px solid #444; color: #fff; padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold; }
     .set-body { padding: 20px 18px; max-width: 520px; width: 100%; margin: 0; box-sizing: border-box; }
-    .set-card { width: 100%; background: #1e1e1e; border: 1px solid #333; color: #fff; padding: 16px 18px; border-radius: 14px; cursor: pointer; font-size: 15px; text-align: left; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .set-card { width: 100%; background: #1e1e1e; border: 1px solid #333; color: #fff; padding: 16px 18px; border-radius: 14px; cursor: pointer; font-size: 15px; text-align: left; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; }
     .set-card:hover { background: #292929; }
     .ai-box { width: 100%; background: #1e1e1e; border: 1px solid #3a2d5c; color: #fff; padding: 16px 18px; border-radius: 14px; margin-bottom: 12px; box-sizing: border-box; }
     .ai-row { display: flex; gap: 8px; margin-top: 10px; }
@@ -24,9 +24,10 @@
     </div>
     <div class="set-body">
       <div style="font-size:12px;color:#999;margin-bottom:10px;letter-spacing:0.5px;">PROFILE &amp; PREFERENCES</div>
-      <div class="set-card" style="cursor:default;">
-        <div><div style="font-weight:bold;">Profile Picture</div><div id="set-av-status" style="font-size:12px;color:#aaa;margin-top:2px;">Upload a custom photo visible to everyone</div></div>
-        <label for="avatar-file-inp" style="background:#0084ff;color:#fff;padding:8px 14px;border-radius:10px;font-weight:bold;font-size:13px;cursor:pointer;">Upload</label>
+      <div class="set-card" style="cursor:default;gap:12px;">
+        <img id="set-av-preview" src="" style="display:none;width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #0084ff;flex-shrink:0;" />
+        <div style="flex:1;"><div style="font-weight:bold;">Profile Picture</div><div id="set-av-status" style="font-size:12px;color:#aaa;margin-top:2px;">Tap Upload to choose a photo</div></div>
+        <label for="avatar-file-inp" style="background:#0084ff;color:#fff;padding:8px 14px;border-radius:10px;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0;">Upload</label>
         <input id="avatar-file-inp" type="file" accept="image/*" style="display:none;" />
       </div>
       <button id="set-theme-row" class="set-card">
@@ -35,7 +36,7 @@
       </button>
       <div class="ai-box">
         <div style="font-weight:bold;font-size:15px;">&#10024; AI Theme Generator</div>
-        <div style="font-size:12px;color:#aaa;margin-top:2px;">Type any mood or vibe (e.g. "sunset beach", "sakura", "cyberpunk neon")</div>
+        <div style="font-size:12px;color:#aaa;margin-top:2px;">Type any mood or vibe (Tagalog or English)</div>
         <div class="ai-row">
           <input id="ai-theme-input" class="ai-inp" type="text" placeholder="Describe a theme..." />
           <button id="ai-theme-gen" class="ai-btn">Generate</button>
@@ -50,9 +51,13 @@
   document.body.appendChild(screen);
 
   document.getElementById("set-back-btn").onclick = function() { screen.style.display = "none"; };
+
   document.getElementById("avatar-file-inp").onchange = function(e) {
     var file = e.target.files && e.target.files[0];
     if (!file) return;
+    var st = document.getElementById("set-av-status");
+    st.style.color = "#f59e0b";
+    st.textContent = "Uploading photo...";
     var reader = new FileReader();
     reader.onload = function(ev) {
       var img = new Image();
@@ -63,13 +68,16 @@
         var min = Math.min(img.width, img.height);
         ctx.drawImage(img, (img.width - min)/2, (img.height - min)/2, min, min, 0, 0, 160, 160);
         var dataUrl = c.toDataURL("image/jpeg", 0.78);
+        var prev = document.getElementById("set-av-preview");
+        prev.src = dataUrl;
+        prev.style.display = "block";
         if (typeof window.msgrUploadAvatar === "function") window.msgrUploadAvatar(dataUrl);
-        document.getElementById("set-av-status").textContent = "Profile picture updated!";
       };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   };
+
   document.getElementById("ai-theme-gen").onclick = function() {
     var inp = document.getElementById("ai-theme-input");
     var prompt = (inp.value || "").trim();
@@ -82,6 +90,20 @@
   };
 
   setInterval(function(){
+    if (typeof socket !== "undefined" && socket && !socket._avAckBound) {
+      socket._avAckBound = true;
+      socket.on("avatar saved", function(res){
+        var st = document.getElementById("set-av-status");
+        if (!st) return;
+        if (res && res.ok) {
+          st.style.color = "#31a24c";
+          st.textContent = "Success! Profile picture saved for " + res.username;
+        } else {
+          st.style.color = "#ff3b30";
+          st.textContent = "Failed: " + ((res && res.msg) || "Try again");
+        }
+      });
+    }
     var h = document.getElementById("chat-header");
     if (!h) return;
     var btn = document.getElementById("settings-btn");

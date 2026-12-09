@@ -81,7 +81,7 @@
     if (el.dataset.cleanName) return el.dataset.cleanName;
     var clone = el.cloneNode(true);
     clone.querySelectorAll(".msgr-avatar-badge").forEach(function(b){ b.remove(); });
-    var raw = clone.innerText.split("\n")[0].trim();
+    var raw = clone.innerText.split("\n")[0].replace(/\s*(online|offline)$/i, "").trim();
     if (raw) el.dataset.cleanName = raw;
     return raw;
   }
@@ -113,7 +113,7 @@
     if (title) {
       var cloneT = title.cloneNode(true);
       cloneT.querySelectorAll(".msgr-avatar-badge").forEach(function(b){ b.remove(); });
-      var name = cloneT.innerText.split("\n")[0].trim();
+      var name = cloneT.innerText.split("\n")[0].replace(/\s*(online|offline)$/i, "").trim();
       var key = name.toLowerCase();
       var hasPic = avatarMap[key] ? "1" : "0";
       var existing = title.querySelector(".msgr-avatar-badge");
