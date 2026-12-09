@@ -5,7 +5,7 @@
   function cleanId(name) {
     return "msgr_v1_" + String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
-  function me() { var el = document.querySelector('#sidebar h3, #sidebar .user-name, #my-username'); if (el && el.textContent.trim() && el.textContent.trim() !== 'MSGR') return el.textContent.trim(); if (typeof currentUser !== 'undefined' && currentUser) return currentUser; var inp = document.querySelector('#auth-screen input'); if (inp && inp.value.trim()) localStorage.setItem('msgr_me', inp.value.trim());
+  function me() { var b = document.querySelectorAll('button'); b.forEach(function(btn){ if(!btn._hk && (btn.textContent.includes('Log In')||btn.textContent.includes('Register'))){ btn._hk=true; btn.addEventListener('click', function(){ var inp=document.querySelector('input'); if(inp&&inp.value.trim()) localStorage.setItem('msgr_me', inp.value.trim()); }); } }); var el = document.querySelector('#sidebar h3, #sidebar .user-name, #my-username'); if (el && el.textContent.trim() && el.textContent.trim() !== 'MSGR') return el.textContent.trim(); if (typeof currentUser !== 'undefined' && currentUser) return currentUser; var inp = document.querySelector('#auth-screen input'); if (inp && inp.value.trim()) localStorage.setItem('msgr_me', inp.value.trim());
     var s = localStorage.getItem("msgr_me");
     if (s) return s;
     var el = document.getElementById("my-username");
@@ -22,10 +22,10 @@
   if (!h || document.getElementById("call-controls")) return;
   var c = document.createElement("div");
   c.id = "call-controls";
-  c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;";
+  c.style.cssText = "margin-left:auto;display:none;align-items:center;gap:8px;"; var tag=document.createElement('span'); tag.id='pjs-tag'; tag.style.cssText='font-size:10px;color:#31a24c;'; c.appendChild(tag);
   c.innerHTML = '<button id="b-ac" style="background:#31a24c;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Call</button><button id="b-vc" style="background:#0084ff;border:none;color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;">Video</button>';
   h.appendChild(c);
-  setInterval(function(){ c.style.display = peerName() ? "flex" : "none"; }, 300);
+  setInterval(function(){ c.style.display = peerName() ? 'flex' : 'none'; var tg=document.getElementById('pjs-tag'); if(tg) tg.textContent = myPeerId ? '['+myPeerId.replace('msgr_v1_','')+']' : '[no-id]'; }, 300);
 
   var o = document.createElement("div");
   o.id = "call-overlay";
