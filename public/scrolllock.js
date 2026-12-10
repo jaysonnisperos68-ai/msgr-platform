@@ -1,11 +1,37 @@
 (function(){
   const style = document.createElement('style');
   style.textContent = `
-    html, body { overscroll-behavior: none !important; }
+    html, body {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: manipulation;
+    }
+    #chat-area {
+      height: 100% !important;
+      max-height: 100% !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
     #messages {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
       overflow-anchor: none !important;
-      overscroll-behavior-y: contain !important;
+      overscroll-behavior: contain !important;
       scroll-behavior: auto !important;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y !important;
+    }
+    #input-bar {
+      flex-shrink: 0 !important;
+      position: relative !important;
+      bottom: auto !important;
     }
   `;
   document.head.appendChild(style);
@@ -14,17 +40,21 @@
   let lastChatTitle = '';
   let userScrolledUp = false;
   let forceSnap = true;
+  let isTouching = false;
 
   function snapBottom() {
     const box = document.getElementById('messages');
-    if (!box) return;
+    if (!box || isTouching) return;
     box.scrollTop = box.scrollHeight;
   }
 
   function init() {
     const box = document.getElementById('messages');
-    if (!box || box._steadyLock) return;
-    box._steadyLock = true;
+    if (!box || box._mobileSteadyLock) return;
+    box._mobileSteadyLock = true;
+
+    box.addEventListener('touchstart', () => { isTouching = true; }, { passive: true });
+    box.addEventListener('touchend', () => { setTimeout(() => { isTouching = false; }, 250); }, { passive: true });
 
     box.addEventListener('scroll', () => {
       const dist = box.scrollHeight - box.scrollTop - box.clientHeight;
@@ -37,8 +67,8 @@
         userScrolledUp = false;
         forceSnap = true;
         lastMsgCount = 0;
-        setTimeout(snapBottom, 60);
-        setTimeout(snapBottom, 250);
+        setTimeout(snapBottom, 80);
+        setTimeout(snapBottom, 300);
       }, true);
     }
 
@@ -47,7 +77,6 @@
     const sendBtn = document.getElementById('send-btn');
     if (sendBtn) sendBtn.addEventListener('click', () => { userScrolledUp = false; forceSnap = true; }, true);
 
-    // Gagalaw LANG kapag nagpalit ng convo o nadagdagan ng aktwal na bagong message bubble
     const obs = new MutationObserver(() => {
       const titleEl = document.getElementById('chat-title');
       const curTitle = titleEl ? titleEl.textContent.trim() : '';
@@ -63,7 +92,7 @@
         snapBottom();
         if (curCount > 0) {
           lastMsgCount = curCount;
-          setTimeout(() => { forceSnap = false; }, 400);
+          setTimeout(() => { forceSnap = false; }, 450);
         }
         return;
       }
