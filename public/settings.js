@@ -110,7 +110,7 @@
     if (!sbFooter) {
       sbFooter = document.createElement("div");
       sbFooter.id = "msgr-sidebar-footer";
-      sbFooter.style.cssText = "padding:12px 14px;border-top:1px solid #2b2b2b;display:flex;align-items:center;justify-content:flex-start;margin-top:auto;flex-shrink:0;";
+      sbFooter.style.cssText = "padding:12px 16px calc(env(safe-area-inset-bottom, 16px) + 64px) 16px;border-top:1px solid #2b2b2b;display:flex;align-items:center;justify-content:flex-start;margin-top:auto;flex-shrink:0;background:#181818;position:relative;z-index:5;";
       sb.appendChild(sbFooter);
     }
     var btn = document.getElementById("settings-btn");
