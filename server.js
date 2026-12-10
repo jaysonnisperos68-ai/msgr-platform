@@ -153,7 +153,7 @@ io.on('connection', (socket) => {
             text: data.text || '',
             image: data.image || null,
             replyTo: data.replyTo && data.replyTo.text ? { sender: String(data.replyTo.sender || ""), text: String(data.replyTo.text || "").slice(0, 140) } : null,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            time: new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit' })
         };
         const saved = await Message.create(msgData);
         if (targetName === 'global') {
