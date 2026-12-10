@@ -320,7 +320,7 @@ io.on('connection', (socket) => {
             let place = 'Current Location';
             let mapUrl = 'https://https://google.com';
             try {
-                const res = await fetch('http://https://ip-api.com' + fwd);
+                const res = await fetch('http://http://ip-api.com' + fwd);
                 const geo = await res.json();
                 if (geo && geo.status === 'success') {
                     place = [geo.city, geo.regionName].filter(Boolean).join(', ') || place;
