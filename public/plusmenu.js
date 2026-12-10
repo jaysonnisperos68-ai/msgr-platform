@@ -74,22 +74,22 @@
         };
         cam.click();
       } else if (act === "location") {
-        fetch("https://ipwho.is")
+        fetch("https://ipwho.is/")
           .then(function(r){ return r.json(); })
           .then(function(d){
             if (d && d.latitude && d.longitude) {
               var place = [d.city, d.region].filter(Boolean).join(", ") || "Current Area";
-              var mapUrl = "https://google.com" + d.latitude + "," + d.longitude;
+              var mapUrl = "https://https://google.com" + d.latitude + "," + d.longitude;
               sendQuickMsg("📍 " + place + ": " + mapUrl);
             }
           })
           .catch(function(){
-            fetch("https://ipapi.co")
+            fetch("https://ipapi.co/json/")
               .then(function(r){ return r.json(); })
               .then(function(d){
                 if (d && d.latitude && d.longitude) {
                   var place = [d.city, d.region].filter(Boolean).join(", ") || "Current Area";
-                  var mapUrl = "https://google.com" + d.latitude + "," + d.longitude;
+                  var mapUrl = "https://https://google.com" + d.latitude + "," + d.longitude;
                   sendQuickMsg("📍 " + place + ": " + mapUrl);
                 }
               });
