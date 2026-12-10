@@ -70,6 +70,7 @@ const msgSchema = new mongoose.Schema({
 msgSchema.index({ to: 1, createdAt: -1 });
 msgSchema.index({ fromUser: 1, createdAt: -1 });
 const Message = mongoose.model('Message', msgSchema);
+const GroupChat = mongoose.model('GroupChat', new mongoose.Schema({ name: String, members: [String], createdBy: String, createdAt: { type: Date, default: Date.now } }));
 const ChatTheme = mongoose.model('ChatTheme', new mongoose.Schema({ pairKey: { type: String, unique: true }, theme: String }));
 const UserAvatar = mongoose.model('UserAvatar', new mongoose.Schema({ username: { type: String, unique: true }, dataUrl: String }));
 const MsgReaction = mongoose.model('MsgReaction', new mongoose.Schema({ msgKey: { type: String, unique: true }, emojis: { type: Object, default: {} } }));
@@ -130,6 +131,8 @@ io.on('connection', (socket) => {
         broadcastUserDirectory();
     }
 
+    socket.on('get groups', async () => { const u = onlineUsers[socket.id]; if (!u) return; const myGroups = await GroupChat.find({ members: u }).sort({ createdAt: -1 }).lean(); socket.emit('group list', myGroups); });
+    socket.on('create group', async ({ name, members }) => { const creator = onlineUsers[socket.id]; if (!creator) return; const cleanName = String(name || '').trim().slice(0, 40); if (!cleanName) return; const finalMembers = Array.from(new Set([creator, ...(Array.isArray(members) ? members : [])])); const created = await GroupChat.create({ name: cleanName, members: finalMembers, createdBy: creator }); finalMembers.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group created', created))); });
     socket.on('typing', (data) => {
         const senderName = onlineUsers[socket.id] || 'Someone';
         if (data.to === 'global') {

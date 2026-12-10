@@ -1,7 +1,7 @@
 (function(){
   function fixTimes() {
     if (typeof allMessages === 'undefined' || typeof currentChat === 'undefined') return;
-    const filtered = allMessages.filter(m => currentChat === 'global' ? m.to === 'global' : ((m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser)));
+    const filtered = allMessages.filter(m => currentChat === 'global' ? m.to === 'global' : (String(currentChat).startsWith('group:') ? m.to === currentChat : ((m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser))));
     const domMsgs = document.querySelectorAll('#messages .msg');
     domMsgs.forEach((el, idx) => {
       const m = filtered[idx];

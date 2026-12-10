@@ -95,7 +95,7 @@
     const domMsgs = msgsContainer ? Array.from(msgsContainer.querySelectorAll('.msg')) : [];
     const idx = domMsgs.indexOf(msgEl);
     const filtered = (typeof allMessages !== 'undefined' && Array.isArray(allMessages))
-      ? allMessages.filter(m => typeof currentChat === 'undefined' ? true : (currentChat === 'global' ? m.to === 'global' : ((m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser))))
+      ? allMessages.filter(m => typeof currentChat === 'undefined' ? true : (currentChat === 'global' ? m.to === 'global' : (String(currentChat).startsWith('group:') ? m.to === currentChat : ((m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser)))))
       : [];
     if (idx !== -1 && filtered[idx]) {
       const m = filtered[idx];
