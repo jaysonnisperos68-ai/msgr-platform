@@ -63,6 +63,7 @@ const msgSchema = new mongoose.Schema({
     to: String,
     text: String,
     image: String,
+    replyTo: { sender: String, text: String },
     time: String,
     createdAt: { type: Date, default: Date.now }
 });
@@ -151,6 +152,7 @@ io.on('connection', (socket) => {
             to: targetName,
             text: data.text || '',
             image: data.image || null,
+            replyTo: data.replyTo && data.replyTo.text ? { sender: String(data.replyTo.sender || ""), text: String(data.replyTo.text || "").slice(0, 140) } : null,
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
         const saved = await Message.create(msgData);
@@ -158,7 +160,7 @@ io.on('connection', (socket) => {
             io.emit('chat message', saved);
         } else {
             const targets = new Set([...getSocketsByUsername(targetName), ...getSocketsByUsername(senderName)]);
-            targets.forEach(id => io.to(id).emit('chat message', msgData));
+            targets.forEach(id => io.to(id).emit('chat message', saved));
         }
     });
 
