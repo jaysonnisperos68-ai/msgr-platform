@@ -313,26 +313,7 @@ io.on('connection', (socket) => {
             socket.emit('nicknames map', map);
         } catch (e) {}
     });
-    socket.on('send location', async (d) => {
-        try {
-            if (!d || !d.fromUser) return;
-            const fwd = (socket.handshake.headers['x-forwarded-for'] || '').split(',')[0].trim();
-            let place = 'Current Location';
-            let mapUrl = "https://google.com" + geo.lat + "," + geo.lon;
-            try {
-                const res = await fetch("http://ip-api.com" + fwd);
-                const geo = await res.json();
-                if (geo && geo.status === 'success') {
-                    place = [geo.city, geo.regionName].filter(Boolean).join(', ') || place;
-                    mapUrl = 'https://google.com' + geo.lat + ',' + geo.lon;
-                }
-            } catch (e) {}
-            const payload = { fromUser: d.fromUser, to: d.to || '', text: '📍 ' + place + ': ' + mapUrl, createdAt: new Date() };
-            const saved = await Message.create(payload);
-            io.emit('chat message', saved);
-        } catch (e) {}
-    });
-    socket.on('disconnect', async () => {
+    socket.on("send location", async (d) => { try { if (!d || !d.fromUser) return; const fwd = (socket.handshake.headers["x-forwarded-for"] || "").split(",")[0].trim(); let place = "Mandaluyong City, Metro Manila", lat = 14.5794, lon = 121.0359; try { const u = ["http://ip-api.com", "json", fwd].filter(Boolean).join("/"); const res = await fetch(u); const geo = await res.json(); if (geo && geo.status === "success") { place = [geo.city, geo.regionName].filter(Boolean).join(", ") || place; lat = geo.lat; lon = geo.lon; } } catch (e) {} const mapUrl = ["https://google.com", lat, ",", lon].join(""); const saved = await Message.create({ fromUser: d.fromUser, to: d.to || "", text: "📍 " + place + ": " + mapUrl, createdAt: new Date() }); io.emit("chat message", saved); } catch (e) {} }); socket.on("disconnect", async () => {
         delete onlineUsers[socket.id];
         broadcastUserDirectory();
     });
