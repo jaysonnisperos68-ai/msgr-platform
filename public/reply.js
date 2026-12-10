@@ -4,8 +4,9 @@
 
   const style = document.createElement('style');
   style.textContent = `
+    #msgr-reply-preview.show-rep { display: flex !important; }
     #msgr-reply-preview {
-      display: none;
+      display: none !important;
       align-items: center;
       justify-content: space-between;
       padding: 8px 14px;
@@ -63,14 +64,14 @@
     activeReply = { sender: sender || 'Someone', text: text || '📷 Photo' };
     document.getElementById('msgr-rep-name').textContent = 'Replying to ' + activeReply.sender;
     document.getElementById('msgr-rep-text').textContent = activeReply.text;
-    previewBar.style.display = 'flex';
+    previewBar.classList.add('show-rep');
     const inp = document.getElementById('msg-input');
     if (inp) inp.focus();
   }
 
   function clearReply() {
     activeReply = null;
-    previewBar.style.display = 'none';
+    previewBar.classList.remove('show-rep');
   }
 
   function hookSocket() {
