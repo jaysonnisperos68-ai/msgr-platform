@@ -124,5 +124,20 @@
   }, 300);
 
   document.getElementById("set-theme-row").onclick = function(){ var tb = document.getElementById("theme-btn"); if (tb) tb.click(); };
+  var toneRow = document.getElementById("set-tone-row");
+  if (toneRow && toneRow.parentNode && !document.getElementById("set-logout-row")) {
+    var loRow = document.createElement("div");
+    loRow.id = "set-logout-row";
+    loRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:13px 14px;margin-top:14px;background:rgba(255,59,48,0.14);border:1px solid rgba(255,59,48,0.4);border-radius:12px;cursor:pointer;color:#ff453a;font-weight:bold;font-size:14px;";
+    loRow.innerHTML = '<span>🚪 Log out</span><span style="font-size:12px;opacity:0.85;">Exit account</span>';
+    loRow.onclick = function() {
+      if (confirm("Log out of MSGR?")) {
+        var orig = document.querySelector(".logout-btn");
+        if (orig) orig.click();
+        else if (typeof logout === "function") logout();
+      }
+    };
+    toneRow.parentNode.appendChild(loRow);
+  }
   document.getElementById("set-tone-row").onclick = function(){ var nb = document.getElementById("tone-btn"); if (nb) nb.click(); };
 })();
