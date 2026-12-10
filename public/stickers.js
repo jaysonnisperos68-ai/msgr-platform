@@ -23,6 +23,53 @@
     { title: "Good Night", url: "https://giphy.com" }
   ];
 
+  
+  var styleBar = document.createElement("style");
+  styleBar.textContent = `
+    .msgr-inp-wrap input { padding-right: 68px !important; }
+    #msgr-mic-btn {
+      position: absolute !important; right: 36px !important; top: 50% !important; transform: translateY(-50%) !important;
+      background: transparent !important; border: none !important; color: #9ca3af !important;
+      font-size: 16px !important; cursor: pointer !important; padding: 0 !important; line-height: 1 !important; z-index: 5 !important;
+    }
+    #msgr-mic-btn.recording { color: #ef4444 !important; transform: translateY(-50%) scale(1.25) !important; }
+    .msgr-plus-btn { font-size: 22px !important; font-weight: bold !important; line-height: 1 !important; color: #3b82f6 !important; }
+  `;
+  document.head.appendChild(styleBar);
+
+  var mediaRec = null, audioChunks = [], isRec = false;
+  function toggleVoiceRec(micBtn) {
+    if (!isRec) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("Voice recording is not supported on this browser.");
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+        audioChunks = [];
+        mediaRec = new MediaRecorder(stream);
+        mediaRec.ondataavailable = function(e){ if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+        mediaRec.onstop = function(){
+          stream.getTracks().forEach(function(t){ t.stop(); });
+          var blob = new Blob(audioChunks, { type: "audio/webm" });
+          var reader = new FileReader();
+          reader.onloadend = function(){
+            if (reader.result) sendPayload({ text: "🎤 Voice Message", image: reader.result });
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRec.start();
+        isRec = true;
+        micBtn.classList.add("recording");
+        micBtn.title = "Tap to stop & send";
+      }).catch(function(){ alert("Please allow microphone permission to send voice messages."); });
+    } else if (mediaRec) {
+      mediaRec.stop();
+      isRec = false;
+      micBtn.classList.remove("recording");
+      micBtn.title = "Record Voice Message";
+    }
+  }
+
   var style = document.createElement("style");
   style.textContent = `
     .msgr-inp-wrap { position: relative !important; flex: 1 !important; display: flex !important; align-items: center !important; min-width: 0 !important; }
@@ -159,10 +206,28 @@
         e.stopPropagation();
         tray.style.display = (tray.style.display === "block") ? "none" : "block";
       };
+      var mic = document.createElement("button");
+      mic.id = "msgr-mic-btn";
+      mic.type = "button";
+      mic.title = "Record Voice Message";
+      mic.innerHTML = "&#127908;";
+      mic.onclick = function(e){ e.stopPropagation(); toggleVoiceRec(mic); };
+      wrap.appendChild(mic);
       wrap.appendChild(btn);
     }
 
     var box = document.getElementById("messages");
+    if (box) {
+      box.querySelectorAll("img").forEach(function(im){
+        if (im.src && im.src.indexOf("data:audio/") === 0) {
+          var aud = document.createElement("audio");
+          aud.controls = true;
+          aud.src = im.src;
+          aud.style.cssText = "max-width:210px;height:36px;display:block;margin-top:4px;";
+          im.replaceWith(aud);
+        }
+      });
+    }
     if (box) {
       box.querySelectorAll(".msgr-msg-text").forEach(function(sp){
         if (sp.textContent && sp.textContent.indexOf("[STICKER]") === 0) {
