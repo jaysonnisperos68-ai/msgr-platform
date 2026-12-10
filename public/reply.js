@@ -90,6 +90,16 @@
   }
 
   function getBubbleInfo(msgEl) {
+    const msgsContainer = document.getElementById('messages');
+    const domMsgs = msgsContainer ? Array.from(msgsContainer.querySelectorAll('.msg')) : [];
+    const idx = domMsgs.indexOf(msgEl);
+    const filtered = (typeof allMessages !== 'undefined' && Array.isArray(allMessages))
+      ? allMessages.filter(m => typeof currentChat === 'undefined' ? true : (currentChat === 'global' ? m.to === 'global' : ((m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser))))
+      : [];
+    if (idx !== -1 && filtered[idx]) {
+      const m = filtered[idx];
+      return { sender: m.fromUser || 'User', text: m.text || (m.image ? '📷 Photo' : 'Message') };
+    }
     const isMine = msgEl.classList.contains('mine');
     const senderEl = msgEl.querySelector('.msg-sender');
     let sender = isMine ? (typeof currentUser !== 'undefined' ? currentUser : 'You') : (senderEl ? senderEl.textContent.trim() : (typeof currentChat !== 'undefined' && currentChat !== 'global' ? currentChat : 'User')); if (sender === 'global') sender = 'User';
