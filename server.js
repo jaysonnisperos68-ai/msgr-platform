@@ -131,6 +131,29 @@ io.on('connection', (socket) => {
         broadcastUserDirectory();
     }
 
+    socket.on('rename group', async ({ groupId, newName }) => {
+        const u = onlineUsers[socket.id];
+        if (!u || !groupId) return;
+        const clean = String(newName || '').trim().slice(0, 40);
+        if (!clean) return;
+        const grp = await GroupChat.findById(groupId);
+        if (!grp || !grp.members.includes(u)) return;
+        grp.name = clean;
+        await grp.save();
+        grp.members.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group updated', grp)));
+    });
+
+    socket.on('leave group', async ({ groupId }) => {
+        const u = onlineUsers[socket.id];
+        if (!u || !groupId) return;
+        const grp = await GroupChat.findById(groupId);
+        if (!grp || !grp.members.includes(u)) return;
+        grp.members = grp.members.filter(m => m !== u);
+        await grp.save();
+        getSocketsByUsername(u).forEach(id => io.to(id).emit('group left', { groupId: String(grp._id) }));
+        grp.members.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group updated', grp)));
+    });
+
     socket.on('get groups', async () => { const u = onlineUsers[socket.id]; if (!u) return; const myGroups = await GroupChat.find({ members: u }).sort({ createdAt: -1 }).lean(); socket.emit('group list', myGroups); });
     socket.on('create group', async ({ name, members }) => { const creator = onlineUsers[socket.id]; if (!creator) return; const cleanName = String(name || '').trim().slice(0, 40); if (!cleanName) return; const finalMembers = Array.from(new Set([creator, ...(Array.isArray(members) ? members : [])])); const created = await GroupChat.create({ name: cleanName, members: finalMembers, createdBy: creator }); finalMembers.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group created', created))); });
     socket.on('typing', (data) => {
