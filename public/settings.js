@@ -104,19 +104,26 @@
         }
       });
     }
-    var h = document.getElementById("chat-header");
-    if (!h) return;
+    var sb = document.getElementById("sidebar");
+    if (!sb) return;
+    var sbFooter = document.getElementById("msgr-sidebar-footer");
+    if (!sbFooter) {
+      sbFooter = document.createElement("div");
+      sbFooter.id = "msgr-sidebar-footer";
+      sbFooter.style.cssText = "padding:12px 14px;border-top:1px solid #2b2b2b;display:flex;align-items:center;justify-content:flex-start;margin-top:auto;flex-shrink:0;";
+      sb.appendChild(sbFooter);
+    }
     var btn = document.getElementById("settings-btn");
     if (!btn) {
       btn = document.createElement("button");
       btn.id = "settings-btn";
       btn.title = "Settings";
-      btn.style.cssText = "background:#2a2a2a;border:1px solid #444;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;";
+      btn.style.cssText = "background:#2a2a2a;border:1px solid #444;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:17px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;";
       btn.innerHTML = "&#9881;";
       btn.onclick = function() { screen.style.display = "flex"; };
-      var callBox = document.getElementById("call-controls");
-      if (callBox) h.insertBefore(btn, callBox);
-      else h.appendChild(btn);
+      sbFooter.appendChild(btn);
+    } else if (btn.parentNode !== sbFooter) {
+      sbFooter.appendChild(btn);
     }
     var tb = document.getElementById("theme-btn"), nb = document.getElementById("tone-btn");
     if (tb) document.getElementById("set-theme-val").textContent = tb.textContent.replace("Theme: ", "");
