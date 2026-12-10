@@ -93,7 +93,7 @@
       if (el.contains(inp) || inp.contains(el)) return;
       const r = el.getBoundingClientRect();
       // Kung nasa ibabaw mismo ng input-bar (within 70px above) at halos kasing-lapad ng chat area
-      if (r.height > 15 && r.height < 65 && r.width > 200 && Math.abs(r.bottom - inpRect.top) < 15) {
+      if (r.height > 10 && r.height < 80 && r.width > 150 && r.bottom <= inpRect.top + 5 && r.top >= inpRect.top - 90) {
         const hasInput = el.querySelector('input, textarea');
         const txt = el.textContent.trim();
         if (!hasInput && (txt === '' || txt === '✕' || txt === '×' || txt === 'X' || txt === 'x')) {
