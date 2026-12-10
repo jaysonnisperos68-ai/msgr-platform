@@ -8,15 +8,6 @@
     return "";
   }
 
-  function getRawPeer() {
-    var tEl = document.getElementById("chat-title");
-    if (!tEl) return "";
-    if (tEl.dataset.origPeer) return tEl.dataset.origPeer;
-    var firstLine = tEl.innerText.split(/\r?\n/)[0].replace(/\s*(online|offline|✎).*$/i, "").trim();
-    if (!firstLine || firstLine.toLowerCase().indexOf("global") !== -1) return "";
-    return firstLine;
-  }
-
   setInterval(function(){
     var me = getMe();
     if (typeof socket !== "undefined" && socket && !socket._nickBound) {
@@ -32,48 +23,37 @@
 
     var tEl = document.getElementById("chat-title");
     if (!tEl) return;
-    var headerTxt = tEl.innerText.split(/\r?\n/)[0].trim();
-    if (headerTxt.toLowerCase().indexOf("global") !== -1) {
-      delete tEl.dataset.origPeer;
-      var oldBtn = document.getElementById("msgr-nick-btn");
-      if (oldBtn) oldBtn.remove();
+
+    var rawHeader = tEl.innerText.split(/\r?\n/)[0].trim();
+    if (!rawHeader || rawHeader.toLowerCase().indexOf("global") !== -1) {
+      var oldWrap = document.getElementById("msgr-nick-wrap");
+      if (oldWrap) oldWrap.remove();
       return;
     }
 
-    var currentClean = headerTxt.replace(/\s*(online|offline|✎).*$/i, "").trim();
-    if (!tEl.dataset.origPeer || (currentClean && !Object.values(nickMap).includes(currentClean) && currentClean !== tEl.dataset.origPeer)) {
-      tEl.dataset.origPeer = currentClean;
-    }
-
-    var origPeer = tEl.dataset.origPeer;
+    var origPeer = rawHeader.replace(/\(.*?\)/g, "").replace(/\s*(online|offline|✎).*$/i, "").trim();
     if (!origPeer) return;
     var key = origPeer.toLowerCase();
     var customNick = nickMap[key] || "";
-    var wantDisplay = customNick || origPeer;
 
-    var walker = document.createTreeWalker(tEl, NodeFilter.SHOW_TEXT, null, false);
-    var node;
-    while ((node = walker.nextNode())) {
-      var val = node.nodeValue.trim();
-      if (val && (val === origPeer || val === tEl.dataset.lastNick)) {
-        node.nodeValue = node.nodeValue.replace(val, wantDisplay);
-        tEl.dataset.lastNick = wantDisplay;
-        break;
-      }
+    var wrap = document.getElementById("msgr-nick-wrap");
+    if (!wrap) {
+      wrap = document.createElement("span");
+      wrap.id = "msgr-nick-wrap";
+      wrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-left:6px;vertical-align:middle;";
+      wrap.innerHTML = '<span id="msgr-nick-label" style="font-size:13px;color:#93c5fd;font-weight:600;"></span><button id="msgr-nick-btn" type="button" title="Edit Nickname" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#d1d5db;border-radius:50%;width:22px;height:22px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">&#9998;</button>';
+      tEl.appendChild(wrap);
     }
 
+    var lbl = document.getElementById("msgr-nick-label");
+    if (lbl) lbl.textContent = customNick ? "(" + customNick + ")" : "";
+
     var btn = document.getElementById("msgr-nick-btn");
-    if (!btn) {
-      btn = document.createElement("button");
-      btn.id = "msgr-nick-btn";
-      btn.type = "button";
-      btn.title = "Set Nickname";
-      btn.innerHTML = "&#9998;";
-      btn.style.cssText = "background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#d1d5db;border-radius:50%;width:22px;height:22px;font-size:11px;cursor:pointer;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;";
+    if (btn) {
       btn.onclick = function(e){
         e.stopPropagation();
         var cur = nickMap[key] || "";
-        var next = prompt("Set custom nickname for " + origPeer + " (leave blank to reset):", cur);
+        var next = prompt("Set nickname for " + origPeer + " (leave blank to remove):", cur);
         if (next === null) return;
         var cleanNext = next.trim();
         if (cleanNext) nickMap[key] = cleanNext;
@@ -82,25 +62,6 @@
           socket.emit("set nickname", { owner: me, target: key, nickname: cleanNext });
         }
       };
-      tEl.appendChild(btn);
     }
-
-    document.querySelectorAll("#user-list li, .user-item").forEach(function(li){
-      var baseName = (li.dataset.cleanName || li.innerText.split("\n")[0].replace(/\s*(online|offline)$/i, "")).trim();
-      if (!baseName) return;
-      if (!li.dataset.cleanName) li.dataset.cleanName = baseName;
-      var k = li.dataset.cleanName.toLowerCase();
-      var targetNick = nickMap[k] || li.dataset.cleanName;
-      var w2 = document.createTreeWalker(li, NodeFilter.SHOW_TEXT, null, false);
-      var n2;
-      while ((n2 = w2.nextNode())) {
-        var v2 = n2.nodeValue.trim();
-        if (v2 && (v2 === li.dataset.cleanName || v2 === li.dataset.appliedNick)) {
-          n2.nodeValue = n2.nodeValue.replace(v2, targetNick);
-          li.dataset.appliedNick = targetNick;
-          break;
-        }
-      }
-    });
   }, 500);
 })();
