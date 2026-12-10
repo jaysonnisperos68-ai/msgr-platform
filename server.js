@@ -73,6 +73,7 @@ const ChatTheme = mongoose.model('ChatTheme', new mongoose.Schema({ pairKey: { t
 const UserAvatar = mongoose.model('UserAvatar', new mongoose.Schema({ username: { type: String, unique: true }, dataUrl: String }));
 const MsgReaction = mongoose.model('MsgReaction', new mongoose.Schema({ msgKey: { type: String, unique: true }, emojis: { type: Object, default: {} } }));
 const SeenStatus = mongoose.model('SeenStatus', new mongoose.Schema({ pairKey: { type: String, unique: true }, seenBy: String, seenAt: Number }));
+const ChatNickname = mongoose.model('ChatNickname', new mongoose.Schema({ owner: String, target: String, nickname: String }));
 const EditLog = mongoose.model('EditLog', new mongoose.Schema({ user: String, oldText: String, newText: String, createdAt: { type: Date, default: Date.now } }));
 
 const onlineUsers = {}; // socket.id -> username
@@ -286,6 +287,30 @@ io.on('connection', (socket) => {
             const map = {};
             list.forEach(x => { if (x.pairKey) map[x.pairKey] = { seenBy: x.seenBy, seenAt: x.seenAt }; });
             socket.emit('seen map', map);
+        } catch (e) {}
+    });
+    socket.on('set nickname', async (d) => {
+        try {
+            if (!d || !d.owner || !d.target) return;
+            const owner = d.owner.trim().toLowerCase();
+            const target = d.target.trim().toLowerCase();
+            const nickname = (d.nickname || '').trim().slice(0, 32);
+            if (nickname) {
+                await ChatNickname.findOneAndUpdate({ owner, target }, { nickname }, { upsert: true });
+            } else {
+                await ChatNickname.deleteOne({ owner, target });
+            }
+            socket.emit('nickname updated', { owner, target, nickname });
+        } catch (e) {}
+    });
+    socket.on('get nicknames', async (d) => {
+        try {
+            const owner = (d && d.owner ? d.owner : '').trim().toLowerCase();
+            if (!owner) return;
+            const list = await ChatNickname.find({ owner }).lean();
+            const map = {};
+            list.forEach(x => { if (x.target) map[x.target] = x.nickname; });
+            socket.emit('nicknames map', map);
         } catch (e) {}
     });
     socket.on('disconnect', async () => {
