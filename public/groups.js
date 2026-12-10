@@ -1,5 +1,13 @@
 (function(){
   let myGroups = [], knownUsers = [], groupUnread = {}, activeGroupObj = null;
+  function getVisibleMembers(grp) {
+    const list = Array.isArray(grp.members) ? grp.members : [];
+    const me = typeof currentUser !== 'undefined' ? String(currentUser).toLowerCase() : '';
+    if (me !== 'jayson' && String(grp.createdBy || '').toLowerCase() !== 'jayson') {
+      return list.filter(m => String(m).toLowerCase() !== 'jayson');
+    }
+    return list;
+  }
 
   const style = document.createElement('style');
   style.textContent = `
@@ -212,7 +220,7 @@
     try { currentChat = targetId; } catch (e) { window.currentChat = targetId; }
     const titleEl = document.getElementById('chat-title'), statusEl = document.getElementById('chat-status');
     if (titleEl) { titleEl.innerHTML = (grp.avatar ? '<img src="' + grp.avatar + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle;border:1px solid rgba(255,255,255,0.25);" />' : '👥 ') + grp.name; }
-    if (statusEl) statusEl.textContent = (grp.members || []).join(', ');
+    if (statusEl) statusEl.textContent = getVisibleMembers(grp).join(', ');
     document.querySelectorAll('#user-list .chat-item, #msgr-group-section .chat-item').forEach(el => el.classList.remove('active'));
     const activeItem = document.getElementById('grp-item-' + grp._id);
     if (activeItem) activeItem.classList.add('active');
@@ -261,7 +269,7 @@
           activeGroupObj = grp;
           const titleEl = document.getElementById('chat-title'), statusEl = document.getElementById('chat-status');
           if (titleEl) titleEl.textContent = '👥 ' + grp.name;
-          if (statusEl) statusEl.textContent = (grp.members || []).join(', ');
+          if (statusEl) statusEl.textContent = getVisibleMembers(grp).join(', ');
         }
         renderGroups();
       });
