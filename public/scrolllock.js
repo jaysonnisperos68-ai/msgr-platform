@@ -1,61 +1,75 @@
 (function(){
   const style = document.createElement('style');
   style.textContent = `
-    html, body {
-      overscroll-behavior: none !important;
-      touch-action: pan-x pan-y;
-    }
+    html, body { overscroll-behavior: none !important; }
     #messages {
       overflow-anchor: none !important;
       overscroll-behavior-y: contain !important;
       scroll-behavior: auto !important;
-      -webkit-overflow-scrolling: touch;
     }
   `;
   document.head.appendChild(style);
 
-  let savedScrollTop = null;
-  let isUserScrolling = false;
-  let scrollTimer = null;
-  let forceBottom = false;
+  let snapToBottomUntil = Date.now() + 2500;
+  let userScrolledUp = false;
 
-  function initLock() {
+  function jumpToLatest() {
     const box = document.getElementById('messages');
-    if (!box || box._scrollLocked) return;
-    box._scrollLocked = true;
+    if (!box) return;
+    box.scrollTop = box.scrollHeight;
+  }
 
-    const isNearBottom = () => (box.scrollHeight - box.scrollTop - box.clientHeight) < 90;
+  function triggerOpenSnap() {
+    userScrolledUp = false;
+    snapToBottomUntil = Date.now() + 1800;
+    jumpToLatest();
+    requestAnimationFrame(jumpToLatest);
+    setTimeout(jumpToLatest, 120);
+    setTimeout(jumpToLatest, 350);
+    setTimeout(jumpToLatest, 700);
+  }
 
+  function init() {
+    const box = document.getElementById('messages');
+    if (!box || box._latestReady) return;
+    box._latestReady = true;
+
+    triggerOpenSnap();
+
+    // Detect kung kusa kang nag-scroll paitaas para magbasa ng lumang chat
     box.addEventListener('scroll', () => {
-      isUserScrolling = true;
-      savedScrollTop = box.scrollTop;
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => { isUserScrolling = false; }, 180);
+      if (Date.now() < snapToBottomUntil) return;
+      const distFromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
+      userScrolledUp = distFromBottom > 80;
     }, { passive: true });
 
-    const form = document.getElementById('chat-form') || document.querySelector('#input-bar');
-    if (form) {
-      form.addEventListener('submit', () => { forceBottom = true; }, true);
-    }
-    const sendBtn = document.getElementById('send-btn');
-    if (sendBtn) {
-      sendBtn.addEventListener('click', () => { forceBottom = true; }, true);
+    // Kapag pumindot ka ng ibang ka-chat sa sidebar -> diretso agad sa current/latest message
+    const userList = document.getElementById('user-list');
+    if (userList) {
+      userList.addEventListener('click', () => {
+        triggerOpenSnap();
+      }, true);
     }
 
+    // Kapag nag-send ng message -> diretso sa current/latest message
+    const form = document.getElementById('chat-form') || document.getElementById('input-bar');
+    if (form) form.addEventListener('submit', triggerOpenSnap, true);
+    const sendBtn = document.getElementById('send-btn');
+    if (sendBtn) sendBtn.addEventListener('click', triggerOpenSnap, true);
+
+    // Kapag nag-load ang images sa chat, manatili sa pinakababa kung kaka-open lang ng convo
+    box.addEventListener('load', () => {
+      if (!userScrolledUp || Date.now() < snapToBottomUntil) jumpToLatest();
+    }, true);
+
     const obs = new MutationObserver(() => {
-      if (forceBottom) {
-        forceBottom = false;
-        box.scrollTop = box.scrollHeight;
-        savedScrollTop = box.scrollTop;
-        return;
-      }
-      if (!isUserScrolling && savedScrollTop !== null && !isNearBottom()) {
-        box.scrollTop = savedScrollTop;
+      if (Date.now() < snapToBottomUntil || !userScrolledUp) {
+        jumpToLatest();
       }
     });
     obs.observe(box, { childList: true, subtree: true });
   }
 
-  setInterval(initLock, 400);
-  window.addEventListener('DOMContentLoaded', initLock);
+  setInterval(init, 300);
+  window.addEventListener('DOMContentLoaded', init);
 })();
