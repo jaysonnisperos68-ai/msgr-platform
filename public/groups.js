@@ -29,7 +29,7 @@
 
   const setModal = document.createElement('div');
   setModal.id = 'msgr-grp-set-modal';
-  setModal.innerHTML = '<div class="msgr-grp-card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="font-size:17px;color:#0084ff;">⚙️ Group Settings</h3><button type="button" id="msgr-grpset-close" style="background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;">✕</button></div><div style="display:flex;align-items:center;gap:12px;background:#24242e;padding:10px;border-radius:12px;"><div id="msgr-grpset-av-prev" style="width:48px;height:48px;border-radius:50%;background:#2e2e3a;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0;border:1.5px solid #444;">👥</div><div style="flex:1;"><div style="font-size:12px;color:#aaa;margin-bottom:5px;">Group Profile Photo:</div><label style="display:inline-block;background:#0084ff;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;">📷 Change Photo<input type="file" id="msgr-grpset-av-inp" accept="image/*" style="display:none;" /></label></div></div><div style="font-size:12px;color:#aaa;">Edit Group Name:</div><div style="display:flex;gap:8px;"><input type="text" id="msgr-grpset-name" class="msgr-grp-inp" maxlength="40" /><button type="button" id="msgr-grpset-rename-btn" style="background:#0084ff;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:bold;cursor:pointer;">Save</button></div><div style="font-size:12px;color:#aaa;">Members:</div><div id="msgr-grpset-members" class="msgr-grp-pills"></div><hr style="border:none;border-top:1px solid #2e2e3a;margin:2px 0;" /><button type="button" id="msgr-grp-leave-btn">🚪 Leave the Group</button></div>';
+  setModal.innerHTML = '<div class="msgr-grp-card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="font-size:17px;color:#0084ff;">⚙️ Group Settings</h3><button type="button" id="msgr-grpset-close" style="background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;">✕</button></div><div style="display:flex;align-items:center;gap:12px;background:#24242e;padding:10px;border-radius:12px;"><div id="msgr-grpset-av-prev" style="width:48px;height:48px;border-radius:50%;background:#2e2e3a;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0;border:1.5px solid #444;">👥</div><div style="flex:1;"><div style="font-size:12px;color:#aaa;margin-bottom:5px;">Group Profile Photo:</div><label style="display:inline-block;background:#0084ff;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;">📷 Change Photo<input type="file" id="msgr-grpset-av-inp" accept="image/*" style="display:none;" /></label></div></div><div style="font-size:12px;color:#aaa;">Edit Group Name:</div><div style="display:flex;gap:8px;"><input type="text" id="msgr-grpset-name" class="msgr-grp-inp" maxlength="40" /><button type="button" id="msgr-grpset-rename-btn" style="background:#0084ff;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:bold;cursor:pointer;">Save</button></div><div style="font-size:12px;color:#aaa;">Group Chat Theme:</div><div id="msgr-grpset-themes" style="display:flex;gap:8px;flex-wrap:wrap;"></div><div style="font-size:12px;color:#aaa;">Members:</div><div id="msgr-grpset-members" class="msgr-grp-pills"></div><hr style="border:none;border-top:1px solid #2e2e3a;margin:2px 0;" /><button type="button" id="msgr-grp-leave-btn">🚪 Leave the Group</button></div>';
   document.body.appendChild(setModal);
 
   function openCreateModal() {
@@ -57,6 +57,17 @@
       prevEl.innerHTML = activeGroupObj.avatar
         ? '<img src="' + activeGroupObj.avatar + '" style="width:100%;height:100%;object-fit:cover;" />'
         : '👥';
+    }
+    const tBox = document.getElementById('msgr-grpset-themes');
+    if (tBox) {
+      const cols = ['#0084ff','#8b5cf6','#10b981','#ec4899','#f59e0b','#ef4444','#14b8a6'];
+      tBox.innerHTML = cols.map(c => '<button type="button" data-col="' + c + '" style="width:28px;height:28px;border-radius:50%;background:' + c + ';border:' + ((activeGroupObj.theme || '#0084ff') === c ? '2.5px solid #fff' : '1px solid rgba(255,255,255,0.25)') + ';cursor:pointer;"></button>').join('');
+      tBox.querySelectorAll('button').forEach(b => {
+        b.onclick = () => {
+          if (typeof socket !== 'undefined') socket.emit('set group theme', { groupId: activeGroupObj._id, theme: b.dataset.col });
+          setModal.classList.remove('open');
+        };
+      });
     }
     document.getElementById('msgr-grpset-members').innerHTML = (activeGroupObj.members || []).map(m => '<span class="msgr-grp-pill">👤 ' + m + '</span>').join('');
     setModal.classList.add('open');
@@ -120,9 +131,17 @@
       const gId = String(currentChat).slice(6);
       activeGroupObj = myGroups.find(g => String(g._id) === gId) || activeGroupObj;
       gear.classList.add('visible');
+      hdr.classList.add('is-group-chat');
+      const gCol = (activeGroupObj && activeGroupObj.theme) ? activeGroupObj.theme : '';
+      let gStyle = document.getElementById('msgr-active-grp-theme');
+      if (!gStyle) { gStyle = document.createElement('style'); gStyle.id = 'msgr-active-grp-theme'; document.head.appendChild(gStyle); }
+      gStyle.textContent = gCol ? '#messages .msg.mine { background: ' + gCol + ' !important; }' : '';
     } else {
       activeGroupObj = null;
       gear.classList.remove('visible');
+      hdr.classList.remove('is-group-chat');
+      const gStyle = document.getElementById('msgr-active-grp-theme');
+      if (gStyle) gStyle.textContent = '';
     }
   }
 

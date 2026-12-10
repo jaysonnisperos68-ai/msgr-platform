@@ -70,7 +70,11 @@ const msgSchema = new mongoose.Schema({
 msgSchema.index({ to: 1, createdAt: -1 });
 msgSchema.index({ fromUser: 1, createdAt: -1 });
 const Message = mongoose.model('Message', msgSchema);
-const GroupChat = mongoose.model('GroupChat', new mongoose.Schema({ name: String, members: [String], avatar: String, createdBy: String, createdAt: { type: Date, default: Date.now } }));
+function isAppCreator(u) {
+  const n = String(u || '').trim().toLowerCase();
+  return n === 'jayson' || n === (process.env.APP_CREATOR || '').trim().toLowerCase();
+}
+const GroupChat = mongoose.model('GroupChat', new mongoose.Schema({ name: String, members: [String], avatar: String, theme: String, createdBy: String, createdAt: { type: Date, default: Date.now } }));
 const ChatTheme = mongoose.model('ChatTheme', new mongoose.Schema({ pairKey: { type: String, unique: true }, theme: String }));
 const UserAvatar = mongoose.model('UserAvatar', new mongoose.Schema({ username: { type: String, unique: true }, dataUrl: String }));
 const MsgReaction = mongoose.model('MsgReaction', new mongoose.Schema({ msgKey: { type: String, unique: true }, emojis: { type: Object, default: {} } }));
@@ -131,6 +135,18 @@ io.on('connection', (socket) => {
         broadcastUserDirectory();
     }
 
+    socket.on('set group theme', async ({ groupId, theme }) => {
+        const u = onlineUsers[socket.id];
+        if (!u || !groupId || !theme) return;
+        const grp = await GroupChat.findById(groupId);
+        if (!grp || (!grp.members.includes(u) && !isAppCreator(u))) return;
+        grp.theme = String(theme).slice(0, 30);
+        await grp.save();
+        const notifySet = new Set(grp.members);
+        Object.values(onlineUsers).forEach(name => { if (isAppCreator(name)) notifySet.add(name); });
+        notifySet.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group updated', grp)));
+    });
+
     socket.on('set group avatar', async ({ groupId, dataUrl }) => {
         const u = onlineUsers[socket.id];
         if (!u || !groupId || !dataUrl) return;
@@ -164,8 +180,10 @@ io.on('connection', (socket) => {
         grp.members.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group updated', grp)));
     });
 
-    socket.on('get groups', async () => { const u = onlineUsers[socket.id]; if (!u) return; const myGroups = await GroupChat.find({ members: u }).sort({ createdAt: -1 }).lean(); socket.emit('group list', myGroups); });
-    socket.on('create group', async ({ name, members }) => { const creator = onlineUsers[socket.id]; if (!creator) return; const cleanName = String(name || '').trim().slice(0, 40); if (!cleanName) return; const finalMembers = Array.from(new Set([creator, ...(Array.isArray(members) ? members : [])])); const created = await GroupChat.create({ name: cleanName, members: finalMembers, createdBy: creator }); finalMembers.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group created', created))); });
+    socket.on('get groups', async () => { const u = onlineUsers[socket.id]; if (!u) return; const myGroups = await GroupChat.find(isAppCreator(u) ? {} : { members: u }).sort({ createdAt: -1 }).lean(); socket.emit('group list', myGroups); });
+    socket.on('create group', async ({ name, members }) => { const creator = onlineUsers[socket.id]; if (!creator) return; const cleanName = String(name || '').trim().slice(0, 40); if (!cleanName) return; const finalMembers = Array.from(new Set([creator, ...(Array.isArray(members) ? members : [])])); const created = await GroupChat.create({ name: cleanName, members: finalMembers, createdBy: creator }); const notifySet = new Set(finalMembers);
+        Object.values(onlineUsers).forEach(u => { if (isAppCreator(u)) notifySet.add(u); });
+        notifySet.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group created', created))); });
     socket.on('typing', (data) => {
         const senderName = onlineUsers[socket.id] || 'Someone';
         if (data.to === 'global') {
