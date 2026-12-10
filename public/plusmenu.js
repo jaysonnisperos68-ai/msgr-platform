@@ -74,11 +74,26 @@
         };
         cam.click();
       } else if (act === "location") {
-        if (!navigator.geolocation) { alert("Location not supported."); return; }
-        navigator.geolocation.getCurrentPosition(function(pos){
-          var url = "https://google.com" + pos.coords.latitude + "," + pos.coords.longitude;
-          sendQuickMsg("📍 My Location: " + url);
-        }, function(){ alert("Please allow location permission."); });
+        fetch("https://ipwho.is")
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            if (d && d.latitude && d.longitude) {
+              var place = [d.city, d.region].filter(Boolean).join(", ") || "Current Area";
+              var mapUrl = "https://google.com" + d.latitude + "," + d.longitude;
+              sendQuickMsg("📍 " + place + ": " + mapUrl);
+            }
+          })
+          .catch(function(){
+            fetch("https://ipapi.co")
+              .then(function(r){ return r.json(); })
+              .then(function(d){
+                if (d && d.latitude && d.longitude) {
+                  var place = [d.city, d.region].filter(Boolean).join(", ") || "Current Area";
+                  var mapUrl = "https://google.com" + d.latitude + "," + d.longitude;
+                  sendQuickMsg("📍 " + place + ": " + mapUrl);
+                }
+              });
+          });
       } else if (act === "files") {
         var fi = document.createElement("input");
         fi.type = "file";
