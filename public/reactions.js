@@ -339,6 +339,15 @@
           side.style.right = "calc(100% + 8px)"; el.style.marginLeft = "88px"; el.style.marginLeft = "86px";
           side.style.flexDirection = "row-reverse";
         }
+        var bgCheck = window.getComputedStyle(el).backgroundColor || "";
+        var isBlueSent = (bgCheck.indexOf("0, 132, 255") !== -1 || bgCheck.indexOf("0, 123, 255") !== -1 || el.style.marginLeft === "auto" || window.getComputedStyle(el).alignSelf === "flex-end");
+        if (isBlueSent) {
+          side.style.left = "auto";
+          side.style.right = "calc(100% + 8px)";
+          side.style.flexDirection = "row-reverse";
+          el.style.marginLeft = "88px";
+          el.style.maxWidth = "calc(100vw - 148px)";
+        }
         el.appendChild(side);
 
         el.ondblclick = function() { sendToggle(el.dataset.rKey, "❤️"); };
