@@ -19,30 +19,34 @@
         else delete nickMap[d.target];
       });
       if (me) socket.emit("get nicknames", { owner: me });
+      socket.emit("get avatars");
     }
 
     var tEl = document.getElementById("chat-title");
     if (!tEl) return;
 
+    var innerWrap = document.getElementById("msgr-nick-wrap");
+    if (innerWrap && tEl.contains(innerWrap)) innerWrap.remove();
+
     var rawHeader = tEl.innerText.split(/\r?\n/)[0].trim();
     if (!rawHeader || rawHeader.toLowerCase().indexOf("global") !== -1) {
-      var oldWrap = document.getElementById("msgr-nick-wrap");
-      if (oldWrap) oldWrap.remove();
+      var oldExt = document.getElementById("msgr-nick-ext");
+      if (oldExt) oldExt.remove();
       return;
     }
 
-    var origPeer = rawHeader.replace(/\(.*?\)/g, "").replace(/\s*(online|offline|✎).*$/i, "").trim();
+    var origPeer = rawHeader.replace(/\s*(online|offline).*$/i, "").trim();
     if (!origPeer) return;
     var key = origPeer.toLowerCase();
     var customNick = nickMap[key] || "";
 
-    var wrap = document.getElementById("msgr-nick-wrap");
-    if (!wrap) {
-      wrap = document.createElement("span");
-      wrap.id = "msgr-nick-wrap";
-      wrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-left:6px;vertical-align:middle;";
-      wrap.innerHTML = '<span id="msgr-nick-label" style="font-size:13px;color:#93c5fd;font-weight:600;"></span><button id="msgr-nick-btn" type="button" title="Edit Nickname" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#d1d5db;border-radius:50%;width:22px;height:22px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">&#9998;</button>';
-      tEl.appendChild(wrap);
+    var ext = document.getElementById("msgr-nick-ext");
+    if (!ext) {
+      ext = document.createElement("div");
+      ext.id = "msgr-nick-ext";
+      ext.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle;";
+      ext.innerHTML = '<span id="msgr-nick-label" style="font-size:13px;color:#93c5fd;font-weight:600;"></span><button id="msgr-nick-btn" type="button" title="Edit Nickname" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;width:24px;height:24px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">&#9998;</button>';
+      tEl.insertAdjacentElement("afterend", ext);
     }
 
     var lbl = document.getElementById("msgr-nick-label");
