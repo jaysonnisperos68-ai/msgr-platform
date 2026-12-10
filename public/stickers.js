@@ -238,3 +238,4 @@
     }
   }, 350);
 })();
+setInterval(function(){document.querySelectorAll("button,label").forEach(function(b){if((b.textContent||"").indexOf("\uD83D\uDCF7")!==-1){b.textContent="+";b.style.fontSize="22px";b.style.fontWeight="bold";b.style.color="#3b82f6";}});},400);
