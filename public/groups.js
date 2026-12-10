@@ -18,8 +18,8 @@
     .msgr-grp-member-opt { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; background:#24242e; cursor:pointer; font-size:14px; }
     .msgr-grp-actions { display:flex; gap:8px; justify-content:flex-end; }
     .msgr-grp-actions button { padding:9px 14px; border-radius:10px; border:none; font-weight:bold; font-size:13px; cursor:pointer; }
-    #msgr-grp-gear-btn { display:none; margin-left:auto; background:#262630; border:1px solid #3a3a4a; color:#fff; width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px; align-items:center; justify-content:center; flex-shrink:0; }
-    #msgr-grp-gear-btn.visible { display:inline-flex; }
+    #msgr-grp-gear-btn { display:none; margin-left:8px; background:#262630; border:1px solid #444; color:#fff; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:17px; align-items:center; justify-content:center; flex-shrink:0; z-index:20; position:relative; }
+    #msgr-grp-gear-btn.visible { display:inline-flex !important; }
     .msgr-grp-pills { display:flex; flex-wrap:wrap; gap:6px; max-height:110px; overflow-y:auto; }
     .msgr-grp-pill { background:#282834; border:1px solid #383848; padding:4px 10px; border-radius:12px; font-size:12px; color:#ddd; }
     #msgr-grp-leave-btn { width:100%; padding:11px; border-radius:12px; border:1px solid rgba(255,59,48,0.45); background:rgba(255,59,48,0.14); color:#ff453a; font-weight:bold; font-size:14px; cursor:pointer; margin-top:4px; }
@@ -138,7 +138,7 @@
       gear = document.createElement('button');
       gear.type = 'button'; gear.id = 'msgr-grp-gear-btn'; gear.title = 'Group Settings'; gear.innerHTML = '&#9881;';
       gear.onclick = openGroupSettings;
-      hdr.appendChild(gear);
+      hdr.appendChild(gear); } else if (gear.parentNode !== hdr || hdr.lastElementChild !== gear) { hdr.appendChild(gear);
     }
     const isGrp = typeof currentChat !== 'undefined' && String(currentChat).startsWith('group:');
     if (isGrp) {
