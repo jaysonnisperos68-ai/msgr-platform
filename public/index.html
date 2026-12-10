@@ -69,6 +69,7 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
 #input-bar, #chat-form { flex-shrink: 0 !important; position: sticky !important; bottom: 0 !important; z-index: 50 !important; }
 </style>
 <style>#typing-indicator{display:none!important;height:0!important;overflow:hidden!important;}</style>
+<style>#emoji-btn, button[onclick*='toggleEmoji'], #input-bar > button:nth-child(2) { display: none !important; }</style>
 </head>
 <body>
     <div id="auth-screen">
@@ -78,7 +79,44 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
             <div id="auth-error"></div>
             <input type="text" id="username-input" placeholder="Username" autocomplete="off">
             <input type="password" id="password-input" placeholder="Password">
-            
+            <button onclick="submitAuth('login account')">Log In</button>
+            <button class="secondary" onclick="submitAuth('register account')">Create Permanent Account</button>
+        </div>
+    </div>
+
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <h2 id="me-label">MSGR</h2>
+            <button class="logout-btn" onclick="logout()">Log out</button>
+        </div>
+        <div class="section-label">Rooms & All Users</div>
+        <div id="user-list"></div>
+    </div>
+
+    <div id="chat-area">
+        <div id="chat-header">
+            <button id="menu-btn" onclick="toggleSidebar()">☰</button>
+            <div>
+                <div id="chat-title">🌐 Global Room</div>
+                <div id="chat-status">Everyone in MSGR</div>
+            </div>
+        </div>
+        <div id="messages"></div>
+        <div id="typing-indicator"></div>
+        <div id="emoji-bar">
+            <button class="emoji-btn" onclick="addEmoji('😀')">😀</button>
+            <button class="emoji-btn" onclick="addEmoji('😂')">😂</button>
+            <button class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
+            <button class="emoji-btn" onclick="addEmoji('👍')">👍</button>
+            <button class="emoji-btn" onclick="addEmoji('🔥')">🔥</button>
+            <button class="emoji-btn" onclick="addEmoji('🎉')">🎉</button>
+            <button class="emoji-btn" onclick="addEmoji('🙏')">🙏</button>
+            <button class="emoji-btn" onclick="addEmoji('😎')">😎</button>
+        </div>
+        <form id="input-bar" onsubmit="sendMessage(event)">
+            <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="sendPhoto(event)">
+            <button type="button" class="icon-btn" onclick="document.getElementById('photo-input').click()" title="Send Photo">📷</button>
+            <button type="button" class="icon-btn" onclick="toggleEmoji()" title="Emojis">😊</button>
             <input type="text" id="msg-input" placeholder="Type a message..." oninput="emitTyping()" autocomplete="off">
             <button type="submit" id="send-btn">Send</button>
         </form>
