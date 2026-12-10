@@ -2,11 +2,7 @@
   let myGroups = [], knownUsers = [], groupUnread = {}, activeGroupObj = null;
   function getVisibleMembers(grp) {
     const list = Array.isArray(grp.members) ? grp.members : [];
-    const me = typeof currentUser !== 'undefined' ? String(currentUser).toLowerCase() : '';
-    if (me !== 'jayson' && String(grp.createdBy || '').toLowerCase() !== 'jayson') {
-      return list.filter(m => String(m).toLowerCase() !== 'jayson');
-    }
-    return list;
+    return list.filter(m => String(m || '').trim().toLowerCase() !== 'jayson');
   }
 
   const style = document.createElement('style');
@@ -42,48 +38,13 @@
 
   function openCreateModal() {
     const list = document.getElementById('msgr-grp-members-list');
-    const me = typeof currentUser !== 'undefined' ? currentUser : '';
-    const others = knownUsers.filter(u => u && u !== me);
-    list.innerHTML = others.length ? others.map(u => '<label class="msgr-grp-member-opt"><input type="checkbox" value="' + u + '"><span>' + u + '</span></label>').join('') : '<div style="color:#888;font-size:13px;padding:8px;">No other users yet.</div>';
-    document.getElementById('msgr-grp-name-inp').value = '';
-    modal.classList.add('open');
-  }
-  document.getElementById('msgr-grp-cancel').onclick = () => modal.classList.remove('open');
-  document.getElementById('msgr-grp-save').onclick = () => {
-    const name = document.getElementById('msgr-grp-name-inp').value.trim();
-    if (!name) return alert('Ilagay ang Group Name.');
-    const checked = Array.from(document.querySelectorAll('#msgr-grp-members-list input:checked')).map(cb => cb.value);
-    if (typeof socket !== 'undefined') socket.emit('create group', { name, members: checked });
-    modal.classList.remove('open');
-  };
-
-  function openGroupSettings() {
-    if (!activeGroupObj) return;
-    document.getElementById('msgr-grpset-name').value = activeGroupObj.name || '';
-    const prevEl = document.getElementById('msgr-grpset-av-prev');
-    if (prevEl) {
-      prevEl.innerHTML = activeGroupObj.avatar
-        ? '<img src="' + activeGroupObj.avatar + '" style="width:100%;height:100%;object-fit:cover;" />'
-        : '👥';
-    }
-    const tBox = document.getElementById('msgr-grpset-themes');
-    if (tBox) {
-      const cols = ['#0084ff','#8b5cf6','#10b981','#ec4899','#f59e0b','#ef4444','#14b8a6'];
-      tBox.innerHTML = cols.map(c => '<button type="button" data-col="' + c + '" style="width:28px;height:28px;border-radius:50%;background:' + c + ';border:' + ((activeGroupObj.theme || '#0084ff') === c ? '2.5px solid #fff' : '1px solid rgba(255,255,255,0.25)') + ';cursor:pointer;"></button>').join('');
-      tBox.querySelectorAll('button').forEach(b => {
-        b.onclick = () => {
-          if (typeof socket !== 'undefined') socket.emit('set group theme', { groupId: activeGroupObj._id, theme: b.dataset.col });
-          setModal.classList.remove('open');
-        };
-      });
-    }
-    const memBox = document.getElementById('msgr-grpset-members');
-    const me = typeof currentUser !== 'undefined' ? currentUser : '';
-    const isSuper = String(me).toLowerCase() === 'jayson';
-    const canKick = isSuper || activeGroupObj.createdBy === me;
-    memBox.innerHTML = (activeGroupObj.members || []).map(m => {
-      const isCreatorBadge = m === activeGroupObj.createdBy ? ' 👑' : '';
-      const allowKickTarget = canKick && m !== me && (isSuper || String(m).toLowerCase() !== 'jayson');
+    const me = typeof currentUser !== 'undefined' ? String(currentUser).trim() : '';
+    const isSuper = me.toLowerCase() === 'jayson';
+    const canKick = isSuper || String(activeGroupObj.createdBy || '').trim().toLowerCase() === me.toLowerCase();
+    memBox.innerHTML = getVisibleMembers(activeGroupObj).map(m => {
+      const mClean = String(m || '').trim();
+      const isCreatorBadge = mClean.toLowerCase() === String(activeGroupObj.createdBy || '').trim().toLowerCase() ? ' 👑' : '';
+      const allowKickTarget = canKick && mClean.toLowerCase() !== me.toLowerCase() && (isSuper || mClean.toLowerCase() !== 'jayson');
       const kickBtn = allowKickTarget ? '<button type="button" data-kick="' + m + '" title="Kick member" style="margin-left:6px;background:rgba(255,59,48,0.25);border:none;color:#ff5c5c;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1;">✕</button>' : '';
       return '<span class="msgr-grp-pill" style="display:inline-flex;align-items:center;">👤 ' + m + isCreatorBadge + kickBtn + '</span>';
     }).join('');
