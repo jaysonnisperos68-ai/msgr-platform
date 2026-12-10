@@ -70,6 +70,11 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
 </style>
 <style>#typing-indicator{display:none!important;height:0!important;overflow:hidden!important;}</style>
 <style>#emoji-btn, button[onclick*='toggleEmoji'], #input-bar > button:nth-child(2) { display: none !important; }</style>
+<style id="hide-stray-x">
+#chat-area > div:not(#chat-header):not(#messages):not(#typing-indicator):not(#emoji-bar):not(#input-bar):not(#msgr-reply-preview) {
+  display: none !important;
+}
+</style>
 </head>
 <body>
     <div id="auth-screen">
@@ -386,6 +391,6 @@ socket.on('chat message', (msg) => {
 })();
 </script>
 <script src="/plusmenu.js?v=1796869782315"></script>
-<script src="/scrolllock.js?v=1796893460422"></script>
+<script src="/scrolllock.js?v=1796893801412"></script>
 </body>
 </html>

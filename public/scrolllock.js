@@ -70,6 +70,19 @@
     obs.observe(box, { childList: true, subtree: true });
   }
 
+  
+  function cleanStrayX() {
+    document.querySelectorAll('#chat-area > div').forEach(el => {
+      if (['chat-header','messages','typing-indicator','emoji-bar','input-bar','msgr-reply-preview'].includes(el.id)) return;
+      const txt = el.textContent.trim();
+      if (!txt || txt === '✕' || txt === '×' || txt === 'X' || txt === 'x') {
+        el.remove();
+      }
+    });
+  }
+  cleanStrayX();
+  setInterval(cleanStrayX, 200);
+
   setInterval(init, 300);
   window.addEventListener('DOMContentLoaded', init);
 })();
