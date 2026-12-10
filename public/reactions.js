@@ -321,7 +321,7 @@
         side.className = "msgr-side-meta";
         side.innerHTML = (timeStr ? '<span>' + timeStr + '</span>' : '') + '<button type="button" class="msgr-dots-btn" title="More">&#8942;</button>';
         side.querySelector(".msgr-dots-btn").onclick = function(e) {
-          var csBg2 = window.getComputedStyle(el).backgroundColor || ""; var isMine = (csBg2.indexOf("0, 132, 255") !== -1 || csBg2.indexOf("0, 123, 255") !== -1 || el.className.indexOf("my") !== -1 || el.className.indexOf("sent") !== -1 || el.className.indexOf("me") !== -1);
+          var csBg2 = window.getComputedStyle(el).backgroundColor || ""; var csBg2 = window.getComputedStyle(el).backgroundColor || ""; var isMine = (csBg2.indexOf("0, 132, 255") !== -1 || csBg2.indexOf("0, 123, 255") !== -1 || el.className.indexOf("my") !== -1 || el.className.indexOf("sent") !== -1 || el.className.indexOf("me") !== -1 || el.getBoundingClientRect().left > window.innerWidth * 0.35);
           dotsMenu.querySelector('[data-act="edit"]').style.display = isMine ? "block" : "none";
           dotsMenu.querySelector('[data-act="delete"]').style.display = isMine ? "block" : "none";
           e.stopPropagation();

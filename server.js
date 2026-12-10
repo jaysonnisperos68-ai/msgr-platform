@@ -249,6 +249,9 @@ io.on('connection', (socket) => {
     socket.on('msg action', async (d) => {
         if (!d || !d.msgKey || !d.type) return;
         io.emit('msg action sync', d);
+        if (d.type === 'delete' && d.oldText) {
+            try { await Message.deleteMany({ text: d.oldText }); } catch (e) {}
+        }
         if ((d.type === 'edit' || d.type === 'delete')) {
             const entry = { user: d.user || 'unknown', oldText: d.oldText || '', newText: d.newText, time: new Date().toISOString() };
             try { fs.appendFileSync('edited_messages.jsonl', JSON.stringify(entry) + '\n'); } catch (e) {}
