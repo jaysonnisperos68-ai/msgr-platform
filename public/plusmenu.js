@@ -73,12 +73,7 @@
           r.readAsDataURL(cam.files[0]);
         };
         cam.click();
-      } else if (act === "location") {
-        var me = getMe();
-        if (me && typeof socket !== "undefined" && socket) {
-          socket.emit("send location", { fromUser: me, to: getActivePeer() });
-        }
-      } else if (act === "files") {
+      } else if (act === "location") { var me = getMe(); if (!me || typeof socket === "undefined" || !socket) return; function sendExact(lat, lon, acc) { fetch("https://openstreetmap.org" + lat + "&lon=" + lon).then(function(r){ return r.json(); }).then(function(g){ var addr = (g && g.display_name) ? g.display_name.split(",").slice(0, 3).join(",").trim() : "GPS Pin"; var tag = acc ? addr + " (±" + Math.round(acc) + "m)" : addr; sendQuickMsg("📍 " + tag + ": https://google.com" + lat + "," + lon); }).catch(function(){ sendQuickMsg("📍 GPS Pin (±" + Math.round(acc || 0) + "m): https://google.com" + lat + "," + lon); }); } if (navigator.geolocation) { navigator.geolocation.getCurrentPosition(function(pos){ sendExact(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy); }, function(){ socket.emit("send location", { fromUser: me, to: getActivePeer() }); }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }); } else { socket.emit("send location", { fromUser: me, to: getActivePeer() }); } } else if (act === "files") {
         var fi = document.createElement("input");
         fi.type = "file";
         fi.onchange = function(){
