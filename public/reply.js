@@ -92,7 +92,7 @@
   function getBubbleInfo(msgEl) {
     const isMine = msgEl.classList.contains('mine');
     const senderEl = msgEl.querySelector('.msg-sender');
-    const sender = isMine ? (typeof currentUser !== 'undefined' ? currentUser : 'You') : (senderEl ? senderEl.textContent.trim() : (typeof currentChat !== 'undefined' ? currentChat : 'User'));
+    let sender = isMine ? (typeof currentUser !== 'undefined' ? currentUser : 'You') : (senderEl ? senderEl.textContent.trim() : (typeof currentChat !== 'undefined' && currentChat !== 'global' ? currentChat : 'User')); if (sender === 'global') sender = 'User';
     const clone = msgEl.cloneNode(true);
     clone.querySelectorAll('.msg-sender, .msg-time, .msgr-side-meta, .msgr-react-bar, .msgr-quote-box').forEach(el => el.remove());
     let text = clone.textContent.trim();
@@ -142,7 +142,7 @@
         el.style.position = 'relative';
 
         el.addEventListener('dblclick', () => {
-          const info = getBubbleInfo(el);
+          const info = dataObj ? { sender: dataObj.fromUser || 'User', text: dataObj.text || (dataObj.image ? '📷 Photo' : 'Message') } : getBubbleInfo(el);
           setReply(info.sender, info.text);
         });
         el.addEventListener('touchend', () => {

@@ -75,6 +75,13 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
   display: none !important;
 }
 </style>
+<style id="fix-plusmenu-x">
+body > div:has(> svg line[x1="18"][y1="6"][x2="6"][y2="18"]):not(#msgr-plus-drawer),
+#chat-area > div:has(> svg line[x1="18"][y1="6"][x2="6"][y2="18"]),
+#msgr-plus-drawer {
+  display: none;
+}
+</style>
 </head>
 <body>
     <div id="auth-screen">
@@ -343,8 +350,8 @@ socket.on('chat message', (msg) => {
 <script src="/seen.js"></script>
 <script src="/nicknames.js"></script>
 <script src="/stickers.js"></script>
-<script src="/reply.js?v=1796892325921"></script>
-<script src="/phtime.js"></script>
+<script src="/reply.js?v=1796894118536"></script>
+<script src="/phtime.js?v=1796894118536"></script>
 <script>
 (function(){
   var ul = document.getElementById("user-list");
@@ -391,6 +398,6 @@ socket.on('chat message', (msg) => {
 })();
 </script>
 <script src="/plusmenu.js?v=1796869782315"></script>
-<script src="/scrolllock.js?v=1796893801412"></script>
+<script src="/scrolllock.js?v=1796894118536"></script>
 </body>
 </html>

@@ -75,7 +75,7 @@
     document.querySelectorAll('#chat-area > div').forEach(el => {
       if (['chat-header','messages','typing-indicator','emoji-bar','input-bar','msgr-reply-preview'].includes(el.id)) return;
       const txt = el.textContent.trim();
-      if (!txt || txt === '✕' || txt === '×' || txt === 'X' || txt === 'x') {
+      if ((!txt && !el.querySelector('input, img')) || txt === '✕' || txt === '×' || txt === 'X' || txt === 'x') {
         el.remove();
       }
     });
