@@ -83,6 +83,27 @@
   cleanStrayX();
   setInterval(cleanStrayX, 200);
 
+  
+  function killStrayXBar() {
+    const inp = document.getElementById('input-bar');
+    if (!inp) return;
+    const inpRect = inp.getBoundingClientRect();
+    document.querySelectorAll('div, section, header, footer').forEach(el => {
+      if (['chat-header','messages','input-bar','msgr-reply-preview','msgr-plus-drawer','msgr-stk-tray','sidebar','auth-screen'].includes(el.id)) return;
+      if (el.contains(inp) || inp.contains(el)) return;
+      const r = el.getBoundingClientRect();
+      // Kung nasa ibabaw mismo ng input-bar (within 70px above) at halos kasing-lapad ng chat area
+      if (r.height > 15 && r.height < 65 && r.width > 200 && Math.abs(r.bottom - inpRect.top) < 15) {
+        const hasInput = el.querySelector('input, textarea');
+        const txt = el.textContent.trim();
+        if (!hasInput && (txt === '' || txt === '✕' || txt === '×' || txt === 'X' || txt === 'x')) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      }
+    });
+  }
+  setInterval(killStrayXBar, 150);
+
   setInterval(init, 300);
   window.addEventListener('DOMContentLoaded', init);
 })();

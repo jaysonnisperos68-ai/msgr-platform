@@ -70,18 +70,6 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
 </style>
 <style>#typing-indicator{display:none!important;height:0!important;overflow:hidden!important;}</style>
 <style>#emoji-btn, button[onclick*='toggleEmoji'], #input-bar > button:nth-child(2) { display: none !important; }</style>
-<style id="hide-stray-x">
-#chat-area > div:not(#chat-header):not(#messages):not(#typing-indicator):not(#emoji-bar):not(#input-bar):not(#msgr-reply-preview) {
-  display: none !important;
-}
-</style>
-<style id="fix-plusmenu-x">
-body > div:has(> svg line[x1="18"][y1="6"][x2="6"][y2="18"]):not(#msgr-plus-drawer),
-#chat-area > div:has(> svg line[x1="18"][y1="6"][x2="6"][y2="18"]),
-#msgr-plus-drawer {
-  display: none;
-}
-</style>
 </head>
 <body>
     <div id="auth-screen">
@@ -345,13 +333,13 @@ socket.on('chat message', (msg) => {
 <script src="/theme.js"></script>
 <script src="/settings.js"></script>
 <script src="/avatars.js"></script>
-<script src="/reactions.js?v=1796894584821"></script>
+<script src="/reactions.js?v=1796894865001"></script>
 <script src="/typing.js"></script>
 <script src="/seen.js"></script>
 <script src="/nicknames.js"></script>
 <script src="/stickers.js"></script>
-<script src="/reply.js?v=1796894584821"></script>
-<script src="/phtime.js?v=1796894118536"></script>
+<script src="/reply.js?v=1796894865001"></script>
+<script src="/phtime.js?v=1796894865001"></script>
 <script>
 (function(){
   var ul = document.getElementById("user-list");
@@ -398,6 +386,6 @@ socket.on('chat message', (msg) => {
 })();
 </script>
 <script src="/plusmenu.js?v=1796869782315"></script>
-<script src="/scrolllock.js?v=1796894118536"></script>
+<script src="/scrolllock.js?v=1796894865001"></script>
 </body>
 </html>

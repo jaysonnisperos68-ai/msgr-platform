@@ -127,7 +127,7 @@
     const domMsgs = Array.from(msgsContainer.querySelectorAll('.msg'));
     domMsgs.forEach((el, idx) => {
       const dataObj = filtered[idx];
-      if (dataObj && dataObj.replyTo && dataObj.replyTo.text && !el.querySelector('.msgr-quote-box')) {
+      if (dataObj && dataObj.replyTo && dataObj.replyTo.text && el.dataset.rKey && !el.querySelector('.msgr-quote-box')) {
         const qBox = document.createElement('div');
         qBox.className = 'msgr-quote-box';
         const qSender = document.createElement('div');

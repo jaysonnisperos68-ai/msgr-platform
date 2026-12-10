@@ -269,7 +269,7 @@
         if (!barEl) {
           barEl = document.createElement("div");
           barEl.id = "msgr-global-banner";
-          barEl.style.cssText = "display:none !important;width:100%;padding:8px 14px;background:rgba(24,24,32,0.92);border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:bold;font-size:15px;color:#fff;box-sizing:border-box;flex-shrink:0;";
+          barEl.style.cssText = "width:100%;padding:8px 14px;background:rgba(24,24,32,0.92);border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:bold;font-size:15px;color:#fff;box-sizing:border-box;flex-shrink:0;";
           barEl.innerHTML = '<span id="msgr-globe-ico" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;transition:all 0.25s;">&#127760;</span><span>Global Room</span>';
           box.parentNode.insertBefore(barEl, box);
         }

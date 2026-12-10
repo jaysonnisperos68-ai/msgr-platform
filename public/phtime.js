@@ -5,22 +5,16 @@
     const domMsgs = document.querySelectorAll('#messages .msg');
     domMsgs.forEach((el, idx) => {
       const m = filtered[idx];
-      if (!m || !m.createdAt || el.dataset.phTime) return;
+      if (!m || !m.createdAt || !el.dataset.rKey || el.dataset.phTimeDone) return;
       const phTime = new Date(m.createdAt).toLocaleTimeString('en-US', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit' });
+      const sideSpan = el.querySelector('.msgr-side-meta > span');
+      if (sideSpan) sideSpan.textContent = phTime;
       const timeEl = el.querySelector('.msg-time');
       if (timeEl && timeEl.firstChild && timeEl.firstChild.nodeType === 3) {
         timeEl.firstChild.nodeValue = phTime + ' ';
       }
-      const sideMeta = el.querySelector('.msgr-side-meta');
-      if (sideMeta) {
-        sideMeta.childNodes.forEach(n => {
-          if (n.nodeType === 3 && /\d{1,2}:\d{2}/.test(n.nodeValue)) {
-            n.nodeValue = n.nodeValue.replace(/\d{1,2}:\d{2}\s*(AM|PM)?/i, phTime);
-          }
-        });
-      }
-      el.dataset.phTime = '1';
+      el.dataset.phTimeDone = '1';
     });
   }
-  setInterval(fixTimes, 400);
+  setInterval(fixTimes, 300);
 })();
