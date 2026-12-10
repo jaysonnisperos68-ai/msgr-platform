@@ -12,7 +12,7 @@
       background: #1e1e26;
       border-top: 1px solid #333;
       border-left: 4px solid #0084ff;
-      font-size: 13px;
+      font-size: 13px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.65;
       color: #ddd;
       gap: 10px;
       flex-shrink: 0;
@@ -161,7 +161,7 @@
             btn.type = 'button';
             btn.className = 'msgr-reply-trigger';
             btn.title = 'Reply';
-            btn.textContent = '↩️';
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>';
             btn.onclick = (e) => {
               e.stopPropagation();
               const info = getBubbleInfo(el);
