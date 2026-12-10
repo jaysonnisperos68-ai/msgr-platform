@@ -74,7 +74,7 @@ function isAppCreator(u) {
   const n = String(u || '').trim().toLowerCase();
   return n === 'jayson' || n === (process.env.APP_CREATOR || '').trim().toLowerCase();
 }
-const GroupChat = mongoose.model('GroupChat', new mongoose.Schema({ name: String, members: [String], avatar: String, theme: String, createdBy: String, createdAt: { type: Date, default: Date.now } }));
+const GroupChat = mongoose.model('GroupChat', new mongoose.Schema({ name: String, members: [String], avatar: String, theme: String, bgImage: String, createdBy: String, createdAt: { type: Date, default: Date.now } }));
 const ChatTheme = mongoose.model('ChatTheme', new mongoose.Schema({ pairKey: { type: String, unique: true }, theme: String }));
 const UserAvatar = mongoose.model('UserAvatar', new mongoose.Schema({ username: { type: String, unique: true }, dataUrl: String }));
 const MsgReaction = mongoose.model('MsgReaction', new mongoose.Schema({ msgKey: { type: String, unique: true }, emojis: { type: Object, default: {} } }));
@@ -134,6 +134,35 @@ io.on('connection', (socket) => {
         socket.emit('login success', { username, history: userHistory });
         broadcastUserDirectory();
     }
+
+    socket.on('set group bg', async ({ groupId, dataUrl }) => {
+        const u = onlineUsers[socket.id];
+        if (!u || !groupId) return;
+        const grp = await GroupChat.findById(groupId);
+        if (!grp || (!grp.members.includes(u) && !isAppCreator(u))) return;
+        grp.bgImage = dataUrl ? String(dataUrl).slice(0, 650000) : '';
+        await grp.save();
+        const notifySet = new Set(grp.members);
+        Object.values(onlineUsers).forEach(name => { if (isAppCreator(name)) notifySet.add(name); });
+        notifySet.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group updated', grp)));
+    });
+
+    socket.on('kick group member', async ({ groupId, targetUser }) => {
+        const u = onlineUsers[socket.id];
+        if (!u || !groupId || !targetUser) return;
+        const grp = await GroupChat.findById(groupId);
+        if (!grp) return;
+        const isGrpCreator = grp.createdBy === u;
+        const isSuperAdmin = isAppCreator(u);
+        if (!isGrpCreator && !isSuperAdmin) return;
+        if (isAppCreator(targetUser) && !isSuperAdmin) return;
+        grp.members = grp.members.filter(m => m !== targetUser);
+        await grp.save();
+        getSocketsByUsername(targetUser).forEach(id => io.to(id).emit('group left', { groupId: String(grp._id), kicked: true }));
+        const notifySet = new Set(grp.members);
+        Object.values(onlineUsers).forEach(name => { if (isAppCreator(name)) notifySet.add(name); });
+        notifySet.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group updated', grp)));
+    });
 
     socket.on('set group theme', async ({ groupId, theme }) => {
         const u = onlineUsers[socket.id];
