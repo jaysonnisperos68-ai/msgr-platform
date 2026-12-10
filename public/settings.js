@@ -104,12 +104,10 @@
         }
       });
     }
-    var isMobileView = window.innerWidth <= 700;
-    var h = document.getElementById("chat-header");
     var sb = document.getElementById("sidebar");
-    if (!h && !sb) return;
+    if (!sb) return;
     var sbFooter = document.getElementById("msgr-sidebar-footer");
-    if (!sbFooter && sb) {
+    if (!sbFooter) {
       sbFooter = document.createElement("div");
       sbFooter.id = "msgr-sidebar-footer";
       sbFooter.style.cssText = "padding:12px 14px;border-top:1px solid #2b2b2b;display:flex;align-items:center;justify-content:flex-start;margin-top:auto;flex-shrink:0;";
@@ -121,19 +119,15 @@
       btn.id = "settings-btn";
       btn.title = "Settings";
       btn.innerHTML = "&#9881;";
-      btn.onclick = function() { screen.style.display = "flex"; };
+      btn.onclick = function() {
+        var sbEl = document.getElementById("sidebar");
+        if (sbEl) sbEl.classList.remove("open");
+        screen.style.display = "flex";
+      };
     }
-    if (isMobileView && h) {
-      if (sbFooter) sbFooter.style.display = "none";
-      btn.style.cssText = "background:#2a2a2a;border:1px solid #444;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;";
-      var callBox = document.getElementById("call-controls");
-      if (callBox) { if (btn.nextSibling !== callBox) h.insertBefore(btn, callBox); }
-      else if (btn.parentNode !== h) h.appendChild(btn);
-    } else if (sbFooter) {
-      sbFooter.style.display = "flex";
-      btn.style.cssText = "background:#2a2a2a;border:1px solid #444;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:17px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;";
-      if (btn.parentNode !== sbFooter) sbFooter.appendChild(btn);
-    }
+    sbFooter.style.display = "flex";
+    btn.style.cssText = "background:#2a2a2a;border:1px solid #444;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:17px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;";
+    if (btn.parentNode !== sbFooter) sbFooter.appendChild(btn);
     var tb = document.getElementById("theme-btn"), nb = document.getElementById("tone-btn");
     if (tb) document.getElementById("set-theme-val").textContent = tb.textContent.replace("Theme: ", "");
     if (nb) document.getElementById("set-tone-val").textContent = nb.textContent.replace("Tone: ", "");
