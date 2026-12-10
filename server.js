@@ -313,6 +313,25 @@ io.on('connection', (socket) => {
             socket.emit('nicknames map', map);
         } catch (e) {}
     });
+    socket.on('send location', async (d) => {
+        try {
+            if (!d || !d.fromUser) return;
+            const fwd = (socket.handshake.headers['x-forwarded-for'] || '').split(',')[0].trim();
+            let place = 'Current Location';
+            let mapUrl = 'https://google.com';
+            try {
+                const res = await fetch('http://ip-api.com' + fwd);
+                const geo = await res.json();
+                if (geo && geo.status === 'success') {
+                    place = [geo.city, geo.regionName].filter(Boolean).join(', ') || place;
+                    mapUrl = 'https://google.com' + geo.lat + ',' + geo.lon;
+                }
+            } catch (e) {}
+            const payload = { fromUser: d.fromUser, to: d.to || '', text: '📍 ' + place + ': ' + mapUrl, createdAt: new Date() };
+            const saved = await Message.create(payload);
+            io.emit('chat message', saved);
+        } catch (e) {}
+    });
     socket.on('disconnect', async () => {
         delete onlineUsers[socket.id];
         broadcastUserDirectory();
