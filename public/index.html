@@ -150,7 +150,20 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
             location.reload();
         }
 
-        socket.on('auth error', (msg) => { document.getElementById('auth-error').textContent = msg; });
+        socket.on('connect', () => {
+  const u = localStorage.getItem('msgr_user');
+  const p = localStorage.getItem('msgr_pass');
+  if (u && p) socket.emit('login account', { username: u, password: p });
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (!socket.connected) socket.connect();
+    const u = localStorage.getItem('msgr_user');
+    const p = localStorage.getItem('msgr_pass');
+    if (u && p) socket.emit('login account', { username: u, password: p });
+  }
+});
+socket.on('auth error', (msg) => { document.getElementById('auth-error').textContent = msg; });
 
         socket.on('login success', ({ username, history }) => {
             currentUser = username;
