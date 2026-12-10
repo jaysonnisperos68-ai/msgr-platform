@@ -4,7 +4,6 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    #msgr-reply-preview.show-rep { display: flex !important; }
     #msgr-reply-preview {
       display: none !important;
       align-items: center;
@@ -18,6 +17,7 @@
       gap: 10px;
       flex-shrink: 0;
     }
+    #msgr-reply-preview.show-rep { display: flex !important; }
     #msgr-reply-preview .rep-info { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     #msgr-reply-preview .rep-name { color: #0084ff; font-weight: bold; font-size: 12px; display: block; }
     #msgr-reply-cancel { background: none; border: none; color: #aaa; font-size: 18px; cursor: pointer; padding: 0 4px; }
