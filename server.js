@@ -70,7 +70,7 @@ const msgSchema = new mongoose.Schema({
 msgSchema.index({ to: 1, createdAt: -1 });
 msgSchema.index({ fromUser: 1, createdAt: -1 });
 const Message = mongoose.model('Message', msgSchema);
-const GroupChat = mongoose.model('GroupChat', new mongoose.Schema({ name: String, members: [String], createdBy: String, createdAt: { type: Date, default: Date.now } }));
+const GroupChat = mongoose.model('GroupChat', new mongoose.Schema({ name: String, members: [String], avatar: String, createdBy: String, createdAt: { type: Date, default: Date.now } }));
 const ChatTheme = mongoose.model('ChatTheme', new mongoose.Schema({ pairKey: { type: String, unique: true }, theme: String }));
 const UserAvatar = mongoose.model('UserAvatar', new mongoose.Schema({ username: { type: String, unique: true }, dataUrl: String }));
 const MsgReaction = mongoose.model('MsgReaction', new mongoose.Schema({ msgKey: { type: String, unique: true }, emojis: { type: Object, default: {} } }));
@@ -130,6 +130,16 @@ io.on('connection', (socket) => {
         socket.emit('login success', { username, history: userHistory });
         broadcastUserDirectory();
     }
+
+    socket.on('set group avatar', async ({ groupId, dataUrl }) => {
+        const u = onlineUsers[socket.id];
+        if (!u || !groupId || !dataUrl) return;
+        const grp = await GroupChat.findById(groupId);
+        if (!grp || !grp.members.includes(u)) return;
+        grp.avatar = String(dataUrl).slice(0, 350000);
+        await grp.save();
+        grp.members.forEach(m => getSocketsByUsername(m).forEach(id => io.to(id).emit('group updated', grp)));
+    });
 
     socket.on('rename group', async ({ groupId, newName }) => {
         const u = onlineUsers[socket.id];

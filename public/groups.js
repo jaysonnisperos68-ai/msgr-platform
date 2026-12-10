@@ -29,7 +29,7 @@
 
   const setModal = document.createElement('div');
   setModal.id = 'msgr-grp-set-modal';
-  setModal.innerHTML = '<div class="msgr-grp-card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="font-size:17px;color:#0084ff;">⚙️ Group Settings</h3><button type="button" id="msgr-grpset-close" style="background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;">✕</button></div><div style="font-size:12px;color:#aaa;">Edit Group Name:</div><div style="display:flex;gap:8px;"><input type="text" id="msgr-grpset-name" class="msgr-grp-inp" maxlength="40" /><button type="button" id="msgr-grpset-rename-btn" style="background:#0084ff;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:bold;cursor:pointer;">Save</button></div><div style="font-size:12px;color:#aaa;">Members:</div><div id="msgr-grpset-members" class="msgr-grp-pills"></div><hr style="border:none;border-top:1px solid #2e2e3a;margin:2px 0;" /><button type="button" id="msgr-grp-leave-btn">🚪 Leave the Group</button></div>';
+  setModal.innerHTML = '<div class="msgr-grp-card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="font-size:17px;color:#0084ff;">⚙️ Group Settings</h3><button type="button" id="msgr-grpset-close" style="background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;">✕</button></div><div style="display:flex;align-items:center;gap:12px;background:#24242e;padding:10px;border-radius:12px;"><div id="msgr-grpset-av-prev" style="width:48px;height:48px;border-radius:50%;background:#2e2e3a;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0;border:1.5px solid #444;">👥</div><div style="flex:1;"><div style="font-size:12px;color:#aaa;margin-bottom:5px;">Group Profile Photo:</div><label style="display:inline-block;background:#0084ff;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;">📷 Change Photo<input type="file" id="msgr-grpset-av-inp" accept="image/*" style="display:none;" /></label></div></div><div style="font-size:12px;color:#aaa;">Edit Group Name:</div><div style="display:flex;gap:8px;"><input type="text" id="msgr-grpset-name" class="msgr-grp-inp" maxlength="40" /><button type="button" id="msgr-grpset-rename-btn" style="background:#0084ff;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:bold;cursor:pointer;">Save</button></div><div style="font-size:12px;color:#aaa;">Members:</div><div id="msgr-grpset-members" class="msgr-grp-pills"></div><hr style="border:none;border-top:1px solid #2e2e3a;margin:2px 0;" /><button type="button" id="msgr-grp-leave-btn">🚪 Leave the Group</button></div>';
   document.body.appendChild(setModal);
 
   function openCreateModal() {
@@ -52,12 +52,43 @@
   function openGroupSettings() {
     if (!activeGroupObj) return;
     document.getElementById('msgr-grpset-name').value = activeGroupObj.name || '';
+    const prevEl = document.getElementById('msgr-grpset-av-prev');
+    if (prevEl) {
+      prevEl.innerHTML = activeGroupObj.avatar
+        ? '<img src="' + activeGroupObj.avatar + '" style="width:100%;height:100%;object-fit:cover;" />'
+        : '👥';
+    }
     document.getElementById('msgr-grpset-members').innerHTML = (activeGroupObj.members || []).map(m => '<span class="msgr-grp-pill">👤 ' + m + '</span>').join('');
     setModal.classList.add('open');
   }
   document.getElementById('msgr-grpset-close').onclick = () => setModal.classList.remove('open');
   setModal.onclick = (e) => { if (e.target === setModal) setModal.classList.remove('open'); };
 
+  document.getElementById('msgr-grpset-av-inp').onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file || !activeGroupObj) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = 180;
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        const prevEl = document.getElementById('msgr-grpset-av-prev');
+        if (prevEl) prevEl.innerHTML = '<img src="' + dataUrl + '" style="width:100%;height:100%;object-fit:cover;" />';
+        if (typeof socket !== 'undefined') socket.emit('set group avatar', { groupId: activeGroupObj._id, dataUrl });
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
   document.getElementById('msgr-grpset-rename-btn').onclick = () => {
     if (!activeGroupObj) return;
     const newName = document.getElementById('msgr-grpset-name').value.trim();
@@ -112,7 +143,7 @@
     groupUnread[targetId] = 0;
     try { currentChat = targetId; } catch (e) { window.currentChat = targetId; }
     const titleEl = document.getElementById('chat-title'), statusEl = document.getElementById('chat-status');
-    if (titleEl) titleEl.textContent = '👥 ' + grp.name;
+    if (titleEl) { titleEl.innerHTML = (grp.avatar ? '<img src="' + grp.avatar + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle;border:1px solid rgba(255,255,255,0.25);" />' : '👥 ') + grp.name; }
     if (statusEl) statusEl.textContent = (grp.members || []).join(', ');
     document.querySelectorAll('#user-list .chat-item, #msgr-group-section .chat-item').forEach(el => el.classList.remove('active'));
     const activeItem = document.getElementById('grp-item-' + grp._id);
@@ -142,7 +173,7 @@
       const item = document.createElement('div');
       item.id = 'grp-item-' + grp._id;
       item.className = 'chat-item' + (isAct ? ' active' : '');
-      item.innerHTML = '<div class="chat-left"><span>👥</span><span class="chat-name">' + grp.name + '</span></div>' + (unread > 0 ? '<span class="badge">' + unread + '</span>' : '');
+      const avHtml = grp.avatar ? '<img src="' + grp.avatar + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid rgba(255,255,255,0.25);" />' : '<span style="width:28px;height:28px;border-radius:50%;background:#2a2a36;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">👥</span>'; item.innerHTML = '<div class="chat-left">' + avHtml + '<span class="chat-name">' + grp.name + '</span></div>' + (unread > 0 ? '<span class="badge">' + unread + '</span>' : '');
       item.onclick = () => openGroupChat(grp);
       sec.appendChild(item);
     });
