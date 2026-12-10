@@ -147,3 +147,4 @@
   document.getElementById("b-end").onclick=function(){sendCall({type:"end"});clean();};
   document.getElementById("b-mic").onclick=function(){if(!ls)return;var t=ls.getAudioTracks()[0];if(t){t.enabled=!t.enabled;this.textContent=t.enabled?"Mute":"Unmute";}};
 })();
+setInterval(function(){var lv=document.getElementById("localVideo")||document.querySelector("#call-modal video:last-of-type");if(lv&&lv.srcObject&&lv.paused){lv.muted=true;lv.play().catch(function(){});}},800);
