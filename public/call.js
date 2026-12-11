@@ -75,7 +75,7 @@
     sRing();
     ls=await getM(t==="video"); if(o.style.display==="none"&&ls){ls.getTracks().forEach(function(tr){tr.stop();});ls=null;return;}
     var lv=document.getElementById("l-vid");
-    lv.srcObject=ls;
+    lv.srcObject=ls;lv.muted=true;lv.playsInline=true;lv.autoplay=true;lv.play().catch(function(){});
     lv.style.display=(ls&&t==="video")?"block":"none";
     var myRealName = me() || (peerName().toLowerCase() === "annikah" ? "allan" : (peerName().toLowerCase() === "allan" ? "annikah" : "Incoming Call")); sendCall({type:"ring",from:myRealName,callType:t});
   }
@@ -147,4 +147,4 @@
   document.getElementById("b-end").onclick=function(){sendCall({type:"end"});clean();};
   document.getElementById("b-mic").onclick=function(){if(!ls)return;var t=ls.getAudioTracks()[0];if(t){t.enabled=!t.enabled;this.textContent=t.enabled?"Mute":"Unmute";}};
 })();
-setInterval(function(){var lv=document.getElementById("localVideo")||document.querySelector("#call-modal video:last-of-type");if(lv&&lv.srcObject&&lv.paused){lv.muted=true;lv.play().catch(function(){});}},800);
+setInterval(function(){var lv=document.getElementById("l-vid");if(lv&&lv.srcObject&&lv.paused){lv.muted=true;lv.playsInline=true;lv.play().catch(function(){});}var rv=document.getElementById("r-vid");if(rv&&rv.srcObject&&rv.paused){rv.muted=false;rv.playsInline=true;rv.play().catch(function(){});}},500);
