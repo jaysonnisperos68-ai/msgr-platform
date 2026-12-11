@@ -70,9 +70,6 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
 </style>
 <style>#typing-indicator{display:none!important;height:0!important;overflow:hidden!important;}</style>
 <style>#emoji-btn, button[onclick*='toggleEmoji'], #input-bar > button:nth-child(2) { display: none !important; }</style>
-<style id="hide-sidebar-logout">.sidebar-header .logout-btn { display: none !important; }</style>
-<style id="mobile-sidebar-zfix">@media (max-width: 700px) { #sidebar { z-index: 90 !important; height: 100dvh !important; } }</style>
-<style id="hide-grp-dup-badge">#chat-header.is-group-chat .msgr-avatar-badge, #msgr-group-section .msgr-avatar-badge { display: none !important; }</style>
 </head>
 <body>
     <div id="auth-screen">
@@ -236,7 +233,6 @@ socket.on('auth error', (msg) => { document.getElementById('auth-error').textCon
             box.innerHTML = '';
             const filtered = allMessages.filter(m => {
                 if (currentChat === 'global') return m.to === 'global';
-                if (currentChat.startsWith('group:')) return m.to === currentChat;
                 return (m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser);
             });
             filtered.forEach(m => {
@@ -244,7 +240,7 @@ socket.on('auth error', (msg) => { document.getElementById('auth-error').textCon
                 const div = document.createElement('div');
                 div.className = 'msg ' + (mine ? 'mine' : 'theirs');
                 let html = '';
-                if (!mine && (currentChat === 'global' || currentChat.startsWith('group:'))) html += `<div class="msg-sender">${m.fromUser}</div>`;
+                if (!mine && currentChat === 'global') html += `<div class="msg-sender">${m.fromUser}</div>`;
                 if (m.text) html += `<div>${escapeHtml(m.text)}</div>`;
                 if (m.image) html += `<img src="${m.image}" onclick="window.open(this.src)">`;
                 html += `<div class="msg-time">${m.time || ''}</div>`;
@@ -283,7 +279,7 @@ socket.on('chat message', (msg) => {
             const belongsHere = (currentChat === 'global' && msg.to === 'global') ||
                 (currentChat !== 'global' && ((msg.fromUser === currentUser && msg.to === currentChat) || (msg.fromUser === currentChat && msg.to === currentUser)));
             if (belongsHere) { appendSingleMessage(msg); if (msg.fromUser !== currentUser) playMsgPop(); } else {
-                const key = (msg.to === 'global' || String(msg.to || '').startsWith('group:')) ? msg.to : msg.fromUser;
+                const key = msg.to === 'global' ? 'global' : msg.fromUser;
                 unreadCounts[key] = (unreadCounts[key] || 0) + 1;
                 renderSidebar();
             }
@@ -332,18 +328,18 @@ socket.on('chat message', (msg) => {
         }
         if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
     </script>
-<script src='/call.js?v=1796964652060'></script>
+<script src='/call.js'></script>
 <script src="/notify.js"></script>
 <script src="/theme.js"></script>
-<script src="/settings.js?v=1796898663295"></script>
+<script src="/settings.js"></script>
 <script src="/avatars.js"></script>
-<script src="/reactions.js?v=1796894865001"></script>
+<script src="/reactions.js?v=1796862116620"></script>
 <script src="/typing.js"></script>
 <script src="/seen.js"></script>
 <script src="/nicknames.js"></script>
 <script src="/stickers.js"></script>
-<script src="/reply.js?v=1796895231984"></script>
-<script src="/phtime.js?v=1796894865001"></script>
+</body>
+</html>
 <script>
 (function(){
   var ul = document.getElementById("user-list");
@@ -389,9 +385,4 @@ socket.on('chat message', (msg) => {
   });
 })();
 </script>
-<script src="/plusmenu.js?v=1796895066057"></script>
-<script src="/scrolllock.js?v=1796896359103"></script>
-<script src="/groups.js?v=1796920830043?v=1796900288801"></script>
-<script src="/bubbleavatar.js"></script>
-</body>
-</html>
+<script src="/plusmenu.js?v=1796869782315"></script>

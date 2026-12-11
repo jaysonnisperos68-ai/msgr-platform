@@ -104,50 +104,25 @@
         }
       });
     }
-    var sb = document.getElementById("sidebar");
-    if (!sb) return;
-    var sbFooter = document.getElementById("msgr-sidebar-footer");
-    if (!sbFooter) {
-      sbFooter = document.createElement("div");
-      sbFooter.id = "msgr-sidebar-footer";
-      sbFooter.style.cssText = "padding:12px 16px calc(env(safe-area-inset-bottom, 16px) + 64px) 16px;border-top:1px solid #2b2b2b;display:flex;align-items:center;justify-content:flex-start;margin-top:auto;flex-shrink:0;background:#181818;position:relative;z-index:5;";
-      sb.appendChild(sbFooter);
-    }
+    var h = document.getElementById("chat-header");
+    if (!h) return;
     var btn = document.getElementById("settings-btn");
     if (!btn) {
       btn = document.createElement("button");
       btn.id = "settings-btn";
       btn.title = "Settings";
+      btn.style.cssText = "background:#2a2a2a;border:1px solid #444;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;";
       btn.innerHTML = "&#9881;";
-      btn.onclick = function() {
-        var sbEl = document.getElementById("sidebar");
-        if (sbEl) sbEl.classList.remove("open");
-        screen.style.display = "flex";
-      };
+      btn.onclick = function() { screen.style.display = "flex"; };
+      var callBox = document.getElementById("call-controls");
+      if (callBox) h.insertBefore(btn, callBox);
+      else h.appendChild(btn);
     }
-    sbFooter.style.display = "flex";
-    btn.style.cssText = "background:#2a2a2a;border:1px solid #444;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:17px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;";
-    if (btn.parentNode !== sbFooter) sbFooter.appendChild(btn);
     var tb = document.getElementById("theme-btn"), nb = document.getElementById("tone-btn");
     if (tb) document.getElementById("set-theme-val").textContent = tb.textContent.replace("Theme: ", "");
     if (nb) document.getElementById("set-tone-val").textContent = nb.textContent.replace("Tone: ", "");
   }, 300);
 
   document.getElementById("set-theme-row").onclick = function(){ var tb = document.getElementById("theme-btn"); if (tb) tb.click(); };
-  var toneRow = document.getElementById("set-tone-row");
-  if (toneRow && toneRow.parentNode && !document.getElementById("set-logout-row")) {
-    var loRow = document.createElement("div");
-    loRow.id = "set-logout-row";
-    loRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:13px 14px;margin-top:14px;background:rgba(255,59,48,0.14);border:1px solid rgba(255,59,48,0.4);border-radius:12px;cursor:pointer;color:#ff453a;font-weight:bold;font-size:14px;";
-    loRow.innerHTML = '<span>🚪 Log out</span><span style="font-size:12px;opacity:0.85;">Exit account</span>';
-    loRow.onclick = function() {
-      if (confirm("Log out of MSGR?")) {
-        var orig = document.querySelector(".logout-btn");
-        if (orig) orig.click();
-        else if (typeof logout === "function") logout();
-      }
-    };
-    toneRow.parentNode.appendChild(loRow);
-  }
   document.getElementById("set-tone-row").onclick = function(){ var nb = document.getElementById("tone-btn"); if (nb) nb.click(); };
 })();
