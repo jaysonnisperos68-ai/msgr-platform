@@ -1,5 +1,6 @@
+const CACHE = "msgr-pwa-v1";
 self.addEventListener("install", e => {
-  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(["/", "/manifest.json", "/icon-192.png", "/icon-512.png"])).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(self.clients.claim());
