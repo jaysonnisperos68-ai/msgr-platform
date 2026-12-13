@@ -131,13 +131,27 @@
   document.getElementById("msgr-rt-save").onclick = () => { const p = getPrefs(); p.incoming = document.getElementById("msgr-rt-in").value; p.outgoing = document.getElementById("msgr-rt-out").value; savePrefs(p); stopTone(); modal.style.display = "none"; };
 
   function mountBtn() {
-    const hdr = document.getElementById("chat-header");
-    if (hdr && !document.getElementById("msgr-rt-btn")) {
+    const oldHdrBtn = document.getElementById("msgr-rt-btn");
+    if (oldHdrBtn) oldHdrBtn.remove();
+
+    const targets = Array.from(document.querySelectorAll("div, section, form")).filter(el => {
+      if (el.id === "msgr-rt-modal" || el.closest("#msgr-rt-modal")) return false;
+      const t = (el.innerText || "").toLowerCase();
+      return (t.includes("settings") || t.includes("profile") || t.includes("logout")) && el.querySelector("button") && el.offsetHeight > 80 && el.offsetHeight < 650;
+    });
+
+    targets.forEach(box => {
+      if (box.querySelector(".msgr-rt-settings-btn")) return;
       const b = document.createElement("button");
-      b.id = "msgr-rt-btn"; b.type = "button"; b.title = "Custom Call Ringtone"; b.textContent = "🔔";
-      b.style.cssText = "padding:6px 9px;border-radius:8px;border:1px solid #3a3a4a;background:#22222c;color:#fff;font-size:13px;cursor:pointer;flex-shrink:0;";
-      b.onclick = openModal; hdr.appendChild(b);
-    }
+      b.type = "button";
+      b.className = "msgr-rt-settings-btn";
+      b.textContent = "🔔 Custom Call Ringtone";
+      b.style.cssText = "width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid #3a3a4a;background:#22222c;color:#4da6ff;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;";
+      b.onclick = openModal;
+      const logoutBtn = Array.from(box.querySelectorAll("button")).find(btn => /logout|sign out/i.test(btn.textContent || ""));
+      if (logoutBtn && logoutBtn.parentElement === box) box.insertBefore(b, logoutBtn);
+      else box.appendChild(b);
+    });
   }
 
   function observeCallOverlay() {
