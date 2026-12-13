@@ -1,29 +1,17 @@
 (function(){
   let myGroups = [], activeGroupObj = null;
   const st = document.createElement("style");
-  st.textContent = `
-    #msgr-new-grp-btn { background:#0084ff; color:#fff; border:none; border-radius:8px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer; margin-left:auto; }
-    .msgr-grp-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; cursor:pointer; color:#e4e6eb; margin:2px 6px; }
-    .msgr-grp-item:hover, .msgr-grp-item.active { background:#1e293b; }
-    .msgr-grp-badge { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#6366f1,#0084ff); color:#fff; font-weight:700; font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
-    #msgr-grp-gear { margin-left:8px; padding:5px 10px; border-radius:8px; border:1px solid #3a3a4a; background:#22222c; color:#fff; font-size:12px; font-weight:600; cursor:pointer; display:none; align-items:center; gap:4px; }
-    #msgr-grp-gear.show { display:inline-flex !important; }
-    .msgr-grp-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:2147483646; align-items:center; justify-content:center; padding:16px; }
-    .msgr-grp-modal.open { display:flex !important; }
-    .msgr-grp-card { background:#181822; border:1px solid #2e2e3e; border-radius:16px; width:100%; max-width:350px; padding:18px; color:#fff; display:flex; flex-direction:column; gap:12px; }
-    .msgr-member-list { max-height:170px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:6px; background:#12121a; border-radius:10px; border:1px solid #262634; }
-    .msgr-member-row { display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; padding:4px 6px; border-radius:6px; }
-  `;
+  st.textContent = "#msgr-new-grp-btn{background:#0084ff;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;margin-left:auto}.msgr-grp-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;color:#e4e6eb;margin:2px 6px}.msgr-grp-item:hover,.msgr-grp-item.active{background:#1e293b}.msgr-grp-badge{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#0084ff);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}#msgr-grp-gear{margin-left:8px;padding:5px 10px;border-radius:8px;border:1px solid #3a3a4a;background:#22222c;color:#fff;font-size:12px;font-weight:600;cursor:pointer;display:none;align-items:center;gap:4px}#msgr-grp-gear.show{display:inline-flex!important}.msgr-grp-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:2147483646;align-items:center;justify-content:center;padding:16px}.msgr-grp-modal.open{display:flex!important}.msgr-grp-card{background:#181822;border:1px solid #2e2e3e;border-radius:16px;width:100%;max-width:350px;padding:18px;color:#fff;display:flex;flex-direction:column;gap:12px}.msgr-member-list{max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px;background:#12121a;border-radius:10px;border:1px solid #262634}.msgr-member-row{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px}";
   document.head.appendChild(st);
 
   const meName = () => String((typeof currentUser !== "undefined" && currentUser) || localStorage.getItem("msgr_user") || "").trim();
   function allKnownUsers() {
-    const set = new Set([meName()].filter(Boolean));
+    const s = new Set([meName()].filter(Boolean));
     document.querySelectorAll("#user-list .chat-item, #user-list .user-item, [data-user]").forEach(el => {
       const r = (el.dataset.user || el.textContent || "").replace(/[^A-Za-z0-9_]/g, " ").trim().split(/\s+/)[0];
-      if (r && r.toLowerCase() !== "global" && r.toLowerCase() !== "room") set.add(r);
+      if (r && r.toLowerCase() !== "global" && r.toLowerCase() !== "room") s.add(r);
     });
-    return Array.from(set);
+    return Array.from(s);
   }
 
   const mCreate = document.createElement("div"); mCreate.className = "msgr-grp-modal";
@@ -36,7 +24,6 @@
 
   document.getElementById("msgr-cg-x").onclick = () => mCreate.classList.remove("open");
   document.getElementById("msgr-eg-x").onclick = () => mEdit.classList.remove("open");
-
   function openCreate() {
     document.getElementById("msgr-cg-name").value = "";
     const box = document.getElementById("msgr-cg-mem"); box.innerHTML = "";
@@ -126,10 +113,11 @@
     }
     const ch = document.getElementById("chat-header");
     if (ch && !document.getElementById("msgr-grp-gear")) {
-const g = document.createElement("button"); g.id = "msgr-grp-gear"; g.type = "button"; g.innerHTML = "⚙ Group"; g.onclick = openEdit; ch.appendChild(g);
-}
-document.getElementById("msgr-grp-gear")?.classList.toggle("show", String(window.currentChat || "").startsWith("group:"));
-}
-mount(); loadGroups();
-setInterval(() => { mount(); renderGroupList(); if (typeof socket !== "undefined" && !socket._grpB) { socket._grpB = true; socket.on("groups updated", loadGroups); } }, 1500);
+      const g = document.createElement("button"); g.id = "msgr-grp-gear"; g.type = "button"; g.innerHTML = "⚙ Group"; g.onclick = openEdit; ch.appendChild(g);
+    }
+    document.getElementById("msgr-grp-gear")?.classList.toggle("show", String(window.currentChat || "").startsWith("group:"));
+  }
+
+  mount(); loadGroups();
+  setInterval(() => { mount(); renderGroupList(); if (typeof socket !== "undefined" && !socket._grpB) { socket._grpB = true; socket.on("groups updated", loadGroups); } }, 1500);
 })();
