@@ -326,7 +326,7 @@ socket.on('chat message', (msg) => {
         function escapeHtml(str) {
             return str.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
         }
-        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())); }
     </script>
 <script src='/call.js'></script>
 <script src="/notify.js"></script>
