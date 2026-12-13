@@ -123,7 +123,7 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
             <button type="submit" id="send-btn">Send</button>
         </form>
     </div>
-    <script src="/socket.io/socket.io.js"></script>
+    <script src="/socket.io/socket.io.js" defer></script>
     <script>
         window.socket=io();const socket=window.socket;
         let currentUser = '';
@@ -331,20 +331,20 @@ socket.on('chat message', (msg) => {
         if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())); }
     </script>
 <script src='/call.js'></script>
-<script src="/notify.js"></script>
-<script src="/theme.js?v=1797149286635"></script>
-<script src="/settings.js?v=1797146096179"></script>
-<script src="/reactions.js?v=1796862116620"></script>
-<script src="/typing.js"></script>
-<script src="/seen.js"></script>
-<script src="/nicknames.js"></script>
-<script src="/stickers.js"></script>
-<script src="/phtime.js?v=1797143178206"></script>
-<script src="/autoupdate.js?v=1797145417980"></script>
-<script src="/realtimesync.js?v=1797147647321"></script>
-<script src="/reply.js?v=1797146519964"></script>
-<script src="/avatars.js?v=1797148247"></script>
-<script src="/scrolllock.js?v=1797147647321"></script>
+<script src="/notify.js" defer></script>
+<script src="/theme.js?v=1797149286635" defer></script>
+<script src="/settings.js?v=1797146096179" defer></script>
+<script src="/reactions.js?v=1796862116620" defer></script>
+<script src="/typing.js" defer></script>
+<script src="/seen.js" defer></script>
+<script src="/nicknames.js" defer></script>
+<script src="/stickers.js" defer></script>
+<script src="/phtime.js?v=1797143178206" defer></script>
+<script src="/autoupdate.js?v=1797145417980" defer></script>
+<script src="/realtimesync.js?v=1797147647321" defer></script>
+<script src="/reply.js?v=1797146519964" defer></script>
+<script src="/avatars.js?v=1797148247" defer></script>
+<script src="/scrolllock.js?v=1797147647321" defer></script>
 </body>
 </html>
 <script>
@@ -392,4 +392,4 @@ socket.on('chat message', (msg) => {
   });
 })();
 </script>
-<script src="/plusmenu.js?v=1796869782315"></script>
+<script src="/plusmenu.js?v=1796869782315" defer></script>

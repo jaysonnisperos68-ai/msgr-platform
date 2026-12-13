@@ -20,6 +20,6 @@
     } catch (e) {}
   }
 
-  setTimeout(checkForDeploy, 4000);
+  setTimeout(checkForDeploy, 20000);
   setInterval(checkForDeploy, 15000);
 })();
