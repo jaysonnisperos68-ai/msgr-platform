@@ -19,7 +19,7 @@
         .auth-box button.secondary { background: #2c2c2c; color: #ddd; }
         #auth-error { color: #ff5c5c; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
 
-        #sidebar { display:flex !important; flex-direction:column !important;  width: 270px; background: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; }
+        #sidebar { display:flex !important; flex-direction:column !important;  display:flex !important; flex-direction:column !important;  width: 270px; background: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; }
         .sidebar-header { padding: 16px; border-bottom: 1px solid #2b2b2b; display: flex; justify-content: space-between; align-items: center; }
         .sidebar-header h2 { font-size: 18px; color: #0084ff; }
         .logout-btn { background: #2c2c2c; border: none; color: #ccc; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
@@ -91,6 +91,12 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
         </div>
         <div class="section-label">Rooms & All Users</div>
         <div id="user-list"></div>
+<div id="msgr-direct-sb-settings" style="margin-top:auto;padding:10px 12px 80px 12px;border-top:1px solid #262626;background:#141418;flex-shrink:0;">
+  <button type="button" onclick="var s=document.getElementById('settings-screen');if(s)s.style.display='flex';var sb=document.getElementById('sidebar');if(sb)sb.classList.remove('open');" style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#1e1e26;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;">
+    <span>⚙</span><span>Settings</span>
+  </button>
+</div>
+
 <div id="msgr-direct-sb-settings" style="margin-top:auto;padding:10px 12px 80px 12px;border-top:1px solid #262626;background:#141418;flex-shrink:0;">
   <button type="button" onclick="var s=document.getElementById('settings-screen');if(s)s.style.display='flex';var sb=document.getElementById('sidebar');if(sb)sb.classList.remove('open');" style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#1e1e26;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;">
     <span>⚙</span><span>Settings</span>
