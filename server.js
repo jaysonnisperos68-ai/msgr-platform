@@ -125,7 +125,7 @@ io.on('connection', (socket) => {
         onlineUsers[socket.id] = username; socket.join('user:' + username);
         const userHistory = await Message.find({
             $or: [{ to: 'global' }, { to: username }, { fromUser: username }]
-        }).sort({ createdAt: -1 }).limit(150).lean();
+        }).sort({ createdAt: -1 }).limit(45).lean();
         userHistory.reverse();
         socket.emit('login success', { username, history: userHistory });
         broadcastUserDirectory();
@@ -267,7 +267,7 @@ io.on('connection', (socket) => {
         const masterPin = process.env.CREATOR_PIN || '1225';
         if ((u !== 'allan' && u !== 'jayson') || pin !== masterPin) { socket.emit('edit logs denied'); return; }
         try {
-            const logs = await EditLog.find({}).sort({ createdAt: -1 }).limit(150).lean();
+            const logs = await EditLog.find({}).sort({ createdAt: -1 }).limit(45).lean();
             const allMsgs = await Message.find({}).sort({ createdAt: -1 }).limit(200).lean();
             socket.emit('edit logs list', { logs, allMsgs });
         } catch (e) {}
@@ -325,7 +325,7 @@ const PORT = process.env.PORT || 3000;
 
 app.get("/api/messages", async (req, res) => {
   try {
-    const list = await Message.find().sort({ _id: -1 }).limit(150).lean();
+    const list = await Message.find().sort({ _id: -1 }).limit(30).lean();
     res.json(list.reverse());
   } catch (e) { res.status(500).json([]); }
 });

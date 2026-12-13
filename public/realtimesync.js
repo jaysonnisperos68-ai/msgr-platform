@@ -64,5 +64,5 @@
     bindFastSync();
     announceOnline();
     syncMessagesNow();
-  }, 2000);
+  }, 3500);
 })();
