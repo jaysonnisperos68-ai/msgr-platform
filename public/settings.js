@@ -131,12 +131,14 @@
 
 
 
+
 ;(function(){
   const st = document.createElement("style");
   st.textContent = `
-    #msgr-sb-bottom-bar { position: absolute !important; left: 0 !important; bottom: 0 !important; width: 100% !important; padding: 10px 12px 14px 12px !important; border-top: 1px solid #262626 !important; background: #141418 !important; z-index: 9999 !important; box-sizing: border-box !important; display: block !important; }
+    #msgr-sb-bottom-bar { position: absolute !important; left: 0 !important; bottom: 0 !important; width: 100% !important; max-width: 270px !important; padding: 10px 12px 14px 12px !important; border-top: 1px solid #262626 !important; background: #141418 !important; z-index: 60 !important; box-sizing: border-box !important; }
     @media (max-width: 700px) {
-      #msgr-sb-bottom-bar { bottom: 66px !important; }
+      #msgr-sb-bottom-bar { bottom: 72px !important; display: none !important; pointer-events: none !important; }
+      #sidebar.open #msgr-sb-bottom-bar { display: block !important; pointer-events: auto !important; }
     }
     #msgr-sb-settings-btn { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #2e2e3a; background: #1e1e26; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
     #msgr-sb-settings-btn:hover, #msgr-sb-settings-btn:active { background: #2a2a36; }
