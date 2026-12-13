@@ -130,13 +130,13 @@
 
 
 
+
 ;(function(){
   const st = document.createElement("style");
   st.textContent = `
-    #msgr-sb-bottom-bar { position: fixed; left: 0; bottom: 0; width: 270px; padding: 10px 12px 14px 12px; border-top: 1px solid #262626; background: #141418; z-index: 9999; box-sizing: border-box; }
+    #msgr-sb-bottom-bar { position: absolute !important; left: 0 !important; bottom: 0 !important; width: 100% !important; padding: 10px 12px 14px 12px !important; border-top: 1px solid #262626 !important; background: #141418 !important; z-index: 9999 !important; box-sizing: border-box !important; display: block !important; }
     @media (max-width: 700px) {
-      #msgr-sb-bottom-bar { bottom: 64px; display: none; }
-      #sidebar.open #msgr-sb-bottom-bar { display: block; }
+      #msgr-sb-bottom-bar { bottom: 66px !important; }
     }
     #msgr-sb-settings-btn { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #2e2e3a; background: #1e1e26; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
     #msgr-sb-settings-btn:hover, #msgr-sb-settings-btn:active { background: #2a2a36; }
@@ -158,7 +158,7 @@
       btn.onclick = function() {
         const scr = document.getElementById("settings-screen");
         if (scr) scr.style.display = "flex";
-        if (sb) sb.classList.remove("open");
+        if (sb) sb.classList.remove("open", "active", "show");
       };
       bar.appendChild(btn);
       sb.appendChild(bar);
