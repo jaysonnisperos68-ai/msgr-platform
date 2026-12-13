@@ -323,20 +323,6 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 
-/* === CLEAN GROUP API START === */
-const GroupSchema = new mongoose.Schema({ name: String, creator: String, members: [String], updatedAt: { type: Date, default: Date.now } });
-const ChatGroup = mongoose.models.ChatGroup || mongoose.model('ChatGroup', GroupSchema);
-app.get('/api/groups', async (req, res) => {
-  try { const u = String(req.query.user || '').trim().toLowerCase(); const all = await ChatGroup.find().sort({ updatedAt: -1 }).lean(); res.json(u ? all.filter(g => Array.isArray(g.members) && g.members.some(m => String(m).trim().toLowerCase() === u)) : all); } catch (e) { res.status(500).json([]); }
-});
-app.post('/api/groups', async (req, res) => {
-  try { const { name, creator, members } = req.body || {}; if (!name || !creator) return res.status(400).json({ error: 'Missing' }); const list = Array.from(new Set([creator, ...(Array.isArray(members) ? members : [])].map(m => String(m).trim()).filter(Boolean))); const grp = await ChatGroup.create({ name: String(name).trim(), creator: String(creator).trim(), members: list }); io.emit('groups updated'); res.json(grp); } catch (e) { res.status(500).json({ error: 'Failed' }); }
-});
-app.put('/api/groups/:id', async (req, res) => {
-  try { const { name, members } = req.body || {}; const upd = { updatedAt: new Date() }; if (name && String(name).trim()) upd.name = String(name).trim(); if (Array.isArray(members)) upd.members = Array.from(new Set(members.map(m => String(m).trim()).filter(Boolean))); const grp = await ChatGroup.findByIdAndUpdate(req.params.id, upd, { new: true }); io.emit('groups updated'); res.json(grp); } catch (e) { res.status(500).json({ error: 'Failed' }); }
-});
-/* === CLEAN GROUP API END === */
-
 app.get("/api/messages", async (req, res) => {
   try {
     const list = await Message.find().sort({ _id: -1 }).limit(150).lean();
