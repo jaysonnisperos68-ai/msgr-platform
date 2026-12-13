@@ -1,0 +1,13 @@
+=== MSGR EMERGENCY TIME MACHINE & AI DEBUG GUIDE ===
+
+1. KAPAG NAGKAGULO ANG APP AT GUSTO MONG IBALIK SA 100% WORKING VERSION:
+   I-paste ito sa VS Code Terminal (PS C:\Users\Jayson\MSGR-v8>):
+   git reset --hard v8.1-clean-backup; git push origin main --force
+
+2. KAPAG MAGDADAGDAG NG BAGONG FEATURE (MAG-SAVE MUNA NG CHECKPOINT):
+   git add -A; git commit -m "Working checkpoint"; git tag -f v8.1-clean-backup; git push origin main --force; git push origin v8.1-clean-backup --force
+
+3. AI DEBUGGING PROMPT TEMPLATE (I-PASTE SA AI KASAMA ANG ERROR):
+   "Heto ang exact error log mula sa [Render Logs / Chrome F12 Console]:
+   [I-PASTE ANG ERROR DITO]
+   I-fix mo lang ito sa [PANGALAN NG FILE, hal. public/settings.js] nang hindi binabago ang ibang files at features."
