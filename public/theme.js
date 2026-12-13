@@ -184,3 +184,81 @@
     btn.textContent = "Theme: " + curTheme;
   }, 300);
 })();
+
+;(function(){
+  const st = document.createElement("style");
+  st.textContent = `
+    #msgr-convo-set-btn { margin-left: 8px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #3a3a4a; background: #22222c; color: #fff; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #msgr-convo-set-btn:hover, #msgr-convo-set-btn:active { background: #0084ff; border-color: #0084ff; }
+    #msgr-convo-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 2147483645; align-items: center; justify-content: center; padding: 16px; }
+    #msgr-convo-modal.open { display: flex !important; }
+    .msgr-convo-card { background: #1c1c26; border: 1px solid #333; border-radius: 16px; width: 100%; max-width: 340px; padding: 18px; color: #fff; display: flex; flex-direction: column; gap: 12px; }
+    .msgr-preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .msgr-preset-btn { flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid #3a3a4a; background: #262632; color: #eee; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .msgr-preset-btn:hover { border-color: #0084ff; color: #4da6ff; }
+  `;
+  document.head.appendChild(st);
+
+  const modal = document.createElement("div");
+  modal.id = "msgr-convo-modal";
+  modal.innerHTML = `
+    <div class="msgr-convo-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="msgr-convo-modal-title" style="margin:0;font-size:16px;color:#4da6ff;">Conversation Theme</h3>
+        <button type="button" id="msgr-convo-close" style="background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:12px;color:#aaa;">Preset Themes (para sa convo lang na ito):</div>
+      <div class="msgr-preset-row">
+        <button type="button" class="msgr-preset-btn" data-th="Dark">Dark</button>
+        <button type="button" class="msgr-preset-btn" data-th="Ocean Blue">Ocean Blue</button>
+        <button type="button" class="msgr-preset-btn" data-th="Midnight Purple">Midnight Purple</button>
+      </div>
+      <div style="font-size:12px;color:#aaa;">AI Theme Effect (hal. puso, ulan, bituin, sakura):</div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="msgr-convo-ai-inp" placeholder="Type theme prompt..." style="flex:1;padding:9px 11px;border-radius:10px;border:1px solid #3a3a4a;background:#262632;color:#fff;font-size:13px;outline:none;" />
+        <button type="button" id="msgr-convo-ai-apply" style="padding:0 14px;border-radius:10px;border:none;background:#0084ff;color:#fff;font-weight:bold;cursor:pointer;">Apply</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  document.getElementById("msgr-convo-close").onclick = () => modal.classList.remove("open");
+  modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+
+  modal.querySelectorAll(".msgr-preset-btn").forEach(b => {
+    b.onclick = () => {
+      if (typeof window.msgrSetCustomTheme === "function") window.msgrSetCustomTheme(b.dataset.th);
+      modal.classList.remove("open");
+    };
+  });
+
+  document.getElementById("msgr-convo-ai-apply").onclick = () => {
+    const val = document.getElementById("msgr-convo-ai-inp").value.trim();
+    if (!val) return;
+    if (typeof window.msgrSetCustomTheme === "function") window.msgrSetCustomTheme("AI: " + val);
+    modal.classList.remove("open");
+  };
+
+  function mountConvoGear() {
+    const hdr = document.getElementById("chat-header");
+    if (!hdr || document.getElementById("msgr-convo-set-btn")) return;
+    const oldBtn = document.getElementById("theme-btn");
+    if (oldBtn) oldBtn.style.display = "none";
+
+    const btn = document.createElement("button");
+    btn.id = "msgr-convo-set-btn";
+    btn.type = "button";
+    btn.title = "Conversation Settings & Theme";
+    btn.textContent = "🎨";
+    btn.onclick = () => {
+      const title = (document.getElementById("chat-title")?.textContent || "Chat").split("\n")[0].trim();
+      document.getElementById("msgr-convo-modal-title").textContent = title + " — Theme";
+      document.getElementById("msgr-convo-ai-inp").value = "";
+      modal.classList.add("open");
+    };
+    hdr.appendChild(btn);
+  }
+
+  mountConvoGear();
+  setInterval(mountConvoGear, 1000);
+})();
