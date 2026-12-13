@@ -134,24 +134,19 @@
     const oldHdrBtn = document.getElementById("msgr-rt-btn");
     if (oldHdrBtn) oldHdrBtn.remove();
 
-    const targets = Array.from(document.querySelectorAll("div, section, form")).filter(el => {
-      if (el.id === "msgr-rt-modal" || el.closest("#msgr-rt-modal")) return false;
-      const t = (el.innerText || "").toLowerCase();
-      return (t.includes("settings") || t.includes("profile") || t.includes("logout")) && el.querySelector("button") && el.offsetHeight > 80 && el.offsetHeight < 650;
-    });
+    const setBody = document.querySelector("#settings-screen .set-body");
+    if (setBody && !document.getElementById("msgr-rt-settings-row")) {
+      const row = document.createElement("button");
+      row.id = "msgr-rt-settings-row";
+      row.type = "button";
+      row.className = "set-card";
+      row.innerHTML = '<div><div style="font-weight:bold;">🔔 Call Ringtone</div><div style="font-size:12px;color:#aaa;margin-top:2px;">Choose cellphone ring or upload custom audio</div></div><strong style="color:#4da6ff;">Customize ›</strong>';
+      row.onclick = openModal;
 
-    targets.forEach(box => {
-      if (box.querySelector(".msgr-rt-settings-btn")) return;
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "msgr-rt-settings-btn";
-      b.textContent = "🔔 Custom Call Ringtone";
-      b.style.cssText = "width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid #3a3a4a;background:#22222c;color:#4da6ff;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;";
-      b.onclick = openModal;
-      const logoutBtn = Array.from(box.querySelectorAll("button")).find(btn => /logout|sign out/i.test(btn.textContent || ""));
-      if (logoutBtn && logoutBtn.parentElement === box) box.insertBefore(b, logoutBtn);
-      else box.appendChild(b);
-    });
+      const logoutBtn = document.getElementById("msgr-inside-logout-btn");
+      if (logoutBtn && logoutBtn.parentElement === setBody) setBody.insertBefore(row, logoutBtn);
+      else setBody.appendChild(row);
+    }
   }
 
   function observeCallOverlay() {
