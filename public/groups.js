@@ -155,50 +155,56 @@ if (!isGrp) activeGroup = null;
 document.getElementById("msgr-grp-gear")?.classList.toggle("show", isGrp);
 }
 function hookGroupMessaging() {
-const inp = document.getElementById("msg-input") || document.querySelector("input[placeholder*='message' i]");
-if (inp && !inp._grpMsgHooked) {
-inp._grpMsgHooked = true;
-const tagMessage = () => {
-if (!activeGroup || !inp.value.trim()) return;
-const prefix = [GRP:${activeGroup._id}] ;
-if (!inp.value.startsWith(prefix)) inp.value = prefix + inp.value.trim();
-};
-inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) tagMessage(); }, true);
-const sendBtn = document.getElementById("send-btn") || inp.parentElement?.querySelector("button[type='submit'], button:last-of-type");
-if (sendBtn) {
-sendBtn.addEventListener("click", tagMessage, true);
-sendBtn.addEventListener("touchstart", tagMessage, { capture: true, passive: true });
-}
-}
-const cur = String(window.currentChat || "");
-const activePrefix = cur.startsWith("group:") ? [GRP:${cur.slice(6)}] : "";
-document.querySelectorAll("#messages .msg").forEach(el => {
-const txt = el.textContent || "";
-const m = txt.match(/GRP:([^]+)]/);
-if (activePrefix) {
-el.style.display = txt.includes(activePrefix) ? "" : "none";
-} else {
-el.style.display = m ? "none" : "";
-}
-if (m) {
-const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
-let n;
-while ((n = w.nextNode())) {
-if (n.nodeValue && n.nodeValue.includes("[GRP:")) n.nodeValue = n.nodeValue.replace(/GRP:[^]+]\s*/g, "");
-}
-}
-});
-}
-mountSidebarBox();
-loadGroups();
-hookGroupMessaging();
-setInterval(() => {
-mountSidebarBox();
-renderGroupList();
-hookGroupMessaging();
-if (typeof socket !== "undefined" && !socket._grpB) {
-socket._grpB = true;
-socket.on("groups updated", loadGroups);
-}
-}, 800);
+    const inp = document.getElementById("msg-input") || document.querySelector("input[placeholder*='message' i]");
+    if (inp && !inp._grpMsgHooked) {
+      inp._grpMsgHooked = true;
+      const tagMessage = () => {
+        if (!activeGroup || !inp.value.trim()) return;
+        const prefix = "[GRP:" + activeGroup._id + "] ";
+        if (!inp.value.startsWith(prefix)) inp.value = prefix + inp.value.trim();
+      };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) tagMessage(); }, true);
+      const sendBtn = document.getElementById("send-btn") || inp.parentElement?.querySelector("button[type='submit'], button:last-of-type");
+      if (sendBtn) {
+        sendBtn.addEventListener("click", tagMessage, true);
+        sendBtn.addEventListener("touchstart", tagMessage, { capture: true, passive: true });
+      }
+    }
+
+    const cur = String(window.currentChat || "");
+    const activePrefix = cur.startsWith("group:") ? "[GRP:" + cur.slice(6) + "]" : "";
+    const rx = new RegExp("\\[GRP:([^\\]]+)\\]\\s*", "g");
+
+    document.querySelectorAll("#messages .msg").forEach(el => {
+      const txt = el.textContent || "";
+      const hasTag = txt.indexOf("[GRP:") !== -1;
+      if (activePrefix) {
+        el.style.display = txt.indexOf(activePrefix) !== -1 ? "" : "none";
+      } else {
+        el.style.display = hasTag ? "none" : "";
+      }
+      if (hasTag) {
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        let n;
+        while ((n = w.nextNode())) {
+          if (n.nodeValue && n.nodeValue.indexOf("[GRP:") !== -1) {
+            n.nodeValue = n.nodeValue.replace(rx, "");
+          }
+        }
+      }
+    });
+  }
+
+  mountSidebarBox();
+  loadGroups();
+  hookGroupMessaging();
+  setInterval(() => {
+    mountSidebarBox();
+    renderGroupList();
+    hookGroupMessaging();
+    if (typeof socket !== "undefined" && !socket._grpB) {
+      socket._grpB = true;
+      socket.on("groups updated", loadGroups);
+    }
+  }, 800);
 })();
