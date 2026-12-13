@@ -1,5 +1,5 @@
 (function(){
-  let lastCount = -1;
+  let lastSig = "";
 
   function rebindSocket() {
     if (typeof socket === "undefined") return;
@@ -17,10 +17,14 @@
       if (!res.ok) return;
       const fresh = await res.json();
       if (!Array.isArray(fresh) || !fresh.length) return;
-      const lastFreshId = String(fresh[fresh.length - 1]._id || fresh[fresh.length - 1].id || fresh.length);
-      const lastLocalId = allMessages.length ? String(allMessages[allMessages.length - 1]._id || allMessages[allMessages.length - 1].id || allMessages.length) : "";
-      if (fresh.length !== lastCount || lastFreshId !== lastLocalId) {
-        lastCount = fresh.length;
+      const lastItem = fresh[fresh.length - 1];
+      const sig = fresh.length + ":" + String(lastItem._id || lastItem.id || lastItem.text || "");
+      if (!lastSig) {
+        lastSig = sig;
+        return;
+      }
+      if (sig !== lastSig) {
+        lastSig = sig;
         allMessages.length = 0;
         fresh.forEach(m => allMessages.push(m));
         if (typeof renderMessages === "function") renderMessages();
@@ -29,12 +33,12 @@
   }
 
   function init() {
-    if (typeof socket !== "undefined" && !socket._rt2Bound) {
-      socket._rt2Bound = true;
+    if (typeof socket !== "undefined" && !socket._rtCleanBound) {
+      socket._rtCleanBound = true;
       socket.on("connect", () => { rebindSocket(); pullLatestMessages(); });
       socket.io.on("reconnect", () => { rebindSocket(); pullLatestMessages(); });
-      socket.on("chat message", () => setTimeout(pullLatestMessages, 150));
-      socket.on("private message", () => setTimeout(pullLatestMessages, 150));
+      socket.on("chat message", () => setTimeout(pullLatestMessages, 200));
+      socket.on("private message", () => setTimeout(pullLatestMessages, 200));
     }
   }
 
@@ -47,5 +51,5 @@
   });
 
   init();
-  setInterval(() => { init(); pullLatestMessages(); }, 2500);
+  setInterval(() => { init(); pullLatestMessages(); }, 3000);
 })();

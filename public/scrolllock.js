@@ -1,54 +1,48 @@
 (function(){
-  let lastChatKey = "";
-  let userScrolledUp = false;
+  let activeChatKey = "";
+  let prevMsgCount = -1;
 
-  function snapBottom() {
+  function instantBottom() {
     const box = document.getElementById("messages");
     if (!box) return;
+    box.style.scrollBehavior = "auto";
     box.scrollTop = box.scrollHeight;
   }
 
-  function initScrollLock() {
+  function bindCleanScroll() {
     const box = document.getElementById("messages");
-    if (!box || box._cleanScrollBound) return;
-    box._cleanScrollBound = true;
-
-    box.addEventListener("scroll", () => {
-      const distFromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
-      userScrolledUp = distFromBottom > 120;
-    }, { passive: true });
+    if (!box || box._noJitterBound) return;
+    box._noJitterBound = true;
 
     const obs = new MutationObserver(() => {
       const chatNow = (typeof currentChat !== "undefined" ? String(currentChat) : "") + "|" + (document.getElementById("chat-title")?.textContent || "");
-      if (chatNow !== lastChatKey) {
-        lastChatKey = chatNow;
-        userScrolledUp = false;
-        snapBottom();
-        setTimeout(snapBottom, 60);
-        setTimeout(snapBottom, 200);
-        setTimeout(snapBottom, 450);
-      } else if (!userScrolledUp) {
-        snapBottom();
-        requestAnimationFrame(snapBottom);
+      const countNow = box.querySelectorAll(".msg").length;
+
+      if (chatNow !== activeChatKey) {
+        activeChatKey = chatNow;
+        prevMsgCount = countNow;
+        instantBottom();
+        setTimeout(instantBottom, 80);
+      } else if (countNow > prevMsgCount) {
+        prevMsgCount = countNow;
+        const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 260;
+        if (nearBottom) instantBottom();
       }
     });
-    obs.observe(box, { childList: true, subtree: true });
+    obs.observe(box, { childList: true });
 
     document.addEventListener("click", (e) => {
       if (e.target.closest("#user-list, .chat-item, .user-item, .msgr-grp-item")) {
-        lastChatKey = "__switching__";
-        userScrolledUp = false;
-        setTimeout(snapBottom, 50);
-        setTimeout(snapBottom, 200);
-        setTimeout(snapBottom, 450);
+        activeChatKey = "__opening__";
+        prevMsgCount = -1;
+        setTimeout(instantBottom, 60);
       }
     }, true);
 
-    snapBottom();
-    setTimeout(snapBottom, 300);
+    instantBottom();
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initScrollLock);
-  else initScrollLock();
-  setInterval(initScrollLock, 1000);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindCleanScroll);
+  else bindCleanScroll();
+  setInterval(bindCleanScroll, 1500);
 })();
