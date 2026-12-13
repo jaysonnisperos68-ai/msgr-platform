@@ -103,6 +103,7 @@
     }
   }
 
+  window.msgrOpenRingtoneModal = openModal;
   function openModal() {
     stopTone();
     const p = getPrefs();

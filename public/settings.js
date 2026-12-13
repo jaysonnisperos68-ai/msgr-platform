@@ -46,6 +46,8 @@
         <div><div style="font-weight:bold;">Notification Tone</div><div style="font-size:12px;color:#aaa;margin-top:2px;">Incoming message alert sound</div></div>
         <strong id="set-tone-val" style="color:#31a24c;">Chime</strong>
       </button>
+    <button id="msgr-rt-settings-row" type="button" class="set-card" onclick="if(window.msgrOpenRingtoneModal)window.msgrOpenRingtoneModal()"><div><div style="font-weight:bold;">🔔 Call Ringtone</div><div style="font-size:12px;color:#aaa;margin-top:2px;">Choose cellphone ring or upload custom audio</div></div><strong style="color:#4da6ff;">Customize ›</strong></button>
+
     </div>
   `;
   document.body.appendChild(screen);
