@@ -126,3 +126,81 @@
   document.getElementById("set-theme-row").onclick = function(){ var tb = document.getElementById("theme-btn"); if (tb) tb.click(); };
   document.getElementById("set-tone-row").onclick = function(){ var nb = document.getElementById("tone-btn"); if (nb) nb.click(); };
 })();
+;(function(){
+  const st = document.createElement('style');
+  st.textContent = `
+    #msgr-sb-bottom-bar { margin-top:auto; padding:10px 12px; border-top:1px solid #262626; display:flex; align-items:center; background:#141418; position:relative; z-index:10; }
+    #msgr-sb-settings-btn { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #2e2e3a; background:#1e1e26; color:#eee; font-size:14px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:8px; }
+    #msgr-sb-settings-btn:hover { background:#2a2a36; }
+    #msgr-inside-logout-btn { width:100%; margin-top:10px; padding:11px; border-radius:12px; border:1px solid #ff3b30; background:rgba(255,59,48,0.16); color:#ff453a; font-size:14px; font-weight:bold; cursor:pointer; }
+    #msgr-inside-logout-btn:hover { background:#ff3b30; color:#fff; }
+  `;
+  document.head.appendChild(st);
+
+  function relocateSettingsAndLogout() {
+    const sb = document.getElementById('sidebar');
+    if (sb) {
+      sb.style.display = 'flex';
+      sb.style.flexDirection = 'column';
+    }
+
+    let origGear = null;
+    document.querySelectorAll('#chat-header button, button').forEach(b => {
+      if (b.id === 'msgr-sb-settings-btn' || b.id === 'msgr-grp-gear-btn') return;
+      const txt = (b.textContent || '').trim();
+      if (txt === '⚙' || (b.title && b.title.toLowerCase().includes('setting')) || (b.id && b.id.toLowerCase().includes('setting'))) {
+        if (b.closest('#chat-header') || b.parentElement === document.body) origGear = b;
+      }
+    });
+
+    if (sb && !document.getElementById('msgr-sb-bottom-bar')) {
+      const bar = document.createElement('div');
+      bar.id = 'msgr-sb-bottom-bar';
+      const btn = document.createElement('button');
+      btn.id = 'msgr-sb-settings-btn';
+      btn.type = 'button';
+      btn.innerHTML = '<span>⚙</span><span>Settings</span>';
+      btn.onclick = function() {
+        if (origGear) origGear.click();
+        else {
+          const m = document.querySelector('[id*="setting"][id*="modal"], .msgr-settings-modal');
+          if (m) m.style.display = 'flex';
+        }
+      };
+      bar.appendChild(btn);
+      sb.appendChild(bar);
+    }
+
+    if (origGear && origGear.id !== 'msgr-sb-settings-btn') {
+      origGear.style.display = 'none';
+    }
+
+    let origLogout = null;
+    document.querySelectorAll('button').forEach(b => {
+      if (b.id === 'msgr-inside-logout-btn') return;
+      if ((b.textContent || '').trim().toLowerCase() === 'log out') {
+        origLogout = b;
+        b.style.display = 'none';
+      }
+    });
+
+    document.querySelectorAll('div').forEach(box => {
+      if (box.querySelector('#msgr-inside-logout-btn')) return;
+      const h = box.querySelector('h2, h3, h4');
+      if (h && (h.textContent || '').trim().toLowerCase().includes('setting') && box.offsetHeight > 80) {
+        const lBtn = document.createElement('button');
+        lBtn.id = 'msgr-inside-logout-btn';
+        lBtn.type = 'button';
+        lBtn.textContent = 'Log out';
+        lBtn.onclick = function() {
+          if (origLogout) origLogout.click();
+          else { localStorage.clear(); location.reload(); }
+        };
+        box.appendChild(lBtn);
+      }
+    });
+  }
+
+  relocateSettingsAndLogout();
+  setInterval(relocateSettingsAndLogout, 1200);
+})();
