@@ -40,17 +40,22 @@
   }
 
   function getMe() {
-    if (typeof currentUser !== "undefined" && currentUser) return currentUser.trim().toLowerCase();
-    return (localStorage.getItem("msgr_me") || "").trim().toLowerCase();
+    var u = (typeof currentUser !== "undefined" && currentUser) || localStorage.getItem("msgr_user") || localStorage.getItem("msgr_me") || "";
+    return String(u).replace(/[^a-z0-9_]/gi, "").trim().toLowerCase();
   }
 
   function getPairKey() {
-    var el = document.getElementById("chat-title");
-    if (!el) return "global";
-    var peer = el.innerText.split("\n")[0].trim().toLowerCase();
+    var chatVar = (typeof currentChat !== "undefined" && currentChat) ? String(currentChat).trim().toLowerCase() : "";
+    if (chatVar === "global") return "global";
+    var peer = chatVar;
+    if (!peer) {
+      var el = document.getElementById("chat-title");
+      if (!el) return "global";
+      peer = el.innerText.split("\n")[0].replace(/[^a-z0-9_ ]/gi, "").trim().toLowerCase();
+    }
     if (!peer || peer.indexOf("global") !== -1) return "global";
     var me = getMe();
-    if (!me) return "chat_" + peer.replace(/[^a-z0-9]/g, "_");
+    if (!me) return "chat_" + peer.replace(/[^a-z0-9_]/g, "_");
     return [me, peer].sort().join("__");
   }
 
