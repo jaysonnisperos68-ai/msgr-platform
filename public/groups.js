@@ -92,24 +92,30 @@
   }
 
   function renderGroupList() {
-    const ul = document.getElementById("user-list"); if (!ul) return;
+    const ul = document.getElementById("user-list"); if (!ul || !ul.parentElement) return;
     let c = document.getElementById("msgr-groups-section");
-    if (!c) { c = document.createElement("div"); c.id = "msgr-groups-section"; ul.insertBefore(c, ul.firstChild); }
+    if (!c) { c = document.createElement("div"); c.id = "msgr-groups-section"; ul.parentElement.insertBefore(c, ul); }
     c.innerHTML = "";
     myGroups.forEach(g => {
       const r = document.createElement("div");
       r.className = "msgr-grp-item" + (String(window.currentChat) === "group:" + g._id ? " active" : "");
       r.dataset.gid = String(g._id);
-      r.innerHTML = `<div class="msgr-grp-badge">${String(g.name || "G").charAt(0).toUpperCase()}</div><div style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px;">${g.name}</div>`;
+      r.innerHTML = '<div class="msgr-grp-badge">' + String(g.name || "G").charAt(0).toUpperCase() + '</div><div style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px;">' + g.name + '</div>';
       r.onclick = () => selectGroup(g); c.appendChild(r);
     });
   }
 
   function mount() {
-    const sb = document.getElementById("sidebar");
-    if (sb && !document.getElementById("msgr-new-grp-btn")) {
-      const hdr = Array.from(sb.querySelectorAll("div,span,h4,p")).find(el => /ROOMS\s*&\s*ALL\s*USERS/i.test(el.textContent || "") && el.children.length === 0);
-      if (hdr) { hdr.style.display = "flex"; hdr.style.alignItems = "center"; const b = document.createElement("button"); b.id = "msgr-new-grp-btn"; b.type = "button"; b.textContent = "+ Group"; b.onclick = openCreate; hdr.appendChild(b); }
+    const ul = document.getElementById("user-list");
+    if (ul && ul.parentElement && !document.getElementById("msgr-grp-bar")) {
+      const bar = document.createElement("div");
+      bar.id = "msgr-grp-bar";
+      bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:6px 12px;margin-top:4px;";
+      bar.innerHTML = '<span style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:#8e9297;">GROUP CHATS</span>';
+      const b = document.createElement("button");
+      b.id = "msgr-new-grp-btn"; b.type = "button"; b.textContent = "+ New Group"; b.onclick = openCreate;
+      bar.appendChild(b);
+      ul.parentElement.insertBefore(bar, ul);
     }
     const ch = document.getElementById("chat-header");
     if (ch && !document.getElementById("msgr-grp-gear")) {
