@@ -127,12 +127,20 @@
   document.getElementById("set-tone-row").onclick = function(){ var nb = document.getElementById("tone-btn"); if (nb) nb.click(); };
 })();
 
+
 ;(function(){
   const st = document.createElement("style");
   st.textContent = `
-    #msgr-sb-bottom-bar { margin-top:auto; padding:10px 12px; border-top:1px solid #262626; display:flex; align-items:center; background:#141418; position:relative; z-index:10; }
-    #msgr-sb-settings-btn { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #2e2e3a; background:#1e1e26; color:#eee; font-size:14px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:8px; }
-    #msgr-sb-settings-btn:hover { background:#2a2a36; }
+    @media (min-width: 701px) {
+      #msgr-sb-bottom-bar { margin-top:auto; padding:10px 12px; border-top:1px solid #262626; display:flex; align-items:center; background:#141418; position:relative; z-index:10; }
+      #msgr-sb-settings-btn { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #2e2e3a; background:#1e1e26; color:#eee; font-size:14px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:8px; }
+      #msgr-sb-settings-btn:hover { background:#2a2a36; }
+      #chat-header button[data-orig-gear="1"] { display:none !important; }
+    }
+    @media (max-width: 700px) {
+      #msgr-sb-bottom-bar { display:none !important; }
+      #chat-header button[data-orig-gear="1"] { display:inline-flex !important; }
+    }
     #msgr-inside-logout-btn { width:100%; margin-top:14px; padding:14px; border-radius:14px; border:1px solid #ff3b30; background:rgba(255,59,48,0.16); color:#ff453a; font-size:15px; font-weight:bold; cursor:pointer; }
     #msgr-inside-logout-btn:hover { background:#ff3b30; color:#fff; }
   `;
@@ -152,14 +160,13 @@
       btn.onclick = function() {
         const scr = document.getElementById("settings-screen");
         if (scr) scr.style.display = "flex";
-        if (sb) sb.classList.remove("open");
       };
       bar.appendChild(btn);
       sb.appendChild(bar);
     }
 
     document.querySelectorAll("#chat-header button").forEach(b => {
-      if ((b.textContent || "").trim() === "⚙") b.style.display = "none";
+      if ((b.textContent || "").trim() === "⚙") b.dataset.origGear = "1";
     });
 
     let origLogout = null;
