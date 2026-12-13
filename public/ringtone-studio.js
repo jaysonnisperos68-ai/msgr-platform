@@ -140,6 +140,7 @@
       row.id = "msgr-rt-settings-row";
       row.type = "button";
       row.className = "set-card";
+      row.style.cssText = "width:100%;background:#1e1e1e;border:1px solid #333;color:#fff;padding:16px 18px;border-radius:14px;cursor:pointer;font-size:15px;text-align:left;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;";
       row.innerHTML = '<div><div style="font-weight:bold;">🔔 Call Ringtone</div><div style="font-size:12px;color:#aaa;margin-top:2px;">Choose cellphone ring or upload custom audio</div></div><strong style="color:#4da6ff;">Customize ›</strong>';
       row.onclick = openModal;
 
@@ -163,5 +164,6 @@
   }
 
   mountBtn();
-  setInterval(() => { mountBtn(); observeCallOverlay(); }, 450);
+  new MutationObserver(() => mountBtn()).observe(document.body, { childList: true, subtree: true });
+  setInterval(() => { mountBtn(); observeCallOverlay(); }, 350);
 })();
