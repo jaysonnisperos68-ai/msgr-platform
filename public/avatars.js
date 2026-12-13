@@ -12,16 +12,30 @@
       const clean = (u.dataset.user || u.textContent || "").replace(/[^A-Za-z0-9_]/g, " ").trim().split(/\s+/)[0];
       if (clean && clean.toLowerCase() !== "global" && clean.toLowerCase() !== "room") names.add(clean);
     });
-    const title = (document.getElementById("chat-title")?.textContent || "").replace(/[^A-Za-z0-9_]/g, " ").trim().split(/\s+/)[0];
-    if (title && title.toLowerCase() !== "global" && title.toLowerCase() !== "room") names.add(title);
     return Array.from(names);
   }
 
-  function formatIncomingAvatars() {
+  function formatGlobalAvatarsOnly() {
+    const titleRaw = (document.getElementById("chat-title")?.textContent || "").trim().toLowerCase();
+    const isGlobal = (typeof currentChat !== "undefined" && currentChat === "global") || titleRaw.includes("global");
+
+    if (!isGlobal) {
+      document.querySelectorAll("#messages .msgr-letter-avatar").forEach(a => a.remove());
+      document.querySelectorAll("#messages .msgr-out-row").forEach(r => r.classList.remove("msgr-out-row"));
+      return;
+    }
+
     const known = getKnownNames();
+    const me = ((typeof currentUser !== "undefined" && currentUser) || localStorage.getItem("msgr_user") || "").toLowerCase();
 
     document.querySelectorAll("#messages .msg").forEach(el => {
-      if (el.classList.contains("me") || el.classList.contains("sent")) return;
+      const isMe = el.classList.contains("me") || el.classList.contains("sent") || (me && el.textContent.trim().toLowerCase().startsWith(me + " "));
+
+      if (isMe) {
+        el.querySelectorAll(".msgr-letter-avatar").forEach(a => a.remove());
+        el.classList.remove("msgr-out-row");
+        return;
+      }
 
       const bubble = el.querySelector(".bubble, .msg-text") || el;
       let sender = el.dataset.detectedSender || "";
@@ -54,8 +68,7 @@
       const finalSender = sender || (known[0] || "U");
       const initial = finalSender.charAt(0).toUpperCase();
 
-      const oldInside = bubble.querySelector(".msgr-letter-avatar");
-      if (oldInside) oldInside.remove();
+      bubble.querySelectorAll(".msgr-letter-avatar").forEach(a => a.remove());
 
       let av = el.querySelector(":scope > .msgr-letter-avatar");
       if (!av) {
@@ -68,6 +81,6 @@
     });
   }
 
-  formatIncomingAvatars();
-  setInterval(formatIncomingAvatars, 700);
+  formatGlobalAvatarsOnly();
+  setInterval(formatGlobalAvatarsOnly, 700);
 })();
