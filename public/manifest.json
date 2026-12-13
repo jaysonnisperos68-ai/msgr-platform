@@ -1,18 +1,17 @@
 {
-  "name": "MSGR Chat",
+  "name": "MSGR",
   "short_name": "MSGR",
   "description": "Fast Real-Time Messenger & Video Call App",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0e0e14",
   "theme_color": "#0084ff",
-  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "/icon.svg",
-      "sizes": "192x192 512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
