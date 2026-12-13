@@ -320,4 +320,12 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
+
+app.get("/api/messages", async (req, res) => {
+  try {
+    const list = await Message.find().sort({ _id: -1 }).limit(150).lean();
+    res.json(list.reverse());
+  } catch (e) { res.status(500).json([]); }
+});
+
 server.listen(PORT, () => console.log('MSGR v6 Cloud Server running on port ' + PORT));
