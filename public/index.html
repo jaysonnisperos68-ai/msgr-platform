@@ -70,6 +70,11 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
 </style>
 <style>#typing-indicator{display:none!important;height:0!important;overflow:hidden!important;}</style>
 <style>#emoji-btn, button[onclick*='toggleEmoji'], #input-bar > button:nth-child(2) { display: none !important; }</style>
+<style id="msgr-sb-fit-style">
+#sidebar { display: flex !important; flex-direction: column !important; height: 100dvh !important; max-height: 100dvh !important; box-sizing: border-box !important; }
+#user-list { flex: 1 1 auto !important; overflow-y: auto !important; min-height: 0 !important; }
+#msgr-sb-bottom-bar { flex-shrink: 0 !important; padding: 10px 12px calc(18px + env(safe-area-inset-bottom, 0px)) !important; border-top: 1px solid #262626 !important; display: flex !important; align-items: center !important; background: #141418 !important; position: relative !important; z-index: 9999 !important; }
+</style>
 </head>
 <body>
     <div id="auth-screen">
@@ -331,7 +336,7 @@ socket.on('chat message', (msg) => {
 <script src='/call.js'></script>
 <script src="/notify.js"></script>
 <script src="/theme.js"></script>
-<script src="/settings.js"></script>
+<script src="/settings.js?v=1797144009430"></script>
 <script src="/avatars.js"></script>
 <script src="/reactions.js?v=1796862116620"></script>
 <script src="/typing.js"></script>
