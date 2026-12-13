@@ -9,7 +9,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 1e7 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public', { maxAge: "1h", etag: true })));
 
 // Automatic PNG Icons para sa Installable PWA App
 function createPngIcon(size) {
@@ -327,5 +327,8 @@ app.get("/api/messages", async (req, res) => {
     res.json(list.reverse());
   } catch (e) { res.status(500).json([]); }
 });
+
+
+app.get("/ping", (req, res) => res.status(200).send("OK"));
 
 server.listen(PORT, () => console.log('MSGR v6 Cloud Server running on port ' + PORT));
