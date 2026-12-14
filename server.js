@@ -68,24 +68,6 @@ const msgSchema = new mongoose.Schema({
     time: String,
     createdAt: { type: Date, default: Date.now }
 });
-app.post("/api/fast-auth", express.json(), async (req, res) => {
-  try {
-    const cleanUser = String(req.body?.username || "").trim();
-    const password = String(req.body?.password || "");
-    if (!cleanUser || !password) return res.status(400).json({ ok: false, error: "Email and password required." });
-    const lowerUser = cleanUser.toLowerCase();
-    let user = await User.findOne({ lowerUser });
-    if (!user) {
-      user = await User.create({ lowerUser, username: lowerUser, password });
-      return res.json({ ok: true, username: user.username, created: true });
-    }
-    if (user.password !== password) return res.status(401).json({ ok: false, error: "Wrong password for this email address." });
-    return res.json({ ok: true, username: user.username, created: false });
-  } catch (err) {
-    return res.status(500).json({ ok: false, error: "Server busy, please try again." });
-  }
-});
-
 msgSchema.index({ to: 1, createdAt: -1 });
 msgSchema.index({ fromUser: 1, createdAt: -1 });
 const Message = mongoose.model('Message', msgSchema);
