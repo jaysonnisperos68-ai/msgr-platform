@@ -102,7 +102,7 @@
       sendSock();
       const retryIv = setInterval(() => { const au = document.getElementById("auth-screen"); if (!au || window.getComputedStyle(au).display === "none") { clearInterval(retryIv); return; } sendSock(); }, 800);
     } catch (err) {
-      showError("Connection slow — please tap Log In again.");
+      hideLoading(); if (typeof window.submitAuth === "function") window.submitAuth("login account");
     }
   }
 
