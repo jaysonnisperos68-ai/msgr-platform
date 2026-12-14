@@ -68,7 +68,7 @@ const msgSchema = new mongoose.Schema({
     time: String,
     createdAt: { type: Date, default: Date.now }
 });
-app.post("/api/fast-auth", async (req, res) => {
+app.post("/api/fast-auth", express.json(), async (req, res) => {
   try {
     const cleanUser = String(req.body?.username || "").trim();
     const password = String(req.body?.password || "");
