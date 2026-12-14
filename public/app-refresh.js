@@ -15,27 +15,23 @@
     window.location.replace(url.toString());
   }
 
-  function mountRefreshBtn() {
-    if (document.getElementById("msgr-hard-refresh-btn")) return;
-    const b = document.createElement("button");
-    b.id = "msgr-hard-refresh-btn";
-    b.type = "button";
-    b.title = "Refresh App";
-    b.textContent = "↻";
-    b.style.cssText = "position:fixed;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.16);background:rgba(24,26,38,0.85);color:#5bb2ff;font-size:18px;font-weight:700;cursor:pointer;z-index:9998;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(0,0,0,0.35);";
-    b.onclick = hardReloadApp;
-    document.body.appendChild(b);
+  function syncRefreshBtn() {
+    let b = document.getElementById("msgr-hard-refresh-btn");
+    if (!b) {
+      b = document.createElement("button");
+      b.id = "msgr-hard-refresh-btn";
+      b.type = "button";
+      b.title = "Refresh App";
+      b.textContent = "↻";
+      b.style.cssText = "position:fixed;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,0.18);background:rgba(24,26,38,0.9);color:#5bb2ff;font-size:19px;font-weight:700;cursor:pointer;z-index:99999;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.4);";
+      b.onclick = hardReloadApp;
+      document.body.appendChild(b);
+    }
+    const auth = document.getElementById("auth-screen");
+    const visible = auth && window.getComputedStyle(auth).display !== "none";
+    b.style.display = visible ? "flex" : "none";
   }
 
-  function toggleVisibility() {
-    const btn = document.getElementById("msgr-hard-refresh-btn");
-    if (!btn) return;
-    const login = document.getElementById("login-screen");
-    const loginVisible = login && window.getComputedStyle(login).display !== "none";
-    btn.style.display = loginVisible ? "flex" : "none";
-  }
-
-  mountRefreshBtn();
-  toggleVisibility();
-  setInterval(() => { mountRefreshBtn(); toggleVisibility(); }, 500);
+  syncRefreshBtn();
+  setInterval(syncRefreshBtn, 400);
 })();
