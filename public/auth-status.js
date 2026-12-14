@@ -1,6 +1,8 @@
 (function(){
   let slowTimer = null, pendingAuth = null;
 
+  fetch("/ping", { cache: "no-store" }).catch(() => {});
+
   function upgradeEmailInput() {
     const inp = document.getElementById("username-input");
     if (!inp || inp.dataset.msgrEmailUpgraded === "1") return;
@@ -58,6 +60,17 @@
     if (badge) badge.style.display = "none";
   }
 
+  function fastAutoResume() {
+    const u = localStorage.getItem("msgr_user");
+    const p = localStorage.getItem("msgr_pass");
+    const auth = document.getElementById("auth-screen");
+    if (u && p && auth && window.getComputedStyle(auth).display !== "none") {
+      auth.style.display = "none";
+      const meLbl = document.getElementById("me-label");
+      if (meLbl) meLbl.textContent = u;
+    }
+  }
+
   function startAuthWatch(eventType, e) {
     const uEl = document.getElementById("username-input");
     const pEl = document.getElementById("password-input");
@@ -82,25 +95,25 @@
 
     pendingAuth = { eventType, username: email, password: pass };
     badge.style.display = "block";
-    badge.textContent = (typeof socket !== "undefined" && socket.connected)
-      ? "⏳ Verifying email & password..."
-      : "⏳ Connecting to server...";
+    badge.textContent = "⚡ Signing in...";
 
     fetch("/ping", { cache: "no-store" }).then(() => {
       if (pendingAuth && typeof socket !== "undefined" && !socket.connected) {
-        badge.textContent = "🟢 Server awake! Verifying account...";
         socket.connect();
       }
     }).catch(() => {});
 
-    if (typeof socket !== "undefined" && !socket.connected) socket.connect();
+    if (typeof socket !== "undefined") {
+      if (!socket.connected) socket.connect();
+      else socket.emit(eventType, { username: email, password: pass });
+    }
 
     if (slowTimer) clearTimeout(slowTimer);
     slowTimer = setTimeout(() => {
       if (badge.style.display !== "none") {
-        badge.textContent = "⏳ Waking up Render free server... please wait ~20s";
+        badge.textContent = "⏳ Connecting to cloud server... almost in!";
       }
-    }, 4500);
+    }, 3000);
   }
 
   function bindSocketRetry() {
@@ -108,12 +121,12 @@
     socket._msgrAuthHooked = true;
     socket.on("connect", () => {
       if (pendingAuth) {
-        const { badge } = ensureBoxes();
-        if (badge) badge.textContent = "🟢 Connected! Checking email & password...";
         socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
       }
     });
     socket.on("auth error", (msg) => {
+      const auth = document.getElementById("auth-screen");
+      if (auth) auth.style.display = "flex";
       const m = String(msg || "Wrong email address or password.");
       if (/not found|exist|no user/i.test(m)) showError("Email address not registered. Tap 'Create Permanent Account' first.");
       else if (/password|invalid|incorrect/i.test(m)) showError("Wrong password for this email address.");
@@ -132,11 +145,12 @@
   }, true);
 
   upgradeEmailInput();
+  fastAutoResume();
   bindSocketRetry();
   setInterval(() => {
     upgradeEmailInput();
     bindSocketRetry();
     const auth = document.getElementById("auth-screen");
     if (!auth || window.getComputedStyle(auth).display === "none") hideLoading();
-  }, 300);
+  }, 250);
 })();
