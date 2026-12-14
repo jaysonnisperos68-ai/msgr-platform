@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MSGR</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icon-192.png" type="image/png">
+    <meta name="theme-color" content="#0084ff">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #121212; color: #fff; height: 100vh; display: flex; overflow: hidden; }
@@ -16,7 +19,7 @@
         .auth-box button.secondary { background: #2c2c2c; color: #ddd; }
         #auth-error { color: #ff5c5c; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
 
-        #sidebar { display:flex !important; flex-direction:column !important;  display:flex !important; flex-direction:column !important;  display:flex !important; flex-direction:column !important;  width: 270px; background: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; }
+        #sidebar { width: 270px; background: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; }
         .sidebar-header { padding: 16px; border-bottom: 1px solid #2b2b2b; display: flex; justify-content: space-between; align-items: center; }
         .sidebar-header h2 { font-size: 18px; color: #0084ff; }
         .logout-btn { background: #2c2c2c; border: none; color: #ccc; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
@@ -67,13 +70,9 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
 </style>
 <style>#typing-indicator{display:none!important;height:0!important;overflow:hidden!important;}</style>
 <style>#emoji-btn, button[onclick*='toggleEmoji'], #input-bar > button:nth-child(2) { display: none !important; }</style>
-<link rel="dns-prefetch" href="https://socket.io">
-<meta name="theme-color" content="#0084ff">
-<link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="stylesheet" href="/responsive.css?v=1797167434817">
-<script src="/ringtone-studio.js?v=1797206670417" defer></script>
+<style id="hide-sidebar-logout">.sidebar-header .logout-btn { display: none !important; }</style>
+<style id="mobile-sidebar-zfix">@media (max-width: 700px) { #sidebar { z-index: 90 !important; height: 100dvh !important; } }</style>
+<style id="hide-grp-dup-badge">#chat-header.is-group-chat .msgr-avatar-badge, #msgr-group-section .msgr-avatar-badge { display: none !important; }</style>
 </head>
 <body>
     <div id="auth-screen">
@@ -95,9 +94,7 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
         </div>
         <div class="section-label">Rooms & All Users</div>
         <div id="user-list"></div>
-
-
-</div>
+    </div>
 
     <div id="chat-area">
         <div id="chat-header">
@@ -127,9 +124,9 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
             <button type="submit" id="send-btn">Send</button>
         </form>
     </div>
-    <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/socket.io/socket.io.js"></script>
     <script>
-        window.socket=io({ transports: ["websocket", "polling"], reconnectionDelay: 500, reconnectionDelayMax: 2000 });const socket=window.socket;
+        window.socket=io();const socket=window.socket;
         let currentUser = '';
         let currentChat = 'global';
         let allMessages = [];
@@ -239,6 +236,7 @@ socket.on('auth error', (msg) => { document.getElementById('auth-error').textCon
             box.innerHTML = '';
             const filtered = allMessages.filter(m => {
                 if (currentChat === 'global') return m.to === 'global';
+                if (currentChat.startsWith('group:')) return m.to === currentChat;
                 return (m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser);
             });
             filtered.forEach(m => {
@@ -246,7 +244,7 @@ socket.on('auth error', (msg) => { document.getElementById('auth-error').textCon
                 const div = document.createElement('div');
                 div.className = 'msg ' + (mine ? 'mine' : 'theirs');
                 let html = '';
-                if (!mine && currentChat === 'global') html += `<div class="msg-sender">${m.fromUser}</div>`;
+                if (!mine && (currentChat === 'global' || currentChat.startsWith('group:'))) html += `<div class="msg-sender">${m.fromUser}</div>`;
                 if (m.text) html += `<div>${escapeHtml(m.text)}</div>`;
                 if (m.image) html += `<img src="${m.image}" onclick="window.open(this.src)">`;
                 html += `<div class="msg-time">${m.time || ''}</div>`;
@@ -285,7 +283,7 @@ socket.on('chat message', (msg) => {
             const belongsHere = (currentChat === 'global' && msg.to === 'global') ||
                 (currentChat !== 'global' && ((msg.fromUser === currentUser && msg.to === currentChat) || (msg.fromUser === currentChat && msg.to === currentUser)));
             if (belongsHere) { appendSingleMessage(msg); if (msg.fromUser !== currentUser) playMsgPop(); } else {
-                const key = msg.to === 'global' ? 'global' : msg.fromUser;
+                const key = (msg.to === 'global' || String(msg.to || '').startsWith('group:')) ? msg.to : msg.fromUser;
                 unreadCounts[key] = (unreadCounts[key] || 0) + 1;
                 renderSidebar();
             }
@@ -332,22 +330,20 @@ socket.on('chat message', (msg) => {
         function escapeHtml(str) {
             return str.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
         }
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
     </script>
 <script src='/call.js'></script>
-<script src="/notify.js" defer></script>
-<script src="/theme.js?v=1797149286635" defer></script>
-<script src="/settings.js?v=1797206670417" defer></script>
-<script src="/reactions.js?v=1796862116620" defer></script>
-<script src="/typing.js" defer></script>
-<script src="/seen.js" defer></script>
-<script src="/nicknames.js" defer></script>
-<script src="/stickers.js" defer></script>
-<script src="/avatars.js?v=1797148247" defer></script>
-<script src="/app-bundle.js?v=1797157320173" defer></script>
-
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
-</body>
-</html>
+<script src="/notify.js"></script>
+<script src="/theme.js"></script>
+<script src="/settings.js?v=1796898663295"></script>
+<script src="/avatars.js"></script>
+<script src="/reactions.js?v=1796894865001"></script>
+<script src="/typing.js"></script>
+<script src="/seen.js"></script>
+<script src="/nicknames.js"></script>
+<script src="/stickers.js"></script>
+<script src="/reply.js?v=1796895231984"></script>
+<script src="/phtime.js?v=1796894865001"></script>
 <script>
 (function(){
   var ul = document.getElementById("user-list");
@@ -393,6 +389,9 @@ socket.on('chat message', (msg) => {
   });
 })();
 </script>
-<script src="/plusmenu.js?v=1796869782315" defer></script>
-
-
+<script src="/plusmenu.js?v=1796895066057"></script>
+<script src="/scrolllock.js?v=1796896359103"></script>
+<script src="/groups.js?v=1796920830043?v=1796900288801"></script>
+<script src="/bubbleavatar.js"></script>
+</body>
+</html>
