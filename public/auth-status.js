@@ -85,40 +85,40 @@
     badge.style.display = "block";
     badge.textContent = "⚡ Signing in... (1s)";
 
-    if (typeof socket !== "undefined" && !socket.connected) socket.connect();
+    if (typeof window.window.socket !== "undefined" && !window.socket.connected) window.socket.connect();
     fetch("/ping", { cache: "no-store" }).catch(() => {});
 
     if (secTimer) clearInterval(secTimer);
     secTimer = setInterval(() => {
       sec = Math.max(1, Math.floor((Date.now() - t0) / 1000) + 1);
       if (!badge || badge.style.display === "none") return;
-      const connected = typeof socket !== "undefined" && socket.connected;
+      const connected = typeof window.window.socket !== "undefined" && window.socket.connected;
       if (!connected) {
         badge.textContent = "⏳ Waking up server... (" + sec + "s)";
-        if (typeof socket !== "undefined") socket.connect();
+        if (typeof window.window.socket !== "undefined") window.socket.connect();
       } else {
         badge.textContent = "⚡ Verifying account... (" + sec + "s)";
         if (sec % 4 === 0 && pendingAuth) {
-          socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
+          window.socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
         }
       }
     }, 1000);
   }
 
   function bindSocket() {
-    if (typeof socket === "undefined" || socket._msgrAuthHooked) return;
-    socket._msgrAuthHooked = true;
-    socket.on("connect", () => {
-      if (pendingAuth) socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
+    if (typeof window.window.socket === "undefined" || window.socket._msgrAuthHooked) return;
+    window.socket._msgrAuthHooked = true;
+    window.socket.on("connect", () => {
+      if (pendingAuth) window.socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
     });
-    socket.on("auth error", (msg) => {
+    window.socket.on("auth error", (msg) => {
       const m = String(msg || "Wrong email address or password.");
       if (/not found|exist|no user/i.test(m)) showError("Email address not registered. Tap Create Permanent Account first.");
       else if (/password|invalid|incorrect/i.test(m)) showError("Wrong password for this email address.");
       else if (/taken|already/i.test(m)) showError("This email address is already registered. Tap Log In.");
       else showError(m);
     });
-    socket.on("login success", () => { hideError(); hideLoading(); });
+    window.socket.on("login success", () => { hideError(); hideLoading(); });
   }
 
   document.addEventListener("click", function(e) {
