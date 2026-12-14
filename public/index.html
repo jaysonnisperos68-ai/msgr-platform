@@ -141,7 +141,27 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
             if (savedUser && savedPass) window._me=document.querySelector('input').value.trim();localStorage.setItem('msgr_me',window._me);socket.emit('login account', { username: savedUser, password: savedPass });
         });
 
-        function submitAuth(eventType) { const err=document.getElementById("auth-error"); if(err){ err.style.color="#5bb2ff"; err.textContent="⚡ Connecting & signing in..."; }
+        function submitAuth(eventType) {
+
+  const u = document.getElementById("username-input").value.trim();
+  const p = document.getElementById("password-input").value;
+  if (u && p) {
+    fetch("/api/fast-auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: u, password: p })
+    }).then(r => r.json()).then(d => {
+      const err = document.getElementById("auth-error");
+      if (!d.ok) {
+        if (err) { err.style.color = "#ff7875"; err.textContent = "❌ " + (d.error || "Login failed"); }
+        return;
+      }
+      if (err) { err.style.color = "#52c41a"; err.textContent = "🟢 Opening dashboard..."; }
+      if (!socket.connected) socket.connect();
+      socket.emit(d.created ? "register account" : "login account", { username: u, password: p });
+    }).catch(() => {});
+  }
+ const err=document.getElementById("auth-error"); if(err){ err.style.color="#5bb2ff"; err.textContent="⚡ Connecting & signing in..."; }
             const username = document.getElementById('username-input').value.trim(); if(typeof username==='string'&&username.trim())localStorage.setItem('msgr_me',username.trim());
             const password = document.getElementById('password-input').value;
             localStorage.setItem('msgr_temp_pass', password);
