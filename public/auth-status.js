@@ -1,5 +1,5 @@
 (function(){
-  let secTimer = null, sec = 0, pendingAuth = null;
+  let secTimer = null, sec = 0, t0 = 0, pendingAuth = null;
   fetch("/ping", { cache: "no-store" }).catch(() => {});
 
   function upgradeEmailInput() {
@@ -80,7 +80,7 @@
     const { badge } = ensureBoxes();
     if (!badge) return;
 
-    const t0 = Date.now(); sec = 1;
+    t0 = Date.now(); sec = 1;
     pendingAuth = { eventType, username: email, password: pass };
     badge.style.display = "block";
     badge.textContent = "⚡ Signing in... (1s)";
