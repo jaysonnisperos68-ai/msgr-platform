@@ -74,11 +74,6 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="stylesheet" href="/responsive.css?v=1797167434817">
 <script src="/ringtone-studio.js?v=1797206670417" defer></script>
-<link rel="stylesheet" href="/login-modern.css?v=1797264273957">
-<link rel="stylesheet" href="/chat-modern.css?v=1797264273957">
-<script src="/password-toggle.js?v=1797264768385" defer></script>
-<script src="/fast-entry.js?v=1797275001599" defer></script>
-<script src="/app-refresh.js?v=1797265797764" defer></script>
 </head>
 <body>
     <div id="auth-screen">
@@ -148,7 +143,7 @@ html, body { height: 100dvh !important; max-height: 100dvh !important; overflow:
             if (savedUser && savedPass) window._me=document.querySelector('input').value.trim();localStorage.setItem('msgr_me',window._me);socket.emit('login account', { username: savedUser, password: savedPass });
         });
 
-        window.submitAuth = function submitAuth(eventType) {
+        function submitAuth(eventType) {
             const username = document.getElementById('username-input').value.trim(); if(typeof username==='string'&&username.trim())localStorage.setItem('msgr_me',username.trim());
             const password = document.getElementById('password-input').value;
             localStorage.setItem('msgr_temp_pass', password);
@@ -401,5 +396,3 @@ socket.on('chat message', (msg) => {
 <script src="/plusmenu.js?v=1796869782315" defer></script>
 
 
-
-<script src="/download-app.js?v=1797221784038"></script>

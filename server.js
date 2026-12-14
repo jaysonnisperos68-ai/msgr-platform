@@ -9,7 +9,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 1e7 });
 
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: "1h", etag: true }));
+app.use(express.static(path.join(__dirname, 'public', { maxAge: "1h", etag: true })));
 
 app.all("/ping", (req, res) => res.status(200).send("OK"));
 
@@ -68,48 +68,6 @@ const msgSchema = new mongoose.Schema({
     time: String,
     createdAt: { type: Date, default: Date.now }
 });
-
-const msgrOtpStore = new Map();
-app.post("/api/send-otp", express.json(), (req, res) => {
-  const target = String(req.body?.target || "").trim();
-  if (!target) return res.status(400).json({ ok: false, error: "Enter mobile number or email for OTP." });
-  const code = String(Math.floor(100000 + Math.random() * 900000));
-  msgrOtpStore.set(target.toLowerCase(), { code, exp: Date.now() + 300000 });
-  console.log("[MSGR OTP]", target, "->", code);
-  return res.json({ ok: true, demoOtp: code, message: "6-digit OTP sent to " + target });
-});
-app.post("/api/verify-otp", express.json(), async (req, res) => {
-  const target = String(req.body?.target || "").trim().toLowerCase();
-  const code = String(req.body?.code || "").trim();
-  const username = String(req.body?.username || "").trim();
-  const newPassword = String(req.body?.newPassword || "");
-  const rec = msgrOtpStore.get(target);
-  if (!rec || rec.exp < Date.now() || rec.code !== code) return res.status(400).json({ ok: false, error: "Invalid or expired OTP code." });
-  msgrOtpStore.delete(target);
-  if (username && newPassword) {
-    await User.updateOne({ lowerUser: username.toLowerCase() }, { $set: { password: newPassword } });
-  }
-  return res.json({ ok: true });
-});
-
-app.post("/api/fast-auth", express.json(), async (req, res) => {
-  try {
-    const cleanUser = String(req.body?.username || "").trim();
-    const password = String(req.body?.password || "");
-    if (!cleanUser || !password) return res.status(400).json({ ok: false, error: "Username/Email and password required." });
-    const lowerUser = cleanUser.toLowerCase();
-    let user = await User.findOne({ lowerUser });
-    if (!user) {
-      user = await User.create({ lowerUser, username: cleanUser, password });
-      return res.json({ ok: true, username: user.username, created: true });
-    }
-    if (user.password !== password) return res.status(401).json({ ok: false, error: "Wrong password for this account." });
-    return res.json({ ok: true, username: user.username, created: false });
-  } catch (err) {
-    return res.status(500).json({ ok: false, error: "Server busy, please try again." });
-  }
-});
-
 msgSchema.index({ to: 1, createdAt: -1 });
 msgSchema.index({ fromUser: 1, createdAt: -1 });
 const Message = mongoose.model('Message', msgSchema);
