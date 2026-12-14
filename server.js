@@ -68,6 +68,30 @@ const msgSchema = new mongoose.Schema({
     time: String,
     createdAt: { type: Date, default: Date.now }
 });
+
+const msgrOtpStore = new Map();
+app.post("/api/send-otp", express.json(), (req, res) => {
+  const target = String(req.body?.target || "").trim();
+  if (!target) return res.status(400).json({ ok: false, error: "Enter mobile number or email for OTP." });
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  msgrOtpStore.set(target.toLowerCase(), { code, exp: Date.now() + 300000 });
+  console.log("[MSGR OTP]", target, "->", code);
+  return res.json({ ok: true, demoOtp: code, message: "6-digit OTP sent to " + target });
+});
+app.post("/api/verify-otp", express.json(), async (req, res) => {
+  const target = String(req.body?.target || "").trim().toLowerCase();
+  const code = String(req.body?.code || "").trim();
+  const username = String(req.body?.username || "").trim();
+  const newPassword = String(req.body?.newPassword || "");
+  const rec = msgrOtpStore.get(target);
+  if (!rec || rec.exp < Date.now() || rec.code !== code) return res.status(400).json({ ok: false, error: "Invalid or expired OTP code." });
+  msgrOtpStore.delete(target);
+  if (username && newPassword) {
+    await User.updateOne({ lowerUser: username.toLowerCase() }, { $set: { password: newPassword } });
+  }
+  return res.json({ ok: true });
+});
+
 app.post("/api/fast-auth", express.json(), async (req, res) => {
   try {
     const cleanUser = String(req.body?.username || "").trim();
