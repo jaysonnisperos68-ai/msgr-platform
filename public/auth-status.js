@@ -38,7 +38,7 @@
   }
 
   function isValidEmail(v) {
-    return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v) && !/(example|test|fake|sample|email|mail|asdf)\.com$/i.test(v);
+    return v.includes("@") && v.includes(".") && v.length >= 6 && !/(example|test|fake|sample|email|mail|asdf)\.com$/i.test(v);
   }
 
   document.addEventListener("click", function(e) {
