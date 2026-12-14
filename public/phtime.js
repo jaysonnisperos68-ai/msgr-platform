@@ -1,20 +1,37 @@
 (function(){
-  function fixTimes() {
-    if (typeof allMessages === 'undefined' || typeof currentChat === 'undefined') return;
-    const filtered = allMessages.filter(m => currentChat === 'global' ? m.to === 'global' : (String(currentChat).startsWith('group:') ? m.to === currentChat : ((m.fromUser === currentUser && m.to === currentChat) || (m.fromUser === currentChat && m.to === currentUser))));
-    const domMsgs = document.querySelectorAll('#messages .msg');
-    domMsgs.forEach((el, idx) => {
-      const m = filtered[idx];
-      if (!m || !m.createdAt || !el.dataset.rKey || el.dataset.phTimeDone) return;
-      const phTime = new Date(m.createdAt).toLocaleTimeString('en-US', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit' });
-      const sideSpan = el.querySelector('.msgr-side-meta > span');
-      if (sideSpan) sideSpan.textContent = phTime;
-      const timeEl = el.querySelector('.msg-time');
-      if (timeEl && timeEl.firstChild && timeEl.firstChild.nodeType === 3) {
-        timeEl.firstChild.nodeValue = phTime + ' ';
-      }
-      el.dataset.phTimeDone = '1';
-    });
+  function plus8(str) {
+    const m = String(str).trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP]M)$/i);
+    if (!m) return null;
+    let h = parseInt(m[1], 10);
+    const min = m[2];
+    const ap = m[3].toUpperCase();
+    if (ap === "PM" && h < 12) h += 12;
+    if (ap === "AM" && h === 12) h = 0;
+    h = (h + 8) % 24;
+    const newAp = h >= 12 ? "PM" : "AM";
+    const h12 = (h % 12) === 0 ? 12 : (h % 12);
+    return String(h12).padStart(2, "0") + ":" + min + " " + newAp;
   }
-  setInterval(fixTimes, 300);
+
+  function scanAndConvert() {
+    const box = document.getElementById("messages");
+    if (!box) return;
+    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || parent.dataset.phConverted === "1") continue;
+      const raw = node.nodeValue.trim();
+      if (/^\d{1,2}:\d{2}\s*[AP]M$/i.test(raw)) {
+        const next = plus8(raw);
+        if (next) {
+          node.nodeValue = node.nodeValue.replace(raw, next);
+          parent.dataset.phConverted = "1";
+        }
+      }
+    }
+  }
+
+  scanAndConvert();
+  setInterval(scanAndConvert, 800);
 })();
