@@ -1,119 +1,100 @@
 (function(){
-  let secTimer = null, sec = 0, t0 = 0, busy = false;
+  let t0 = 0, timer = null, pendingType = null;
 
-  function upgradeEmailInput() {
-    const inp = document.getElementById("username-input");
-    if (!inp || inp.dataset.msgrEmailUpgraded === "1") return;
-    inp.dataset.msgrEmailUpgraded = "1";
-    inp.type = "email";
-    inp.placeholder = "Email Address (e.g., jayson@gmail.com)";
-    inp.setAttribute("inputmode", "email");
+  function setupInputs() {
+    const u = document.getElementById("username-input");
+    if (u && !u.dataset.msgrReady) {
+      u.dataset.msgrReady = "1";
+      u.type = "email";
+      u.placeholder = "Email Address (e.g., jayson@gmail.com)";
+    }
+    const err = document.getElementById("auth-error");
+    if (err && !err.dataset.msgrStyled) {
+      err.dataset.msgrStyled = "1";
+      err.style.cssText = "margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,77,79,0.16);border:1px solid rgba(255,77,79,0.45);color:#ff7875;font-size:13px;font-weight:600;text-align:center;";
+    }
   }
 
-  function isLegitEmail(email) {
-    if (!email || email.length < 6 || email.length > 100) return false;
-    const re = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!re.test(email)) return false;
-    const domain = email.split("@")[1].toLowerCase();
-    return !["example.com", "test.com", "fake.com", "sample.com", "email.com", "mail.com", "asdf.com"].includes(domain);
-  }
-
-  function ensureBoxes() {
+  function getBadge() {
     const auth = document.getElementById("auth-screen");
-    if (!auth) return {};
-    const errBox = document.getElementById("auth-error");
-    if (errBox && !errBox.dataset.msgrStyled) {
-      errBox.dataset.msgrStyled = "1";
-      errBox.style.cssText = "margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,77,79,0.15);border:1px solid rgba(255,77,79,0.45);color:#ff7875;font-size:13px;font-weight:600;text-align:center;line-height:1.35;display:none;";
+    if (!auth) return null;
+    let b = document.getElementById("msgr-live-status");
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "msgr-live-status";
+      b.style.cssText = "display:none;margin-top:12px;padding:9px 12px;border-radius:10px;background:rgba(0,132,255,0.16);border:1px solid rgba(0,132,255,0.4);color:#6ec1ff;font-size:13px;font-weight:700;text-align:center;";
+      const err = document.getElementById("auth-error");
+      if (err && err.parentElement) err.parentElement.appendChild(b);
+      else auth.appendChild(b);
     }
-    let badge = document.getElementById("msgr-auth-loading-sign");
-    if (!badge) {
-      badge = document.createElement("div");
-      badge.id = "msgr-auth-loading-sign";
-      badge.style.cssText = "display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(0,132,255,0.16);border:1px solid rgba(0,132,255,0.4);color:#6ec1ff;font-size:13px;font-weight:700;text-align:center;line-height:1.35;";
-      if (errBox && errBox.parentElement) errBox.parentElement.appendChild(badge);
-      else auth.appendChild(badge);
-    }
-    return { badge, errBox };
+    return b;
   }
 
-  function hideLoading() {
-    busy = false;
-    if (secTimer) { clearInterval(secTimer); secTimer = null; }
-    const badge = document.getElementById("msgr-auth-loading-sign");
-    if (badge) badge.style.display = "none";
+  function stopStatus() {
+    pendingType = null;
+    if (timer) { clearInterval(timer); timer = null; }
+    const b = document.getElementById("msgr-live-status");
+    if (b) b.style.display = "none";
   }
 
-  function showError(msg) {
-    hideLoading();
-    const { errBox } = ensureBoxes();
-    if (!errBox) return;
-    errBox.textContent = "❌ " + msg.replace(/^❌\s*/, "");
-    errBox.style.display = "block";
-  }
-
-  function hideError() {
-    const errBox = document.getElementById("auth-error");
-    if (errBox) { errBox.textContent = ""; errBox.style.display = "none"; }
-  }
-
-  async function fastHttpAuth(e) {
-    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
-    if (busy) return;
-    const uEl = document.getElementById("username-input");
-    const pEl = document.getElementById("password-input");
-    const email = (uEl?.value || "").trim().toLowerCase();
-    const pass = pEl?.value || "";
-
-    if (!isLegitEmail(email)) { showError("Please enter a valid email address (e.g., name@gmail.com)."); return; }
-    if (pass.length < 4) { showError("Password must be at least 4 characters."); return; }
-
-    if (uEl) uEl.value = email;
-    hideError();
-    const { badge } = ensureBoxes();
-    busy = true; t0 = Date.now(); sec = 1;
-    if (badge) { badge.style.display = "block"; badge.textContent = "⚡ Signing in... (1s)"; }
-
-    if (secTimer) clearInterval(secTimer);
-    secTimer = setInterval(() => {
-      sec = Math.max(1, Math.floor((Date.now() - t0) / 1000) + 1);
-      if (badge && badge.style.display !== "none") badge.textContent = "⚡ Signing in... (" + sec + "s)";
-    }, 1000);
-
-    try {
-      const res = await fetch("/api/fast-auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: email, password: pass })
-      });
-      const data = await res.json();
-      if (!data.ok) { showError(data.error || "Wrong email address or password."); return; }
-
-      localStorage.setItem("msgr_user", email);
-      localStorage.setItem("msgr_pass", pass);
-      localStorage.setItem("msgr_me", email);
-      if (typeof window.socket !== "undefined") {
-        if (!window.socket.connected) window.socket.connect();
-        window.socket.emit("login account", { username: email, password: pass });
-      }
-      hideLoading();
-      if (badge) { badge.style.display = "block"; badge.textContent = "🟢 Verified! Loading dashboard..."; }
-      const authEl = document.getElementById("auth-screen"); if (authEl) authEl.style.display = "none"; const meEl = document.getElementById("me-label"); if (meEl) meEl.textContent = email; let synced = false; const syncDash = () => { if (synced) return; if (typeof window.socket !== "undefined") { if (!window.socket.connected) { window.socket.connect(); return; } synced = true; if (typeof window.submitAuth === "function") window.submitAuth("login account"); else window.socket.emit("login account", { username: email, password: pass }); } }; syncDash(); const retryIv = setInterval(() => { if (synced) { clearInterval(retryIv); return; } syncDash(); }, 500);
-    } catch (err) {
-      hideLoading(); if (typeof window.submitAuth === "function") window.submitAuth("login account");
-    }
+  function isValidEmail(v) {
+    return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v) && !/(example|test|fake|sample|email|mail|asdf)\.com$/i.test(v);
   }
 
   document.addEventListener("click", function(e) {
     const btn = e.target && e.target.closest("#auth-screen button");
     if (!btn || btn.id === "msgr-eye-btn" || btn.id === "msgr-apk-dl") return;
-    if (/log in|create|register|sign up/i.test(btn.textContent || "")) fastHttpAuth(e);
+    const txt = (btn.textContent || "").trim();
+    const isLogin = /log in/i.test(txt);
+    const isReg = /create|register|sign up/i.test(txt);
+    if (!isLogin && !isReg) return;
+
+    const uEl = document.getElementById("username-input");
+    const pEl = document.getElementById("password-input");
+    const errEl = document.getElementById("auth-error");
+    const email = (uEl?.value || "").trim().toLowerCase();
+    const pass = pEl?.value || "";
+
+    if (!isValidEmail(email)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      stopStatus();
+      if (errEl) { errEl.textContent = "❌ Please enter a valid email address (e.g., name@gmail.com)."; errEl.style.display = "block"; }
+      return;
+    }
+    if (pass.length < 4) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      stopStatus();
+      if (errEl) { errEl.textContent = "❌ Password must be at least 4 characters."; errEl.style.display = "block"; }
+      return;
+    }
+
+    if (uEl) uEl.value = email;
+    if (errEl) { errEl.textContent = ""; errEl.style.display = "none"; }
+
+    pendingType = isLogin ? "login account" : "register account";
+    t0 = Date.now();
+    const b = getBadge();
+    if (b) { b.style.display = "block"; b.textContent = "⚡ Signing in... (1s)"; }
+
+    if (typeof window.socket !== "undefined" && !window.socket.connected) window.socket.connect();
+
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      const s = Math.max(1, Math.floor((Date.now() - t0) / 1000) + 1);
+      const auth = document.getElementById("auth-screen");
+      const errTxt = (document.getElementById("auth-error")?.textContent || "").trim();
+      if (!auth || window.getComputedStyle(auth).display === "none" || errTxt) {
+        if (errTxt && errEl) { errEl.style.display = "block"; if (!errEl.textContent.startsWith("❌")) errEl.textContent = "❌ " + errTxt; }
+        stopStatus();
+        return;
+      }
+      if (b) b.textContent = (typeof window.socket !== "undefined" && window.socket.connected) ? "⚡ Verifying account... (" + s + "s)" : "⏳ Connecting to server... (" + s + "s)";
+      if (s % 4 === 0 && pendingType && typeof window.submitAuth === "function") {
+        window.submitAuth(pendingType);
+      }
+    }, 1000);
   }, true);
 
-  upgradeEmailInput();
-  setInterval(() => {
-    upgradeEmailInput();
-    const auth = document.getElementById("auth-screen");
-    if (!auth || window.getComputedStyle(auth).display === "none") hideLoading();
-  }, 300);
+  setupInputs();
+  setInterval(setupInputs, 400);
 })();
