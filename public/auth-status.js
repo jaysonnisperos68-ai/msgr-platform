@@ -145,7 +145,7 @@
   }, true);
 
   upgradeEmailInput();
-  fastAutoResume();
+  
   bindSocketRetry();
   setInterval(() => {
     upgradeEmailInput();
