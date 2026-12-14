@@ -85,17 +85,17 @@
     badge.style.display = "block";
     badge.textContent = "⚡ Signing in... (1s)";
 
-    if (typeof window.window.socket !== "undefined" && !window.socket.connected) window.socket.connect();
+    if (typeof window.socket !== "undefined" && !window.socket.connected) window.socket.connect();
     fetch("/ping", { cache: "no-store" }).catch(() => {});
 
     if (secTimer) clearInterval(secTimer);
     secTimer = setInterval(() => {
       sec = Math.max(1, Math.floor((Date.now() - t0) / 1000) + 1);
       if (!badge || badge.style.display === "none") return;
-      const connected = typeof window.window.socket !== "undefined" && window.socket.connected;
+      const connected = typeof window.socket !== "undefined" && window.socket.connected;
       if (!connected) {
         badge.textContent = "⏳ Waking up server... (" + sec + "s)";
-        if (typeof window.window.socket !== "undefined") window.socket.connect();
+        if (typeof window.socket !== "undefined") window.socket.connect();
       } else {
         badge.textContent = "⚡ Verifying account... (" + sec + "s)";
         if (sec % 4 === 0 && pendingAuth) {
@@ -106,7 +106,7 @@
   }
 
   function bindSocket() {
-    if (typeof window.window.socket === "undefined" || window.socket._msgrAuthHooked) return;
+    if (typeof window.socket === "undefined" || window.socket._msgrAuthHooked) return;
     window.socket._msgrAuthHooked = true;
     window.socket.on("connect", () => {
       if (pendingAuth) window.socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
