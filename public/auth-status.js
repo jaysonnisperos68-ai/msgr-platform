@@ -1,6 +1,5 @@
 (function(){
-  let secTimer = null, sec = 0, t0 = 0, pendingAuth = null, autoSwitched = false;
-  fetch("/ping", { cache: "no-store" }).catch(() => {});
+  let secTimer = null, sec = 0, t0 = 0, busy = false;
 
   function upgradeEmailInput() {
     const inp = document.getElementById("username-input");
@@ -39,8 +38,7 @@
   }
 
   function hideLoading() {
-    pendingAuth = null;
-    autoSwitched = false;
+    busy = false;
     if (secTimer) { clearInterval(secTimer); secTimer = null; }
     const badge = document.getElementById("msgr-auth-loading-sign");
     if (badge) badge.style.display = "none";
@@ -59,94 +57,62 @@
     if (errBox) { errBox.textContent = ""; errBox.style.display = "none"; }
   }
 
-  function startAuthWatch(eventType, e) {
+  async function fastHttpAuth(e) {
+    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (busy) return;
     const uEl = document.getElementById("username-input");
     const pEl = document.getElementById("password-input");
     const email = (uEl?.value || "").trim().toLowerCase();
     const pass = pEl?.value || "";
 
-    if (!isLegitEmail(email)) {
-      if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
-      showError("Please enter a valid email address (e.g., name@gmail.com).");
-      return;
-    }
-    if (pass.length < 4) {
-      if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
-      showError("Password must be at least 4 characters.");
-      return;
-    }
+    if (!isLegitEmail(email)) { showError("Please enter a valid email address (e.g., name@gmail.com)."); return; }
+    if (pass.length < 4) { showError("Password must be at least 4 characters."); return; }
 
     if (uEl) uEl.value = email;
     hideError();
     const { badge } = ensureBoxes();
-    if (!badge) return;
-
-    t0 = Date.now(); sec = 1; autoSwitched = false;
-    pendingAuth = { eventType, username: email, password: pass };
-    badge.style.display = "block";
-    badge.textContent = "⚡ Entering dashboard... (1s)";
-
-    if (typeof window.socket !== "undefined" && !window.socket.connected) window.socket.connect();
-    fetch("/ping", { cache: "no-store" }).catch(() => {});
+    busy = true; t0 = Date.now(); sec = 1;
+    if (badge) { badge.style.display = "block"; badge.textContent = "⚡ Signing in... (1s)"; }
 
     if (secTimer) clearInterval(secTimer);
     secTimer = setInterval(() => {
       sec = Math.max(1, Math.floor((Date.now() - t0) / 1000) + 1);
-      if (!badge || badge.style.display === "none") return;
-      const connected = typeof window.socket !== "undefined" && window.socket.connected;
-      if (!connected) {
-        badge.textContent = "⏳ Connecting to server... (" + sec + "s)";
-        if (typeof window.socket !== "undefined") window.socket.connect();
-      } else {
-        badge.textContent = "⚡ Entering dashboard... (" + sec + "s)";
-        if (sec % 4 === 0 && pendingAuth) {
-          window.socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
-        }
-      }
+      if (badge && badge.style.display !== "none") badge.textContent = "⚡ Signing in... (" + sec + "s)";
     }, 1000);
-  }
 
-  function bindSocket() {
-    if (typeof window.socket === "undefined" || window.socket._msgrAuthHooked) return;
-    window.socket._msgrAuthHooked = true;
-    window.socket.on("connect", () => {
-      if (pendingAuth) window.socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
-    });
-    window.socket.on("auth error", (msg) => {
-      const m = String(msg || "");
-      if (/not found|exist|no user/i.test(m) && pendingAuth && !autoSwitched) {
-        autoSwitched = true;
-        pendingAuth.eventType = "register account";
-        const { badge } = ensureBoxes();
-        if (badge) badge.textContent = "✨ Creating account & entering dashboard...";
-        window.socket.emit("register account", { username: pendingAuth.username, password: pendingAuth.password });
-        return;
+    try {
+      const res = await fetch("/api/fast-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: email, password: pass })
+      });
+      const data = await res.json();
+      if (!data.ok) { showError(data.error || "Wrong email address or password."); return; }
+
+      localStorage.setItem("msgr_user", email);
+      localStorage.setItem("msgr_pass", pass);
+      localStorage.setItem("msgr_me", email);
+      if (typeof window.socket !== "undefined") {
+        if (!window.socket.connected) window.socket.connect();
+        window.socket.emit("login account", { username: email, password: pass });
       }
-      if (/taken|already/i.test(m) && pendingAuth && !autoSwitched) {
-        autoSwitched = true;
-        pendingAuth.eventType = "login account";
-        window.socket.emit("login account", { username: pendingAuth.username, password: pendingAuth.password });
-        return;
-      }
-      if (/password|invalid|incorrect/i.test(m)) showError("Wrong password for this email address.");
-      else showError(m || "Wrong email address or password.");
-    });
-    window.socket.on("login success", () => { hideError(); hideLoading(); });
+      hideLoading();
+      const auth = document.getElementById("auth-screen");
+      if (auth) auth.style.display = "none";
+    } catch (err) {
+      showError("Connection slow — please tap Log In again.");
+    }
   }
 
   document.addEventListener("click", function(e) {
     const btn = e.target && e.target.closest("#auth-screen button");
     if (!btn || btn.id === "msgr-eye-btn" || btn.id === "msgr-apk-dl") return;
-    const txt = (btn.textContent || "").trim();
-    if (/log in/i.test(txt)) startAuthWatch("login account", e);
-    else if (/create|register|sign up/i.test(txt)) startAuthWatch("register account", e);
+    if (/log in|create|register|sign up/i.test(btn.textContent || "")) fastHttpAuth(e);
   }, true);
 
   upgradeEmailInput();
-  bindSocket();
   setInterval(() => {
     upgradeEmailInput();
-    bindSocket();
     const auth = document.getElementById("auth-screen");
     if (!auth || window.getComputedStyle(auth).display === "none") hideLoading();
   }, 300);
