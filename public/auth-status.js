@@ -1,5 +1,5 @@
 (function(){
-  let secTimer = null, sec = 0, t0 = 0, pendingAuth = null;
+  let secTimer = null, sec = 0, t0 = 0, pendingAuth = null, autoSwitched = false;
   fetch("/ping", { cache: "no-store" }).catch(() => {});
 
   function upgradeEmailInput() {
@@ -40,6 +40,7 @@
 
   function hideLoading() {
     pendingAuth = null;
+    autoSwitched = false;
     if (secTimer) { clearInterval(secTimer); secTimer = null; }
     const badge = document.getElementById("msgr-auth-loading-sign");
     if (badge) badge.style.display = "none";
@@ -80,10 +81,10 @@
     const { badge } = ensureBoxes();
     if (!badge) return;
 
-    t0 = Date.now(); sec = 1;
+    t0 = Date.now(); sec = 1; autoSwitched = false;
     pendingAuth = { eventType, username: email, password: pass };
     badge.style.display = "block";
-    badge.textContent = "⚡ Signing in... (1s)";
+    badge.textContent = "⚡ Entering dashboard... (1s)";
 
     if (typeof window.socket !== "undefined" && !window.socket.connected) window.socket.connect();
     fetch("/ping", { cache: "no-store" }).catch(() => {});
@@ -94,10 +95,10 @@
       if (!badge || badge.style.display === "none") return;
       const connected = typeof window.socket !== "undefined" && window.socket.connected;
       if (!connected) {
-        badge.textContent = "⏳ Waking up server... (" + sec + "s)";
+        badge.textContent = "⏳ Connecting to server... (" + sec + "s)";
         if (typeof window.socket !== "undefined") window.socket.connect();
       } else {
-        badge.textContent = "⚡ Verifying account... (" + sec + "s)";
+        badge.textContent = "⚡ Entering dashboard... (" + sec + "s)";
         if (sec % 4 === 0 && pendingAuth) {
           window.socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
         }
@@ -112,11 +113,23 @@
       if (pendingAuth) window.socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
     });
     window.socket.on("auth error", (msg) => {
-      const m = String(msg || "Wrong email address or password.");
-      if (/not found|exist|no user/i.test(m)) showError("Email address not registered. Tap Create Permanent Account first.");
-      else if (/password|invalid|incorrect/i.test(m)) showError("Wrong password for this email address.");
-      else if (/taken|already/i.test(m)) showError("This email address is already registered. Tap Log In.");
-      else showError(m);
+      const m = String(msg || "");
+      if (/not found|exist|no user/i.test(m) && pendingAuth && !autoSwitched) {
+        autoSwitched = true;
+        pendingAuth.eventType = "register account";
+        const { badge } = ensureBoxes();
+        if (badge) badge.textContent = "✨ Creating account & entering dashboard...";
+        window.socket.emit("register account", { username: pendingAuth.username, password: pendingAuth.password });
+        return;
+      }
+      if (/taken|already/i.test(m) && pendingAuth && !autoSwitched) {
+        autoSwitched = true;
+        pendingAuth.eventType = "login account";
+        window.socket.emit("login account", { username: pendingAuth.username, password: pendingAuth.password });
+        return;
+      }
+      if (/password|invalid|incorrect/i.test(m)) showError("Wrong password for this email address.");
+      else showError(m || "Wrong email address or password.");
     });
     window.socket.on("login success", () => { hideError(); hideLoading(); });
   }
