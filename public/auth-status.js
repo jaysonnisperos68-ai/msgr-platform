@@ -1,6 +1,5 @@
 (function(){
-  let slowTimer = null, pendingAuth = null;
-
+  let secTimer = null, sec = 0, pendingAuth = null;
   fetch("/ping", { cache: "no-store" }).catch(() => {});
 
   function upgradeEmailInput() {
@@ -17,8 +16,7 @@
     const re = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!re.test(email)) return false;
     const domain = email.split("@")[1].toLowerCase();
-    const blocked = ["example.com", "test.com", "fake.com", "sample.com", "email.com", "mail.com", "asdf.com"];
-    return !blocked.includes(domain);
+    return !["example.com", "test.com", "fake.com", "sample.com", "email.com", "mail.com", "asdf.com"].includes(domain);
   }
 
   function ensureBoxes() {
@@ -33,11 +31,18 @@
     if (!badge) {
       badge = document.createElement("div");
       badge.id = "msgr-auth-loading-sign";
-      badge.style.cssText = "display:none;margin-top:12px;padding:9px 12px;border-radius:10px;background:rgba(0,132,255,0.14);border:1px solid rgba(0,132,255,0.35);color:#6ec1ff;font-size:12.5px;font-weight:600;text-align:center;line-height:1.35;";
+      badge.style.cssText = "display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(0,132,255,0.16);border:1px solid rgba(0,132,255,0.4);color:#6ec1ff;font-size:13px;font-weight:700;text-align:center;line-height:1.35;";
       if (errBox && errBox.parentElement) errBox.parentElement.appendChild(badge);
       else auth.appendChild(badge);
     }
     return { badge, errBox };
+  }
+
+  function hideLoading() {
+    pendingAuth = null;
+    if (secTimer) { clearInterval(secTimer); secTimer = null; }
+    const badge = document.getElementById("msgr-auth-loading-sign");
+    if (badge) badge.style.display = "none";
   }
 
   function showError(msg) {
@@ -51,24 +56,6 @@
   function hideError() {
     const errBox = document.getElementById("auth-error");
     if (errBox) { errBox.textContent = ""; errBox.style.display = "none"; }
-  }
-
-  function hideLoading() {
-    pendingAuth = null;
-    if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
-    const badge = document.getElementById("msgr-auth-loading-sign");
-    if (badge) badge.style.display = "none";
-  }
-
-  function fastAutoResume() {
-    const u = localStorage.getItem("msgr_user");
-    const p = localStorage.getItem("msgr_pass");
-    const auth = document.getElementById("auth-screen");
-    if (u && p && auth && window.getComputedStyle(auth).display !== "none") {
-      auth.style.display = "none";
-      const meLbl = document.getElementById("me-label");
-      if (meLbl) meLbl.textContent = u;
-    }
   }
 
   function startAuthWatch(eventType, e) {
@@ -93,44 +80,42 @@
     const { badge } = ensureBoxes();
     if (!badge) return;
 
-    pendingAuth = (typeof socket !== "undefined" && socket.connected) ? null : { eventType, username: email, password: pass };
+    sec = 1;
+    pendingAuth = { eventType, username: email, password: pass };
     badge.style.display = "block";
-    badge.textContent = "⚡ Signing in...";
+    badge.textContent = "⚡ Signing in... (1s)";
 
-    fetch("/ping", { cache: "no-store" }).then(() => {
-      if (pendingAuth && typeof socket !== "undefined" && !socket.connected) {
-        socket.connect();
+    if (typeof socket !== "undefined" && !socket.connected) socket.connect();
+    fetch("/ping", { cache: "no-store" }).catch(() => {});
+
+    if (secTimer) clearInterval(secTimer);
+    secTimer = setInterval(() => {
+      sec++;
+      if (!badge || badge.style.display === "none") return;
+      const connected = typeof socket !== "undefined" && socket.connected;
+      if (!connected) {
+        badge.textContent = "⏳ Waking up server... (" + sec + "s)";
+        if (typeof socket !== "undefined") socket.connect();
+      } else {
+        badge.textContent = "⚡ Verifying account... (" + sec + "s)";
+        if (sec === 6 && pendingAuth) {
+          socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
+        }
       }
-    }).catch(() => {});
-
-    if (typeof socket !== "undefined") {
-      if (!socket.connected) socket.connect();
-      
-    }
-
-    if (slowTimer) clearTimeout(slowTimer);
-    slowTimer = setTimeout(() => {
-      if (badge.style.display !== "none") {
-        badge.textContent = "⏳ Connecting to cloud server... almost in!";
-      }
-    }, 3000);
+    }, 1000);
   }
 
-  function bindSocketRetry() {
+  function bindSocket() {
     if (typeof socket === "undefined" || socket._msgrAuthHooked) return;
     socket._msgrAuthHooked = true;
     socket.on("connect", () => {
-      if (pendingAuth) {
-        socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
-      }
+      if (pendingAuth) socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
     });
     socket.on("auth error", (msg) => {
-      const auth = document.getElementById("auth-screen");
-      if (auth) auth.style.display = "flex";
       const m = String(msg || "Wrong email address or password.");
-      if (/not found|exist|no user/i.test(m)) showError("Email address not registered. Tap 'Create Permanent Account' first.");
+      if (/not found|exist|no user/i.test(m)) showError("Email address not registered. Tap Create Permanent Account first.");
       else if (/password|invalid|incorrect/i.test(m)) showError("Wrong password for this email address.");
-      else if (/taken|already/i.test(m)) showError("This email address is already registered. Tap 'Log In'.");
+      else if (/taken|already/i.test(m)) showError("This email address is already registered. Tap Log In.");
       else showError(m);
     });
     socket.on("login success", () => { hideError(); hideLoading(); });
@@ -145,12 +130,11 @@
   }, true);
 
   upgradeEmailInput();
-  
-  bindSocketRetry();
+  bindSocket();
   setInterval(() => {
     upgradeEmailInput();
-    bindSocketRetry();
+    bindSocket();
     const auth = document.getElementById("auth-screen");
     if (!auth || window.getComputedStyle(auth).display === "none") hideLoading();
-  }, 250);
+  }, 300);
 })();
