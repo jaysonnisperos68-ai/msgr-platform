@@ -98,9 +98,7 @@
       }
       hideLoading();
       if (badge) { badge.style.display = "block"; badge.textContent = "🟢 Verified! Loading dashboard..."; }
-      const sendSock = () => { if (typeof window.submitAuth === "function") window.submitAuth("login account"); else if (typeof window.socket !== "undefined") { if (!window.socket.connected) window.socket.connect(); window.socket.emit("login account", { username: email, password: pass }); } };
-      sendSock();
-      const retryIv = setInterval(() => { const au = document.getElementById("auth-screen"); if (!au || window.getComputedStyle(au).display === "none") { clearInterval(retryIv); return; } sendSock(); }, 800);
+      const authEl = document.getElementById("auth-screen"); if (authEl) authEl.style.display = "none"; const meEl = document.getElementById("me-label"); if (meEl) meEl.textContent = email; let synced = false; const syncDash = () => { if (synced) return; if (typeof window.socket !== "undefined") { if (!window.socket.connected) { window.socket.connect(); return; } synced = true; if (typeof window.submitAuth === "function") window.submitAuth("login account"); else window.socket.emit("login account", { username: email, password: pass }); } }; syncDash(); const retryIv = setInterval(() => { if (synced) { clearInterval(retryIv); return; } syncDash(); }, 500);
     } catch (err) {
       hideLoading(); if (typeof window.submitAuth === "function") window.submitAuth("login account");
     }
