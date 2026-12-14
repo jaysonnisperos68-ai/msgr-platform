@@ -1,35 +1,21 @@
 #chat-header {
-  background: rgba(18, 20, 30, 0.86) !important;
+  background: rgba(18, 20, 30, 0.88) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-  z-index: 10;
 }
 
-#chat-title {
-  font-weight: 700 !important;
-  letter-spacing: -0.2px;
-}
-
-#chat-status {
-  font-size: 11.5px !important;
-  opacity: 0.78;
-}
+#chat-title { font-weight: 700 !important; letter-spacing: -0.2px; }
+#chat-status { font-size: 11.5px !important; opacity: 0.78; }
 
 #chat-header button {
   border-radius: 10px !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  transition: transform 0.12s ease, background 0.2s ease !important;
-}
-
-#chat-header button:active {
-  transform: scale(0.95);
 }
 
 #messages {
   padding: 14px 14px 10px 14px !important;
-  gap: 8px;
 }
 
 #messages .msg .bubble,
@@ -41,32 +27,26 @@
 }
 
 #messages .msg.me .bubble,
-#messages .msg.me .msg-text {
-  border-bottom-right-radius: 5px !important;
-}
+#messages .msg.me .msg-text { border-bottom-right-radius: 5px !important; }
 
 #messages .msg:not(.me) .bubble,
-#messages .msg:not(.me) .msg-text {
-  border-bottom-left-radius: 5px !important;
-}
+#messages .msg:not(.me) .msg-text { border-bottom-left-radius: 5px !important; }
 
 #input-bar {
-  background: rgba(18, 20, 30, 0.9) !important;
+  background: rgba(18, 20, 30, 0.92) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   padding: 10px 12px !important;
-  gap: 8px !important;
 }
 
 #msg-input {
   background: rgba(255, 255, 255, 0.07) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 22px !important;
   padding: 10px 16px !important;
   color: #f3f5fa !important;
   outline: none !important;
-  transition: border-color 0.2s ease, background 0.2s ease !important;
 }
 
 #msg-input:focus {
@@ -79,9 +59,4 @@
   border-radius: 20px !important;
   font-weight: 700 !important;
   padding: 9px 16px !important;
-  transition: transform 0.12s ease !important;
-}
-
-#input-bar button:active {
-  transform: scale(0.95);
 }

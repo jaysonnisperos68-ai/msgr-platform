@@ -45,7 +45,7 @@
   box-shadow: 0 0 0 3px rgba(0, 132, 255, 0.25) !important;
 }
 
-#auth-screen button:not(#msgr-apk-dl):not(#msgr-eye-btn) {
+#auth-screen button:not(#msgr-apk-dl) {
   width: 100% !important;
   border-radius: 12px !important;
   padding: 13px 16px !important;
