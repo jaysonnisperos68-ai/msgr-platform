@@ -80,7 +80,7 @@
     const { badge } = ensureBoxes();
     if (!badge) return;
 
-    sec = 1;
+    const t0 = Date.now(); sec = 1;
     pendingAuth = { eventType, username: email, password: pass };
     badge.style.display = "block";
     badge.textContent = "⚡ Signing in... (1s)";
@@ -90,7 +90,7 @@
 
     if (secTimer) clearInterval(secTimer);
     secTimer = setInterval(() => {
-      sec++;
+      sec = Math.max(1, Math.floor((Date.now() - t0) / 1000) + 1);
       if (!badge || badge.style.display === "none") return;
       const connected = typeof socket !== "undefined" && socket.connected;
       if (!connected) {
@@ -98,7 +98,7 @@
         if (typeof socket !== "undefined") socket.connect();
       } else {
         badge.textContent = "⚡ Verifying account... (" + sec + "s)";
-        if (sec === 6 && pendingAuth) {
+        if (sec % 4 === 0 && pendingAuth) {
           socket.emit(pendingAuth.eventType, { username: pendingAuth.username, password: pendingAuth.password });
         }
       }
