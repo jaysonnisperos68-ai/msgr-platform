@@ -93,7 +93,7 @@
     const { badge } = ensureBoxes();
     if (!badge) return;
 
-    pendingAuth = { eventType, username: email, password: pass };
+    pendingAuth = (typeof socket !== "undefined" && socket.connected) ? null : { eventType, username: email, password: pass };
     badge.style.display = "block";
     badge.textContent = "⚡ Signing in...";
 
@@ -105,7 +105,7 @@
 
     if (typeof socket !== "undefined") {
       if (!socket.connected) socket.connect();
-      else socket.emit(eventType, { username: email, password: pass });
+      
     }
 
     if (slowTimer) clearTimeout(slowTimer);
