@@ -97,8 +97,7 @@
         window.socket.emit("login account", { username: email, password: pass });
       }
       hideLoading();
-      const auth = document.getElementById("auth-screen");
-      if (auth) auth.style.display = "none";
+      if (badge) { badge.style.display = "block"; badge.textContent = "🟢 Verified! Loading dashboard..."; }
     } catch (err) {
       showError("Connection slow — please tap Log In again.");
     }
