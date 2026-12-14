@@ -98,7 +98,7 @@
       }
       hideLoading();
       if (badge) { badge.style.display = "block"; badge.textContent = "🟢 Verified! Loading dashboard..."; }
-      const sendSock = () => { if (typeof window.socket !== "undefined") { if (!window.socket.connected) window.socket.connect(); window.socket.emit("login account", { username: email, password: pass }); } };
+      const sendSock = () => { if (typeof window.submitAuth === "function") window.submitAuth("login account"); else if (typeof window.socket !== "undefined") { if (!window.socket.connected) window.socket.connect(); window.socket.emit("login account", { username: email, password: pass }); } };
       sendSock();
       const retryIv = setInterval(() => { const au = document.getElementById("auth-screen"); if (!au || window.getComputedStyle(au).display === "none") { clearInterval(retryIv); return; } sendSock(); }, 800);
     } catch (err) {
