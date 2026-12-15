@@ -9,7 +9,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 1e7 });
 
-app.use(express.static(path.join(__dirname, 'public', { maxAge: "1h", etag: true })));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: "1h", etag: true }));
 
 app.all("/ping", (req, res) => res.status(200).send("OK"));
 
